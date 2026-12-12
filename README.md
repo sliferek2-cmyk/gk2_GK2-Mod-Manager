@@ -43,7 +43,7 @@ Graveyard Keeper 2/
 |---|---|---|
 | Smart Stock 0.1.4 | Opał, zbieranie kłód i uzupełnianie składów z fabryki | BepInEx |
 | Smart Porters 0.1.0 | Dostawy paczek zgodne z zamówieniami miasta | BepInEx |
-| City Shop Markers 0.1.2 (test) | Małe kolorowe ikony sklepów bez tła na dużej mapie | BepInEx |
+| City Shop Markers 0.1.3 (test) | Małe kolorowe ikony sklepów bez tła, osobne symbole budowniczego i browaru | BepInEx |
 | Water Fix | Usunięcie problemu fioletowej wody | Patch DLL |
 | QuickSave F5 v2 | Zapis bez konieczności snu | Patch DLL |
 | GK2 Fixes v2 | Połączony QuickSave + Water Fix, jeden DLL | Patch DLL |
@@ -130,3 +130,7 @@ Pakiet przypięty do poprawionej wersji moda. Naprawiono błędy kompilacji Harm
 ### City Shop Markers 0.1.2
 
 Użytkownik potwierdził obecność znaczników w 0.1.1. Nowa wersja zachowuje ich pozycje i dodaje mniejsze piktogramy pixel art, przezroczystość oraz rozpoznawanie rodzajów sklepów. Nowy pakiet jest przypięty do konkretnego commitu wraz z rozmiarami i identyfikatorami blob. Aby zaktualizować, zamknij grę i przenieś wyłącznie folder `BepInEx/plugins/GK2.CityShopMarkers` poza katalogi ładowania BepInEx (np. do `mody/_kopie_pluginow`), zachowując konfigurację. Następnie wybierz instalację 0.1.2. Menedżer nie nadpisuje działających DLL. Nie potwierdzono kompilacji ani wyglądu nowej wersji na Windows. Nieznane typy sklepów używają neutralnego symbolu stoiska, a log moda pozwala dopasować dokładne identyfikatory.
+
+### City Shop Markers 0.1.3
+
+Wersja 0.1.2 działała na komputerze użytkownika: 11 znaczników i brak błędów wykonania w dostarczonym logu. Wersja 0.1.3 dodaje cegły dla budowniczego, beczkę dla browaru, zachowuje kufel dla tawerny i dopasowuje 11 potwierdzonych identyfikatorów sklepów. Odczyt metadanych zastąpiono cichą refleksją .NET z cache, by usunąć zbędne ostrzeżenia o polach. Rozmiar, przezroczystość, położenie i bramka SHA bez zmian. Menedżer wskazuje nowy przypięty commit i manifest. Wymaga ponownego testu kompilacji i mapy na Windows. Zamknij grę, przenieś poprzedni folder `BepInEx/plugins/GK2.CityShopMarkers` poza BepInEx, zachowaj config i zainstaluj 0.1.3.

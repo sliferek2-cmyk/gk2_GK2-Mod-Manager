@@ -18,7 +18,7 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(len(self.mods),7)
         self.assertEqual(self.mods['smart-stock']['version'],'0.1.4')
         self.assertEqual(self.mods['smart-porters']['version'],'0.1.0')
-        self.assertEqual(self.mods['city-shop-markers']['version'],'0.1.2')
+        self.assertEqual(self.mods['city-shop-markers']['version'],'0.1.3')
 
     def test_legacy_conflict_matrix(self):
         self.assertEqual(menu.legacy_plan('quicksave','c2'),('ZAINSTALOWANY',None))

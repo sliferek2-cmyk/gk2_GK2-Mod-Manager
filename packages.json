@@ -283,25 +283,25 @@
     {
       "id": "city-shop-markers",
       "repo": "gk2_mapshops",
-      "commit": "b4da002bd0911e07f792e030b82730bbde4c740c",
+      "commit": "9e617e52e44521b7e3b1508ab4d86d4ad6d17fec",
       "name": "City Shop Markers (test)",
-      "version": "0.1.2",
-      "description": "Małe kolorowe ikony pixel art z przezroczystym tłem na dużej mapie. Rzeczywiste położenie odbudowanych sklepów. Wersja testowa.",
+      "version": "0.1.3",
+      "description": "Małe przezroczyste ikony pixel art na dużej mapie. Osobne symbole budowniczego, browaru i tawerny, potwierdzone identyfikatory 11 sklepów, czytelniejsza diagnostyka. Wersja testowa.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Plugin.cs",
-          "blob": "28e82b31730ea8a6bd36d4f542c552b5a62135e7",
-          "size": 25512
+          "blob": "d6491ff96a05b294cf63fe04e17a138900f2f920",
+          "size": 29736
         },
         {
           "path": "README.md",
-          "blob": "5e4ddf001895bee2d875a556f81f2bf004532b7e",
-          "size": 4782
+          "blob": "d381ce30734975087c61034ee2b29f4533774019",
+          "size": 6773
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
-          "blob": "33eea1882175aaa50a317d9beda350aad7698e8a",
+          "blob": "82134309e57dcab53d25673e3fe5c4d317902859",
           "size": 4482
         }
       ],
