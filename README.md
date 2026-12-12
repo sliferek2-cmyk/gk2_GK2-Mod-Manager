@@ -1,4 +1,4 @@
-# GK2 Mod Manager v0.2.0
+# GK2 Mod Manager v0.2.1
 
 Centralny katalog, instalator i narzędzie diagnostyczne do Graveyard Keeper 2 na Windows. Nie jest modem BepInEx. Weryfikacja gry działa wyłącznie w trybie odczytu. Instalacje są uruchamiane tylko po wybraniu konkretnego pakietu i potwierdzeniu przez użytkownika. Nie wymaga dodatków do Pythona ani administratora. Internet jest potrzebny przy pobieraniu Pythona, zatwierdzonego pakietu lub opcjonalnych screenshotów. Nie uruchamiamy kodu z dowolnych repozytoriów ani nie pobieramy bibliotek gry.
 
@@ -27,6 +27,7 @@ Graveyard Keeper 2/
         ├── Zainstaluj-Pythona.ps1
         ├── entry.py
         ├── launcher.py
+        ├── game_launch.py
         ├── gui.py
         ├── menu.py
         ├── packages.json
@@ -36,6 +37,12 @@ Graveyard Keeper 2/
         ├── reference.json
         └── raporty/
 ```
+
+## Uruchamianie gry (0.2.1)
+
+Kliknij **Uruchom grę** w prawym górnym rogu okna (obok Odśwież). Menedżer uruchomi `GraveyardKeeper2.exe` z wykrytego katalogu gry, z właściwym katalogiem roboczym, bez powłoki CMD i bez czekania na zakończenie gry. W trybie tekstowym wybierz pozycję Uruchom gre na końcu listy; dotychczasowe numery pakietów nie zmieniły się. Przycisk jest nieaktywny podczas skanowania, instalacji lub raportu. Przed startem sprawdzany jest proces gry; uruchomiony GOG Galaxy nie przeszkadza, a druga instancja gry jest blokowana, jeśli wykryto już działający proces. Zamknięcie menedżera nie kończy gry. Uruchomienie nie zmienia żadnego DLL ani konfiguracji i nie omija zabezpieczeń instalacji modów. Jest to bezpośredni start EXE, bez wymuszania uruchomienia przez klienta GOG lub Steam.
+
+Testy: 8/8 lokalnych testów jednostkowych nowego modułu uruchamiania na symulowanych procesach Windows. Rzeczywisty start gry i wygląd przycisku na Windows wymagają sprawdzenia.
 
 ## Katalog modyfikacji
 

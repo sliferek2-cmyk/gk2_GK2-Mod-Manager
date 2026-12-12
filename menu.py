@@ -18,6 +18,7 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 import manager
 import stock_upgrade
+import game_launch
 
 ROOT = Path(__file__).resolve().parent
 OWNER = 'sliferek2-cmyk'
@@ -504,7 +505,7 @@ def main():
         while True:
             sha, records, errors = inventory(game)
             print('\n' + '=' * 62)
-            print('GK2 MOD MANAGER 0.2.0 | ' + manager.CAT['variants'].get(sha, 'NIEZNANA WERSJA DLL'))
+            print('GK2 MOD MANAGER 0.2.1 | ' + manager.CAT['variants'].get(sha, 'NIEZNANA WERSJA DLL'))
             print('Gra:', game)
             print('SHA-256:', sha)
             dup = manager.duplicates(records)
@@ -516,6 +517,8 @@ def main():
                 label, _ = status(game, p, sha, records, errors)
                 print('{}. {} {} [{}]'.format(i, p['name'], p['version'], label))
                 print('   ' + p['description'])
+            launch_number = len(packages) + 2
+            print('{}. Uruchom gre'.format(launch_number))
             print('0. Zakoncz')
             choice = input('\nWybierz numer: ').strip()
             if choice == '0':
@@ -523,6 +526,9 @@ def main():
             try:
                 if choice == '1':
                     run_report(game)
+                elif choice == str(launch_number):
+                    process = game_launch.launch(game)
+                    print('Uruchomiono proces gry (PID {}). Zamknij gre przed instalacja modow.'.format(process.pid))
                 elif choice.isdigit() and 2 <= int(choice) < len(packages) + 2:
                     run_action(game, packages[int(choice)-2])
                 else:

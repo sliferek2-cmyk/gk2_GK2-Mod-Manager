@@ -12,6 +12,7 @@ import webbrowser
 
 import manager
 import menu
+import game_launch
 
 ROOT = Path(__file__).resolve().parent
 SCREEN_SOURCE = 'https://store.playstation.com/concept/10018528'
@@ -64,7 +65,7 @@ class Window:
         self.root,self.game,self.packages=root,game,packages
         self.events=queue.Queue(); self.busy=False; self.loading_image=False; self.online_images_approved=False; self.index=0
         self.states={}; self.selected=None; self.image=None; self.closed=False
-        root.title('GK2 Mod Manager • 0.2.0'); root.configure(bg=BG)
+        root.title('GK2 Mod Manager • 0.2.1'); root.configure(bg=BG)
         root.geometry('1190x850'); root.minsize(1000,740)
         root.columnconfigure(0,weight=1); root.rowconfigure(2,weight=1)
         root.protocol('WM_DELETE_WINDOW',self.close)
@@ -81,7 +82,8 @@ class Window:
         bar=tk.Frame(root,bg=PANEL);bar.grid(row=1,column=0,sticky='ew',padx=24,pady=(0,10))
         self.variant=self.label(bar,'Odczyt wersji gry…',GOLD,12,True,PANEL);self.variant.pack(side='left',padx=14,pady=13)
         self.dup=self.label(bar,'',MUTED,10,False,PANEL);self.dup.pack(side='left',padx=12)
-        self.refresh_btn=self.button(bar,'Odśwież',self.refresh);self.refresh_btn.pack(side='right',padx=12,pady=8)
+        self.launch_btn=self.button(bar,'Uruchom grę',self.launch_game,primary=True);self.launch_btn.pack(side='right',padx=12,pady=8)
+        self.refresh_btn=self.button(bar,'Odśwież',self.refresh);self.refresh_btn.pack(side='right',padx=(0,2),pady=8)
         body=tk.Frame(root,bg=BG);body.grid(row=2,column=0,sticky='nsew',padx=24)
         body.columnconfigure(0,weight=5,minsize=510);body.columnconfigure(1,weight=4,minsize=405);body.rowconfigure(0,weight=1)
         left=tk.Frame(body,bg=PANEL);left.grid(row=0,column=0,sticky='nsew',padx=(0,12))
@@ -138,10 +140,22 @@ class Window:
 
     def set_busy(self,yes):
         self.busy=yes
-        for b in (self.refresh_btn,self.report_btn):b.configure(state='disabled' if yes else 'normal')
+        for b in (self.refresh_btn,self.report_btn,self.launch_btn):b.configure(state='disabled' if yes else 'normal')
         if yes:self.progress.start(12)
         else:self.progress.stop();self.progress.configure(value=0)
         self.select()
+
+    def launch_game(self):
+        if self.busy:return
+        self.set_busy(True)
+        self.write('\n--- Uruchamianie gry ---\n')
+        def work():
+            try:
+                process=game_launch.launch(self.game)
+                self.events.put(('log','Uruchomiono proces gry (PID '+str(process.pid)+'). Zamknij grę przed instalacją modów.\n'))
+            except Exception as exc:self.events.put(('error',str(exc)))
+            finally:self.events.put(('done',False))
+        threading.Thread(target=work,daemon=True).start()
 
     def refresh(self):
         if self.busy:return
