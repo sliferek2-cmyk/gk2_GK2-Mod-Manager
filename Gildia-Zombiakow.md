@@ -1,4 +1,4 @@
-# Gildia Zombiaków — F7, 0.1.2 alpha
+# Gildia Zombiaków — F7, 0.1.3 alpha
 
 Samodzielny plugin BepInEx dla Graveyard Keeper 2, build 1.013.6.4038afd58a, z GK2 Fixes (QuickSave v2 + Water Fix). SHA-256 Assembly-CSharp.dll: `7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4`.
 
@@ -42,3 +42,7 @@ Plik odpowiedzi kompilatora `compile.rsp` i `Install.log` są zapisywane w UTF-8
 ## 0.1.2 — poprawki kompilacji
 
 Na podstawie logu Windows (instalator UTF-8 już działa): usunięto oba błędy CS0104 przez jawne System.Object.ReferenceEquals i ostrzeżenie CS0108 przez zmianę nazwy pola enabled na guildEnabled. Klucz konfiguracji General.Enabled, GUID, obsługa F7, odczyt imion, logika i wygląd bez zmian. Zatwierdzona aktualizacja z 0.1.0 i 0.1.1 przez Managera. Ponowna kompilacja i test w grze konieczne.
+
+## 0.1.3 — stylizowany panel
+
+Rzeczywiste, interaktywne okno F7 ma nieprzezroczyste ciemne tło, złote obramowania, ilustracje ról i lokalizacji wycięte z zaakceptowanej makiety, kolorowe statusy, skalowanie do ekranu i przewijanie. Portrety są ilustracjami ról, nie portretami konkretnych postaci. Odczyt rejestru niezmieniony. Klucze zombie_name_* są przekazywane do LLBase.L, tego samego mechanizmu lokalizacji co City Shop Markers; w razie braku tłumaczenia imię jest nieustalone, klucz pozostaje w szczegółach. Poziomy i nierozpoznane stany nadal wymagają logu z gry. Kompilacja i wygląd 0.1.3 nie zostały potwierdzone na rzeczywistym Windows/Unity. W razie problemu prześlij Install.log i BepInEx/LogOutput.log. Aktualizacja 0.1.0–0.1.2 z Managera zachowuje poprzedni DLL.

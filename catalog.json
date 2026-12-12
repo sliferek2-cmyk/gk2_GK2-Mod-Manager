@@ -44,7 +44,7 @@
     },
     "pl.gk2.zombieguild": {
       "name": "Gildia Zombiaków",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "Gildia Zombiaków",
       "config_key": "Enabled"
