@@ -43,7 +43,7 @@ Graveyard Keeper 2/
 |---|---|---|
 | Smart Stock 0.1.4 | Opał, zbieranie kłód i uzupełnianie składów z fabryki | BepInEx |
 | Smart Porters 0.1.0 | Dostawy paczek zgodne z zamówieniami miasta | BepInEx |
-| Global Stock Manager F6 0.1.1 (alpha) | Limity produkcji zombie, zoptymalizowany cache skrzyń, panel F6 | BepInEx |
+| Global Stock Manager F6 0.1.3 (alpha) | Dwupanelowe F6, szybkie limity, zoptymalizowany cache skrzyń | BepInEx |
 | City Shop Markers 0.1.3 (test) | Małe kolorowe ikony sklepów bez tła, osobne symbole budowniczego i browaru | BepInEx |
 | Water Fix | Usunięcie problemu fioletowej wody | Patch DLL |
 | QuickSave F5 v2 | Zapis bez konieczności snu | Patch DLL |
@@ -150,3 +150,7 @@ Dodano [Global Stock Manager](https://github.com/sliferek2-cmyk/gk2_Global-Stock
 ### Global Stock Manager F6 0.1.1 (optymalizacja)
 
 Pakiet przypięty do commitu `c69a7d44f044b7703322c530f733924f8b75a6f7`. Zamiast skanowania wszystkich obiektów świata odczytuje indeks skrzyń gry; liczy tylko produkty objęte limitami, aktualizuje zmienione skrzynie oraz okresowo uzgadnia cache. Nie liczy ładunku zombie, ekwipunku gracza ani przedmiotów na ziemi. Aktualizacja: zamknij grę, przenieś folder `BepInEx/plugins/GK2.GlobalStockManager` poza `BepInEx`, pozostaw `BepInEx/config`, a następnie zainstaluj 0.1.1 z aktualnego menedżera. Nie uruchamiaj dwóch kopii pluginu. Nowe sygnatury API zweryfikowano statycznie na przekazanej bibliotece gry; kompilacja i pomiar FPS wymagają testu na Windows.
+
+### Global Stock Manager F6 0.1.3 (dwupanelowy interfejs)
+
+Pakiet przypięty do commitu `3d095bbd4e0f21c67064002cc0b384c36440e449`. Po lewej wyszukiwarka i lista produktów, po prawej szczegóły wybranego produktu, zapas w skrzyniach, pasek limitu i szybkie wartości. Kod produkcji, zakres liczenia oraz cache z 0.1.1 pozostają niezmienione. Aktualizacja: przy zamkniętej grze przenieś folder `BepInEx/plugins/GK2.GlobalStockManager` poza BepInEx, zachowaj `BepInEx/config` i zainstaluj 0.1.3. Nie instaluj wcześniejszej nieoficjalnej paczki 0.1.2. Zmieniono tylko katalogi, test oczekiwanej wersji i opis; kod uruchomieniowy menedżera bez zmian. Kompilacja C# i test wyglądu w Unity pozostają do wykonania na Windows.
