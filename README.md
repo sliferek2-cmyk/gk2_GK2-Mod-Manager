@@ -48,7 +48,7 @@ Testy: 8/8 lokalnych testów jednostkowych nowego modułu uruchamiania na symulo
 
 | Projekt | Funkcja | Typ |
 |---|---|---|
-| Smart Stock 0.1.4 | Opał, zbieranie kłód i uzupełnianie składów z fabryki | BepInEx |
+| Smart Stock 0.1.5 (alpha) | Opał, węgiel do szopy, kłody z ziemi i fabryki | BepInEx |
 | Smart Porters 0.1.0 | Dostawy paczek zgodne z zamówieniami miasta | BepInEx |
 | Global Stock Manager F6 0.1.5 (alpha) | Sortowanie ilości i nazw, rzeczywisty zapas, skalowalne F6 | BepInEx |
 | City Shop Markers 0.1.3 (test) | Małe kolorowe ikony sklepów bez tła, osobne symbole budowniczego i browaru | BepInEx |
@@ -191,3 +191,8 @@ Pakiet przypięty do commitu `710b913c468e76ddc41bf49aee5e1e0e69e33c95`. F8 domy
 ### gk2_itemsarea 0.1.2 (Fabryka)
 
 Pakiet przypięty do commitu `ae17fb2f08782c21bb705ecd452baa184a2cf8fa`. Zmieniono wyłącznie etykietę strefy conveyor z Przenośniki na Fabryka oraz numer wersji. Klucze stref, konfiguracja i mechanizm współdzielenia magazynów bez zmian. Zatwierdzono aktualizację z 0.1.0 i 0.1.1. Kod uruchomieniowy menedżera bez zmian. Zaktualizowano oczekiwaną wersję w testach; nowej kompilacji i testów gry nie wykonano.
+
+
+### Smart Stock 0.1.5 — szopa na węgiel
+
+Pakiet przypięty do commitu `2cfc554ac9072651c1900049ff0973c2b1f889de`. Dodano węgiel do istniejących lokalnych zleceń dostaw opału; ten sam natywny DeliveryOrder i wspólna funkcja rozładunku. 1 coal -> 20 fire po sprawdzeniu rzeczywistej receptury szopy w danych gry. Źródła: lokalne dostępne skrzynie i opcjonalnie fizyczny dostęp `_TOP` do składu fabryki, tylko gdy natywne powiązanie i korzeń ekwipunku zostaną potwierdzone. Nie dodano hooków ani tras między strefami. Dotychczasowe moduły kłód i ograniczeń Porter bez zmian. Opcja Wegiel domyślnie true. Aktualizacja 0.1.4 -> 0.1.5 archiwizuje kanoniczny stary DLL w mody/_kopie_pluginow/GK2.SmartStock-0.1.4-<id> i zachowuje konfigurację. Rozszerzono wyłącznie jawnie zatwierdzoną politykę archiwizacji. 6/6 testów lokalnych modułu archiwizacji na sztucznych DLL, w tym przywracanie i zachowanie innych polityk. Dodano test statusu i odciski pięciu metod balansu/receptur z dostarczonego DLL; pełne testy menedżera, kompilacja C# i dostawa w grze pozostają do wykonania. Nie potwierdzono obecności dostępu TOP do węgla w konkretnym zapisie gry.

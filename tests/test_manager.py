@@ -13,7 +13,7 @@ class ManagerTests(unittest.TestCase):
         ref=manager.read_reference(manager.ROOT/'reference.json')
         self.assertIn(ref['sha256'],manager.CAT['variants'])
         self.assertTrue(all(ref['methods'].values()))
-        self.assertEqual(len(ref['methods']),73)
+        self.assertEqual(len(ref['methods']),78)
         group='Global Stock Manager'
         self.assertEqual(len(manager.CAT['groups'][group]),19)
         self.assertTrue(all(ref['methods'].get(key) for key in manager.CAT['groups'][group]))
@@ -21,6 +21,8 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(len(manager.CAT['groups']['gk2_itemsarea']),25)
         self.assertTrue(all(ref['methods'].get(key) for key in manager.CAT['groups']['gk2_itemsarea']))
         self.assertIn('BuildManager::OpenBuildingWindow',ref['candidates']['gk2_itemsarea'])
+        self.assertEqual(len(manager.CAT['groups']['Smart Stock']),28)
+        self.assertIn('CraftDefBase::SetIsFuelRelated',ref['candidates']['Smart Stock'])
         self.assertTrue(all(not d['changed'] and not d['missing'] and not d['new_candidate_names'] for d in manager.compare_methods(ref,ref).values()))
 
     def test_changes_and_missing(self):

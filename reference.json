@@ -23,6 +23,9 @@
     "BuildingDef::GetBuildingsInBuilder": [
       "86bd8b17524ca41add38c5749bdf9bc1173608144859e8aa179f20d1fcb5215a"
     ],
+    "ChanceOutputItem::MakePreOutput": [
+      "f03c253f8d1071b7f3296e54bbb3ca3936612020ac826e4f03fb61cc884f2dfe"
+    ],
     "CraftComponent::GetStartCraftStatus": [
       "ce7af75448b0e4bded38ca03c343bd475f85b81c5f78c6c6e5567ff1f0baee6c"
     ],
@@ -37,6 +40,9 @@
     ],
     "CraftComponent::get_IsAutoCraftable": [
       "58338c23dd889efe0162767410bac75c7933b1c995bd538434500d1c59d95fe2"
+    ],
+    "CraftDefBase::SetIsFuelRelated": [
+      "a78ce972aa88cc68a040a61f3c4ade0967a1c508ff18edd93f1a7f5c876e41d6"
     ],
     "CraftElementBase::BindCraftable": [
       "548a45823b5067320501961058833ad38e480a59fd459b98768b36ca30f3e782"
@@ -99,6 +105,23 @@
     "Item::get_Inventory": [
       "8cfb894dbec4deaa5ac44cff1595570190061cd33a0dac6e19996e6a9c7489e4"
     ],
+    "LazyExpression::EvaluateFloat": [
+      "01f9e0f5e5f925540b7a0cd68cb6a270bb479337253099c7397e38beee0a8773",
+      "6f756e6ee8e55a6837b365de1322c2e541a4600c3137df2e90c10fb577101257",
+      "717506b56a7efa5eb24d87de59247d7e53e1bf142ac12d2101480f24feb16132",
+      "8264190047747ce9f06477318e8ffeeb6a8a74602d8b1393165292fca30e2f30",
+      "8ebdbec213dcf636e197a823de3c5a8b5178ec4ca09362e905f927fc2cb42567",
+      "9d20a5c7f36929adafa433d69cfd25e00355c576947fdba741d4f3663535cca7",
+      "c9ac5b020da7480fb441059cd916234d6ef1607872ba10f038df5ee95c006ba1"
+    ],
+    "LazyExpression::EvaluateInt": [
+      "25db0d1b5550d062503289503b7af3b65913d56314b677401d96685484f0dc22",
+      "404e16d6f5ef8b0dbe202d96089d20a112e90b20889675eebabf018023c34f48",
+      "4ea763563fa09b4b82cbbb307fdecba9b378b23b474474ade55b2422adaa292f",
+      "5fd0e6a3f0e7a69ec704ffce22d314c2cb4e14b5b74474278eed6facf45df481",
+      "9bf3403e76dfc1a02aa7ce770526b1f68763f9be7163797e3b0957003bf10507",
+      "b938e08e0a340d1aa7fadb81c3b070b3080882af319982f63d8a75711ba864dd"
+    ],
     "MainGame::Update": [
       "105743512a5632bb72043d44c3fb082a169364bcb0b827527d34428fe91f8670"
     ],
@@ -122,6 +145,9 @@
     "MultiInventory::RemoveItems": [
       "afbcc2ddf109b292db0245811100c2ce73301383eb85c1e6eabd57ae92f99450",
       "ea33929eea8f4de194650a387fa3e8323a60c334a2207ef7964916cd5da37923"
+    ],
+    "NeedItemData::get_IsGroup": [
+      "f0c7a9e53323eea91e7b50e3d9ae4f703b9dacf4c27c6a1d2dad245eacc50f6f"
     ],
     "OrderBase::TryExecuteOrder": [
       "a6163e14875ce0e838e2d6ecb431cb4470c169cb5009b3b446fe621b62805010"
@@ -238,6 +264,8 @@
   },
   "candidates": {
     "Smart Stock": [
+      "ChanceOutputItem::MakePreOutput",
+      "CraftDefBase::SetIsFuelRelated",
       "DeliveryOrder::IsStaleWorkbenchDelivery",
       "Inventory::AddItemToInventory",
       "Inventory::AddItemsToInventory",
@@ -254,6 +282,9 @@
       "Inventory::get_ParentInventory",
       "Inventory::remove_OnInventoryFull",
       "Inventory::set_ParentInventory",
+      "LazyExpression::EvaluateFloat",
+      "LazyExpression::EvaluateInt",
+      "NeedItemData::get_IsGroup",
       "WgoData::DropInventoryOnDestroyCraftEnd",
       "WgoData::GetCraftableMultiInventory",
       "WgoData::SyncStoredInventoryFilters",

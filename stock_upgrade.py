@@ -25,8 +25,13 @@ def is_itemsarea(p):
         'itemsarea', 'bepinex', 'pl.gk2.itemsarea', 'GK2.ItemsArea')
 
 
+def is_smart_stock(p):
+    return (p.get('id'), p.get('kind'), p.get('guid'), p.get('assembly')) == (
+        'smart-stock', 'bepinex', 'pl.smartstock.gk2', 'GK2.SmartStock')
+
+
 def is_file_upgrade(p):
-    return is_gsm(p) or is_itemsarea(p)
+    return is_gsm(p) or is_itemsarea(p) or is_smart_stock(p)
 
 
 def _version(v):
@@ -50,7 +55,7 @@ def old_version(package, record):
             or any(not v or v in ('.', '..') or v.endswith(('.', ' '))
                    or re.search(r'[\\:\x00-\x1f<>|?*"]', v) for v in parts)):
         return None
-    if is_itemsarea(package) and path.lower() != 'bepinex/plugins/gk2.itemsarea/gk2.itemsarea.dll':
+    if not is_gsm(package) and path.lower() != 'bepinex/plugins/' + assembly + '/' + assembly + '.dll':
         return None
     plugins = record.get('plugins', [])
     if len(plugins) != 1 or plugins[0].get('guid', '').lower() != package['guid']:
