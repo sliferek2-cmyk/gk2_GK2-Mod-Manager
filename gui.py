@@ -192,8 +192,7 @@ class Window:
             release=self_update.check_update()
             self.events.put(('manager_release',release))
         except Exception as exc:
-            self.events.put(('manager_release',None))
-            self.events.put(('log','Manager: sprawdzenie aktualizacji niedostępne: '+str(exc)+'\n'))
+            self.events.put(('manager_release_error',str(exc)))
 
     def manager_update_click(self):
         if self.busy:return
@@ -345,6 +344,10 @@ class Window:
             elif typ=='log':self.write(data)
             elif typ=='error':self.write('BŁĄD: '+data+'\n');self.dialogs.showerror('GK2 Mod Manager',data,parent=self.root)
             elif typ=='notice':self.write(data+'\n')
+            elif typ=='manager_release_error':
+                self.manager_release=None
+                self.update_manager_btn.configure(text='Aktualizacje Managera')
+                self.write('Manager: nie udało się sprawdzić aktualizacji: '+data+'\n')
             elif typ=='manager_release':
                 self.manager_release=data
                 self.update_manager_btn.configure(text='Manager '+data['version']+' — aktualizuj' if data else 'Aktualizacje Managera')
