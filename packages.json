@@ -283,26 +283,26 @@
     {
       "id": "city-shop-markers",
       "repo": "gk2_mapshops",
-      "commit": "6b3a349637ceed28075a60628fe89b2fd089b9fc",
+      "commit": "20f53c1f941ef31b9a03bc3f3bda62bab0339bef",
       "name": "City Shop Markers (test)",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Eksperymentalne znaczniki odbudowanych sklepów na dużej mapie. Wymaga testu w grze.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Plugin.cs",
-          "blob": "181f16243731c7f4c2b79af5e8ab9165c5e1d21d",
-          "size": 17441
+          "blob": "8f51c5f99bb36daec3ed81778fe83b073b6b192d",
+          "size": 17435
         },
         {
           "path": "README.md",
-          "blob": "604b143cf80067bfee9108ea78144601b1a38e29",
-          "size": 2773
+          "blob": "f498efeebb68b68ff79fddf328ee3c9e84904927",
+          "size": 3140
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
-          "blob": "48fdc25383452157d12c12af0657c85a0e39e9c6",
-          "size": 4274
+          "blob": "b33e7d616f3baac3dc76cec73db9fc27abc7b404",
+          "size": 4482
         }
       ],
       "guid": "pl.mapshops.gk2",

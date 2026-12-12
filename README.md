@@ -43,6 +43,7 @@ Graveyard Keeper 2/
 |---|---|---|
 | Smart Stock 0.1.4 | Opał, zbieranie kłód i uzupełnianie składów z fabryki | BepInEx |
 | Smart Porters 0.1.0 | Dostawy paczek zgodne z zamówieniami miasta | BepInEx |
+| City Shop Markers 0.1.1 (test) | Ikony odbudowanych sklepów na dużej mapie | BepInEx |
 | Water Fix | Usunięcie problemu fioletowej wody | Patch DLL |
 | QuickSave F5 v2 | Zapis bez konieczności snu | Patch DLL |
 | GK2 Fixes v2 | Połączony QuickSave + Water Fix, jeden DLL | Patch DLL |
@@ -121,3 +122,7 @@ Sprawdzono parser i wzorzec na dostarczonym `Assembly-CSharp.dll` z dokładnym S
 ### Poprawka uruchamiania okna GUI
 
 Dodano niezależny proces GUI bez konsoli (`CREATE_NO_WINDOW`) i pominięcie `pause` po udanym uruchomieniu graficznym. Zachowano tryby raportu, menu i instalacji Pythona. 17 testów jednostkowych zaliczonych (w tym 4 testy nowego mechanizmu startu z symulacją Windows API). Nie zmieniono wyglądu okna, katalogu pakietów ani mechanizmu zgodności. Faktyczne zamykanie konsoli w Windows wymaga potwierdzenia na komputerze gracza.
+
+### City Shop Markers 0.1.1
+
+Pakiet przypięty do poprawionej wersji moda. Naprawiono błędy kompilacji Harmony CS0619 oraz brak referencji do UnityEngine.UIModule.dll (CS0012, CS1070), zgłoszone podczas instalacji 0.1.0. Zgodność SHA-256 gry bez zmian. Wymagany ponowny test na Windows; nie potwierdzono jeszcze działania ikon w grze.
