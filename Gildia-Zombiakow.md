@@ -1,0 +1,33 @@
+# Gildia Zombiaków — F7, 0.1.0 alpha
+
+Samodzielny plugin BepInEx dla Graveyard Keeper 2, build 1.013.6.4038afd58a, z GK2 Fixes (QuickSave v2 + Water Fix). SHA-256 Assembly-CSharp.dll: `7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4`.
+
+## Instalacja i obsługa
+
+- Wykonaj kopię gry i zapisów. Zamknij grę i GOG Galaxy. BepInEx 5/HarmonyX musi być już obecny.
+- Zainstaluj przez katalog GK2 Mod Manager (po włączeniu pakietu do gałęzi używanej przez menedżer) lub pobierz pliki tego pakietu: `Install.ps1`, `Zbuduj-i-zainstaluj.cmd`, `src/ZombieGuild.cs`. Zachowaj strukturę katalogów, uruchom CMD i wskaż grę. Instalator kompiluje lokalnie, bez pobierania zależności; odmawia nadpisania istniejącego DLL.
+- Wczytaj grę jednoosobową, F7 otwiera/zamyka Gildię Zombiaków. F5/F6/F8 nie są zmieniane. Klawisz i Enabled można zmienić w `BepInEx/config/pl.gk2.zombieguild.cfg`.
+- Lista jest odświeżana co 2 s tylko w otwartym oknie. Bezczynne są na górze; można wyświetlić tylko je. Szczegóły pokazują ID, natywny stan i podstawę klasyfikacji. Położenie: strefa, scena i współrzędne X/Z, przydział osobno.
+- Deinstalacja: przy zamkniętej grze usuń wyłącznie `BepInEx/plugins/GK2.ZombieGuild/GK2.ZombieGuild.dll`.
+
+## Zakres i ograniczenia
+
+Źródło: natywny rejestr `ZombieSystemData.zombieOnSceneWgoIds` oraz `GetZombie(SGuid)`, używany także przez Smart Porters. Wszystkie wpisy rejestru, nie tylko bieżąca scena gracza; deduplikacja po SGuid.Id. Pomijane są obiekty tymczasowe. Zombie w przedmiotach/poza tym rejestrem nie są liczone. Nie zakładamy, że rejestr obejmuje wszystkie niezaładowane sceny; to trzeba sprawdzić w grze.
+
+Poziom: próba odczytu wyłącznie pól/właściwości o nazwie ZombieLevel/zombieLevel/Level/level, liczba całkowita lub enum. Dokładne pole i semantyka poziomu **nie zostały potwierdzone** w DLL; kreska oznacza brak danych, nie poziom 0. Nie zastępujemy poziomu wydajnością, jakością ani liczbą przedmiotów.
+
+Status: ruch, zlecenie dostawcy, jednoznaczne natywne stany lub flagi. Dla dostawcy brak zlecenia i ruchu traktowany jest jako bezczynność; to heurystyka. Zatrzymanie lub brak ruchu innego typu nie wystarcza do uznania za bezczynnego. Nierozpoznane stany są jawnie oznaczone jako nieustalone. Nie obiecujemy pełnej klasyfikacji wszystkich typów zombie bez testów na właściwym buildzie.
+
+Mod nie ma patchy Harmony, nie zapisuje stanu gry, nie przydziela zadań, nie przesuwa zombie. Wyłącznie odczyt danych na głównym wątku. Wersja alpha, bez kompilacji z rzeczywistymi bibliotekami i bez testu w grze. Nie wspiera co-op. Log pierwszego zombie każdego typu pokazuje dostępne nazwy pól i właściwości do dopracowania poziomów i stanów.
+
+## Testy akceptacyjne (na kopii zapisu)
+
+1. Zainstaluj; sprawdź Install.log i BepInEx/LogOutput.log. Brak błędów kompilacji, plugin zgłasza F7.
+2. F7 otwiera/zamyka okno; F5, F6, F8 działają jak wcześniej. Panel jest nieaktywny w co-op.
+3. Porównaj liczbę i strefy zombie z faktyczną obsadą, także po przejściu między scenami. Sprawdź zombie przenoszone, magazynowane i tymczasowe.
+4. Porównaj poziom z UI gry dla różnych poziomów. Jeżeli jest kreska lub niezgodność, prześlij log z wpisami ZombieGuild diagnostic i zrzut poziomu w grze.
+5. Sprawdź dostawcę w ruchu, z zadaniem, oczekującego bez zlecenia, zablokowanego; tragarza, ogrodnika, rybaka i produkcję. Nieustalone statusy nie powinny trafić do filtra bezczynnych.
+6. Zmień zadanie, przejdź do innej mapy, wyjdź do menu i wczytaj inny zapis; lista powinna się odświeżyć i nie zachowywać poprzednich danych.
+7. Zweryfikuj, że po usunięciu DLL zapis działa jak przed instalacją.
+
+W razie problemu prześlij Install.log oraz BepInEx/LogOutput.log, najlepiej z krótkim opisem i ekranem F7.
