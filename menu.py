@@ -413,7 +413,7 @@ def run_action(game, package, approved=False):
         ensure_closed()
         new_sha, new_records, new_errors = inventory(game)
         new_label, allowed = status(game, package, new_sha, new_records, new_errors)
-        if new_sha != sha or not allowed or new_label != label:
+        if new_sha != sha or not allowed or (is_csm(package) and new_label != label):
             raise Refuse('Stan gry zmienil sie podczas przygotowania: ' + new_label)
         if upgrading:
             before, current = matching_plugin(package, records), matching_plugin(package, new_records)

@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import manager
@@ -110,6 +111,60 @@ class MenuTests(unittest.TestCase):
             self.assertEqual((work/'nieudana_instalacja'/dll.name).read_bytes(),b'failed new dll')
             self.assertFalse(backup.exists())
             self.assertEqual(cfg.read_text(),'Wlaczony = true')
+
+    def test_csm_upgrade_installer_transaction(self):
+        p=self.mods['city-shop-markers']; sha=menu.VERSIONS['c2']
+        for result_code, verification_ok in ((0, True),(1, False),(0, False)):
+            with self.subTest(result_code=result_code, verification_ok=verification_ok):
+                with tempfile.TemporaryDirectory() as td:
+                    game=Path(td)
+                    core=game/'BepInEx/core';core.mkdir(parents=True)
+                    for name in ('BepInEx.dll','0Harmony.dll'):(core/name).touch()
+                    folder=game/'BepInEx/plugins/GK2.CityShopMarkers';folder.mkdir(parents=True)
+                    dll=folder/'GK2.CityShopMarkers.dll';dll.write_bytes(b'old dll')
+                    cfg=game/'BepInEx/config/pl.mapshops.gk2.cfg';cfg.parent.mkdir();cfg.write_text('Wlaczony = true')
+                    old=dict(role='plugins',path=dll.relative_to(game).as_posix(),assembly=p['assembly'],
+                             plugins=[dict(guid=p['guid'],version='0.1.2')],sha256=manager.hash_file(dll))
+                    new=dict(old,plugins=[dict(guid=p['guid'],version=p['version'] if verification_ok else '0.1.2')])
+                    work=game/'mody/_manager_uruchomienia/test';work.mkdir(parents=True)
+                    def install(*args,**kwargs):
+                        self.assertFalse(folder.exists())
+                        folder.mkdir();dll.write_bytes(b'new dll')
+                        return SimpleNamespace(returncode=result_code)
+                    win=SimpleNamespace(name='nt',environ={'SystemRoot':str(game)})
+                    with patch.object(menu,'os',win), patch.object(menu,'ensure_closed'), \
+                         patch.object(menu,'ensure_package',return_value=work), patch.object(menu,'stage_package',return_value=work), \
+                         patch.object(menu,'inventory',side_effect=[(sha,[old],[]),(sha,[old],[]),(sha,[new],[])]), \
+                         patch.object(menu.subprocess,'run',side_effect=install):
+                        if result_code:
+                            with self.assertRaises(menu.Refuse):menu.run_action(game,p,approved=True)
+                        else:
+                            self.assertEqual(menu.run_action(game,p,approved=True),verification_ok)
+                    self.assertEqual(cfg.read_text(),'Wlaczony = true')
+                    if verification_ok:
+                        self.assertEqual(dll.read_bytes(),b'new dll')
+                        self.assertFalse(work.exists())
+                        backups=list((game/'mody/_kopie_pluginow').iterdir())
+                        self.assertEqual(len(backups),1)
+                        self.assertEqual((backups[0]/dll.name).read_bytes(),b'old dll')
+                    else:
+                        self.assertEqual(dll.read_bytes(),b'old dll')
+                        self.assertEqual((work/'nieudana_instalacja'/dll.name).read_bytes(),b'new dll')
+
+    def test_first_backup_zip_download_does_not_block_install(self):
+        p=self.mods['backup-zip']; sha=menu.VERSIONS['c2']
+        with tempfile.TemporaryDirectory() as td:
+            game=Path(td)
+            work=game/'mody/_manager_uruchomienia/test';work.mkdir(parents=True)
+            def download(*args):
+                cache=menu.cache_path(game,p);cache.mkdir(parents=True);return cache
+            win=SimpleNamespace(name='nt',environ={'SystemRoot':str(game)})
+            with patch.object(menu,'os',win), patch.object(menu,'ensure_closed'), \
+                 patch.object(menu,'ensure_package',side_effect=download), patch.object(menu,'stage_package',return_value=work), \
+                 patch.object(menu,'inventory',return_value=(sha,[],[])), \
+                 patch.object(menu.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as run:
+                self.assertTrue(menu.run_action(game,p,approved=True))
+                run.assert_called_once()
 
     def test_csm_upgrade_catalog_rejects_future_or_other_package(self):
         data=json.loads(menu.CATALOG.read_text())
