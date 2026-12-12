@@ -316,26 +316,26 @@
     {
       "id": "global-stock-manager",
       "repo": "gk2_Global-Stock-Manager",
-      "commit": "3d095bbd4e0f21c67064002cc0b384c36440e449",
+      "commit": "f4110058a4dc22ea3594f34eef1a16cf50b7b28f",
       "name": "Global Stock Manager F6 (test)",
-      "version": "0.1.3",
-      "description": "Panel F6 w układzie dwupanelowym: wyszukiwarka, lista produktów, szczegóły i szybkie limity. Zachowany zoptymalizowany cache skrzyń 0.1.1. Alpha — test w grze wymagany.",
+      "version": "0.1.4",
+      "description": "F6: wszystkie rzeczy w skrzyniach z ilościami także bez limitów, filtr zapasu, katalog produktów i skalowalne okno. Pełny licznik tylko przy otwartym F6. Alpha — test w grze wymagany.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "58b654a7f1a6f18595f0fc58dd3917433d86f09a",
+          "blob": "f2be0fd3860d96d48a8d933e3215582428222de8",
           "size": 8098
         },
         {
           "path": "README.md",
-          "blob": "a7624aea590218c202b1ba3ba772f095f2653f34",
-          "size": 3842
+          "blob": "bc8c0f1b9fb3d86d4a50c62eae0581995c73b724",
+          "size": 5308
         },
         {
           "path": "TESTY.md",
-          "blob": "eeb17087db1fd55894efbc04520d5966ced9ac56",
-          "size": 2363
+          "blob": "7a1d7221100593430df4bc607d937f8598e442c0",
+          "size": 3532
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -344,8 +344,8 @@
         },
         {
           "path": "src/GlobalStockManager.cs",
-          "blob": "75dd0b7697abe43a157a65f025a4067d731c35d1",
-          "size": 53408
+          "blob": "84271fd61a9d3b46b911cbdc868f6a4ca2da9c74",
+          "size": 61550
         }
       ],
       "guid": "pl.gk2.globalstockmanager",
@@ -353,7 +353,8 @@
       "upgrade_from": [
         "0.1.0",
         "0.1.1",
-        "0.1.2"
+        "0.1.2",
+        "0.1.3"
       ]
     }
   ]
