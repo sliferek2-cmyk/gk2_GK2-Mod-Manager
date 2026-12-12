@@ -43,7 +43,7 @@ Graveyard Keeper 2/
 |---|---|---|
 | Smart Stock 0.1.4 | Opał, zbieranie kłód i uzupełnianie składów z fabryki | BepInEx |
 | Smart Porters 0.1.0 | Dostawy paczek zgodne z zamówieniami miasta | BepInEx |
-| City Shop Markers 0.1.1 (test) | Ikony odbudowanych sklepów na dużej mapie | BepInEx |
+| City Shop Markers 0.1.2 (test) | Małe kolorowe ikony sklepów bez tła na dużej mapie | BepInEx |
 | Water Fix | Usunięcie problemu fioletowej wody | Patch DLL |
 | QuickSave F5 v2 | Zapis bez konieczności snu | Patch DLL |
 | GK2 Fixes v2 | Połączony QuickSave + Water Fix, jeden DLL | Patch DLL |
@@ -126,3 +126,7 @@ Dodano niezależny proces GUI bez konsoli (`CREATE_NO_WINDOW`) i pominięcie `pa
 ### City Shop Markers 0.1.1
 
 Pakiet przypięty do poprawionej wersji moda. Naprawiono błędy kompilacji Harmony CS0619 oraz brak referencji do UnityEngine.UIModule.dll (CS0012, CS1070), zgłoszone podczas instalacji 0.1.0. Zgodność SHA-256 gry bez zmian. Wymagany ponowny test na Windows; nie potwierdzono jeszcze działania ikon w grze.
+
+### City Shop Markers 0.1.2
+
+Użytkownik potwierdził obecność znaczników w 0.1.1. Nowa wersja zachowuje ich pozycje i dodaje mniejsze piktogramy pixel art, przezroczystość oraz rozpoznawanie rodzajów sklepów. Nowy pakiet jest przypięty do konkretnego commitu wraz z rozmiarami i identyfikatorami blob. Aby zaktualizować, zamknij grę i przenieś wyłącznie folder `BepInEx/plugins/GK2.CityShopMarkers` poza katalogi ładowania BepInEx (np. do `mody/_kopie_pluginow`), zachowując konfigurację. Następnie wybierz instalację 0.1.2. Menedżer nie nadpisuje działających DLL. Nie potwierdzono kompilacji ani wyglądu nowej wersji na Windows. Nieznane typy sklepów używają neutralnego symbolu stoiska, a log moda pozwala dopasować dokładne identyfikatory.
