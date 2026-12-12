@@ -411,20 +411,20 @@
     {
       "id": "zombie-guild",
       "repo": "gk2_GK2-Mod-Manager",
-      "commit": "266046e9be801d7f6cb8423f63da64987e2c965b",
+      "commit": "523fafe86dcba7b168ed5cee793fe9a2c608b4c5",
       "name": "Gildia Zombiaków F7 (test)",
-      "version": "0.1.4",
-      "description": "F7: ozdobny panel, wyszukiwanie imion i dokładnej liczby czerwonych czaszek, sortowanie po imieniu i czaszkach w obu kierunkach, doprecyzowane statusy. Alpha — odczyt czerwonych czaszek i kompilacja wymagają potwierdzenia w grze.",
+      "version": "0.1.5",
+      "description": "F7: rozpoznawanie aktywnej produkcji rzemieślników przez natywny CraftComponent, przy zachowaniu ozdobnego panelu, imion, wyszukiwania, sortowania i czerwonych czaszek. Alpha — test odczytu produkcji i kompilacji konieczny.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Gildia-Zombiakow.md",
-          "blob": "9589e5d6f3b42f4a8a972fef86ad44d72cd4e8e0",
-          "size": 8246
+          "blob": "951356c0a2cb3875d0f9ff684bff29deae9d9823",
+          "size": 9520
         },
         {
           "path": "Install.ps1",
-          "blob": "3a245dbea1e34a8950286dcfdd0643c2d6512a67",
+          "blob": "f7d038c82d031199d66dd6ed5a2db7dc974d7b7f",
           "size": 7974
         },
         {
@@ -434,8 +434,8 @@
         },
         {
           "path": "src/ZombieGuild.cs",
-          "blob": "3cc4069710fd5116c8ff59d36001a7295be993cf",
-          "size": 59054
+          "blob": "e6bc770fe0a7606d42e4f4f2be6ffa06112b3076",
+          "size": 69266
         }
       ],
       "guid": "pl.gk2.zombieguild",
@@ -444,7 +444,8 @@
         "0.1.0",
         "0.1.1",
         "0.1.2",
-        "0.1.3"
+        "0.1.3",
+        "0.1.4"
       ]
     }
   ]
