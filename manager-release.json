@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "owner": "sliferek2-cmyk",
+  "repo": "gk2_GK2-Mod-Manager",
+  "version": "0.3.2",
+  "commit": "4b75defa10dc239e345e96d7daeabb9a6cda8c8c",
+  "notes": "Aktualizacje samego Managera z GitHuba, niezależnie od Live Sync modów. Weryfikacja plików, kopia poprzedniej wersji i ponowne uruchomienie. Domyślna grafika SaveIcon.png z lokalnych plików gry.",
+  "files": [
+    {
+      "path": "manager_version.py",
+      "blob": "8ad8769bf3ea37049ed2bd49fe829d88959213e0",
+      "size": 95
+    },
+    {
+      "path": "self_update.py",
+      "blob": "a9d15d0a9784fe6920a42cd10ccb798a080ff4b6",
+      "size": 8239
+    },
+    {
+      "path": "entry.py",
+      "blob": "faa7abdc495a260155679c0ec4f85d65ffe48181",
+      "size": 2718
+    },
+    {
+      "path": "gui.py",
+      "blob": "558cd24f4e62982c55555527c7b56429d24c6322",
+      "size": 26474
+    },
+    {
+      "path": "menu.py",
+      "blob": "d4c2daac4d3341013acfaf66dfc60eab2e0bbf30",
+      "size": 31559
+    },
+    {
+      "path": "manager.py",
+      "blob": "47ac10b72c57860013c4db69b5cd2201ab6c65aa",
+      "size": 14182
+    },
+    {
+      "path": "launcher.py",
+      "blob": "fed4931febefb1fed29c844ab1ae5e53ae174ee2",
+      "size": 1731
+    },
+    {
+      "path": "climeta.py",
+      "blob": "1ababb4883638c7ce36ac9abddb8965f92e5c973",
+      "size": 8011
+    },
+    {
+      "path": "game_launch.py",
+      "blob": "e053ae6b375a0246a1563e7e8fa6a2ce1da4e88e",
+      "size": 1839
+    },
+    {
+      "path": "live_sync.py",
+      "blob": "f1894c0013aeef83cfad429d42968c4f81b0d746",
+      "size": 6771
+    },
+    {
+      "path": "stock_upgrade.py",
+      "blob": "d6c64906afd07f37cd876a46204cb45de286afca",
+      "size": 6531
+    },
+    {
+      "path": "save_icon.py",
+      "blob": "f235f8d373f00b225aa4f94653c57bd16c766cb6",
+      "size": 1112
+    },
+    {
+      "path": "catalog.json",
+      "blob": "b3aacc4f55bc0f8c4d30c7356e48608157b36f87",
+      "size": 9498
+    },
+    {
+      "path": "packages.json",
+      "blob": "e09ef20212cabccb5d45bed18b40dd4a8a71247a",
+      "size": 13378
+    },
+    {
+      "path": "reference.json",
+      "blob": "7160ab5e38a8616083527b1a94a92c00ebaaa82d",
+      "size": 31822
+    },
+    {
+      "path": "GK2-Mod-Manager.cmd",
+      "blob": "04a74ab196cf3b0bc7a5697a3081ea09457139c3",
+      "size": 123
+    },
+    {
+      "path": "Sprawdz-mody.cmd",
+      "blob": "135c564ec9ea8b5accb3346751480a9dfd29df0b",
+      "size": 2652
+    },
+    {
+      "path": "Zainstaluj-Pythona.cmd",
+      "blob": "50d2f40c66052a055c02ff37e8188ecaaa6bdad9",
+      "size": 131
+    },
+    {
+      "path": "Zainstaluj-Pythona.ps1",
+      "blob": "1917f08382d39f4ede5599be91814cd158179900",
+      "size": 6066
+    },
+    {
+      "path": "README.md",
+      "blob": "57764856d74657ef34bbeb80efb723543ae2e2b6",
+      "size": 36175
+    }
+  ]
+}
