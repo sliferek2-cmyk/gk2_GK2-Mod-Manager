@@ -447,6 +447,49 @@
         "0.1.3",
         "0.1.4"
       ]
+    },
+    {
+      "id": "zombie-engineer",
+      "repo": "gk2_zombiinzyn",
+      "commit": "1aa9c915c20bb3366900ed692c7ec43bb7ababc7",
+      "name": "Zombie Engineer F9 (alpha)",
+      "version": "0.1.3",
+      "description": "F9: prosty raport inżyniera, receptury i zapotrzebowanie na surowce, zapasy F6, obserwacja przyczyn blokady startu. Alpha — test kompilacji i gry wymagany.",
+      "kind": "bepinex",
+      "files": [
+        {
+          "path": "Install.ps1",
+          "blob": "1faaa1a44f436d717763b6de1dc076e550a619fd",
+          "size": 9247
+        },
+        {
+          "path": "README.md",
+          "blob": "4e65804ae292c41f781a2b9267f16d7ebe35d14b",
+          "size": 8356
+        },
+        {
+          "path": "TESTY.md",
+          "blob": "c2f2cb704bbce779820cc498f59eafe2eda8c6a9",
+          "size": 3620
+        },
+        {
+          "path": "Zbuduj-i-zainstaluj.cmd",
+          "blob": "8416ca241a47e180a3f8bae892f74426f7fd37e8",
+          "size": 242
+        },
+        {
+          "path": "src/ZombieEngineer.cs",
+          "blob": "676d15a14be36173cab761f0098ac6f7684026c5",
+          "size": 87663
+        }
+      ],
+      "guid": "pl.gk2.zombieengineer",
+      "assembly": "GK2.ZombieEngineer",
+      "upgrade_from": [
+        "0.1.0",
+        "0.1.1",
+        "0.1.2"
+      ]
     }
   ]
 }

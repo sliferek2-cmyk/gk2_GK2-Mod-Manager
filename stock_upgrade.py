@@ -35,8 +35,16 @@ def is_zombie_guild(p):
         'zombie-guild', 'bepinex', 'pl.gk2.zombieguild', 'GK2.ZombieGuild')
 
 
+def is_zombie_engineer(p):
+    """Match only the approved F9 plugin identity, not the F7 guild."""
+    return (p.get('id'), p.get('kind'), p.get('guid'), p.get('assembly')) == (
+        'zombie-engineer', 'bepinex', 'pl.gk2.zombieengineer', 'GK2.ZombieEngineer')
+
+
 def is_file_upgrade(p):
-    return is_gsm(p) or is_itemsarea(p) or is_smart_stock(p) or is_zombie_guild(p)
+    """Recognize plugins covered by the DLL-only archive and rollback policy."""
+    return (is_gsm(p) or is_itemsarea(p) or is_smart_stock(p)
+            or is_zombie_guild(p) or is_zombie_engineer(p))
 
 
 def _version(v):

@@ -240,3 +240,7 @@ Wyszukiwanie imion i dokładnej liczby czerwonych czaszek, klikane nagłówki A�
 ### Gildia Zombiaków 0.1.5 — wykrywanie aktywnej produkcji
 
 Rzemieślnik może pracować w miejscu. Mod odczytuje teraz przypisaną konkretnemu zombiakowi natywną recepturę CraftComponent (rozpoczęta/niezakończona, wstrzymanie, oczekiwanie), a nie tylko ruch. Sam przydział stanowiska nie wystarcza do potwierdzenia pracy. Dodatkowe wpisy diagnostyczne w logu. UI i czerwone czaszki bez zmian. Aktualizacja z 0.1.0–0.1.4. Test kompilacji i produkcji na Windows pozostaje konieczny.
+
+## Manager 0.3.3 — Zombie Engineer F9 (0.1.3 alpha)
+
+Nowy osobny mod [Zombie Engineer](https://github.com/sliferek2-cmyk/gk2_zombiinzyn): uproszczone rekomendacje, składniki bieżącej receptury, lokalny zapas i limity F6. Kod przypięty do commitu i sprawdzany przez hash blob oraz rozmiar. Nie zastępuje Gildii F7. Po aktualizacji samego Managera do 0.3.3 wykonaj Live Sync; starsze wersje Managera mogą odrzucić nowy katalog, ponieważ nie znają polityki aktualizacji F9. Aktualizacja F9 z 0.1.0–0.1.2 archiwizuje wyłącznie kanoniczny DLL i zachowuje konfigurację. Kompilacja i test w grze na Windows wymagane.
