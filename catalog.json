@@ -10,25 +10,97 @@
     "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4": "QuickSave v2 + Water Fix (GK2 Fixes)"
   },
   "plugins": {
-    "pl.smartstock.gk2": {"name":"Smart Stock", "version":"0.1.4", "game_sha256":"7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4", "group":"Smart Stock"},
-    "pl.smartporters.gk2": {"name":"Smart Porters", "version":"0.1.0", "game_sha256":"7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4", "group":"Smart Porters"}
+    "pl.smartstock.gk2": {
+      "name": "Smart Stock",
+      "version": "0.1.4",
+      "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
+      "group": "Smart Stock"
+    },
+    "pl.smartporters.gk2": {
+      "name": "Smart Porters",
+      "version": "0.1.0",
+      "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
+      "group": "Smart Porters"
+    },
+    "pl.mapshops.gk2": {
+      "name": "City Shop Markers",
+      "version": "0.1.0",
+      "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
+      "group": "City Shop Markers"
+    }
   },
   "groups": {
-    "Smart Stock": ["ZombieWgoData::PorterTryTakeItemFromInventory", "ZombieWgoData::PorterTryFillEmptySlotsFromInventory", "ZombieWgoData::PorterAddTakenItems", "ZombieWgoData::PorterCheckDeliveryStart", "ZombieWgoData::PorterOnCameToTargetWorldZone", "ZombieWgoData::CaretakerTryGetNewOrder", "ZombieWgoData::CaretakerTryPickUpFromInventory", "ZombieWgoData::CaretakerTryMoveToNearestInventoryWithRequiredItemCountToPickUp", "ZombieWgoData::CaretakerTryStopOrderExecution", "ZombieWgoData::CaretakerTryMoveToCurrentTarget", "DeliveryOrder::CanBeTakenBy", "DeliveryOrder::GetPriority", "DeliveryOrder::IsStaleWorkbenchDelivery", "OrderBase::TryExecuteOrder", "WorldZoneData::GetOrderForCaretaker", "WorldZoneData::CanDeliveryOrderBeTakenOnExecution", "WgoData::get_Inventory", "Inventory::RemoveItemById", "Inventory::AddItemToInventory", "Item::GetTotalCountInInventory", "Item::CanAddItemCountToInventory", "WorldData::GetWgoData", "MultiInventory::.ctor"],
-    "Smart Porters": ["ZombieWgoData::PorterTryTakeItemFromInventory", "ZombieWgoData::PorterTryFillEmptySlotsFromInventory", "ZombieWgoData::PorterAddTakenItems", "ZombieWgoData::PorterCheckDeliveryStart", "ZombieWgoData::PorterOnCameToTargetWorldZone", "ZombieWgoData::GetPorterSourceItemCount", "ZombieWgoData::GetPorterRemainingRegularItemsWithStock", "ZombieWgoData::IsPorterEnabledRegularItem", "WorldZoneData::CountItemsOnTownPalettes", "VendorSystem::GetCurrentOrders"],
-    "QuickSave F5": ["MainGame::Update", "SaveSystem::Save"],
-    "Water Fix": ["PlatformFeatureEntry::GetWaterMaterialType", "PlatformFeatures::GetWaterMaterialType", "PlatformFeatures::RefreshWaterMaterials"]
+    "Smart Stock": [
+      "ZombieWgoData::PorterTryTakeItemFromInventory",
+      "ZombieWgoData::PorterTryFillEmptySlotsFromInventory",
+      "ZombieWgoData::PorterAddTakenItems",
+      "ZombieWgoData::PorterCheckDeliveryStart",
+      "ZombieWgoData::PorterOnCameToTargetWorldZone",
+      "ZombieWgoData::CaretakerTryGetNewOrder",
+      "ZombieWgoData::CaretakerTryPickUpFromInventory",
+      "ZombieWgoData::CaretakerTryMoveToNearestInventoryWithRequiredItemCountToPickUp",
+      "ZombieWgoData::CaretakerTryStopOrderExecution",
+      "ZombieWgoData::CaretakerTryMoveToCurrentTarget",
+      "DeliveryOrder::CanBeTakenBy",
+      "DeliveryOrder::GetPriority",
+      "DeliveryOrder::IsStaleWorkbenchDelivery",
+      "OrderBase::TryExecuteOrder",
+      "WorldZoneData::GetOrderForCaretaker",
+      "WorldZoneData::CanDeliveryOrderBeTakenOnExecution",
+      "WgoData::get_Inventory",
+      "Inventory::RemoveItemById",
+      "Inventory::AddItemToInventory",
+      "Item::GetTotalCountInInventory",
+      "Item::CanAddItemCountToInventory",
+      "WorldData::GetWgoData",
+      "MultiInventory::.ctor"
+    ],
+    "Smart Porters": [
+      "ZombieWgoData::PorterTryTakeItemFromInventory",
+      "ZombieWgoData::PorterTryFillEmptySlotsFromInventory",
+      "ZombieWgoData::PorterAddTakenItems",
+      "ZombieWgoData::PorterCheckDeliveryStart",
+      "ZombieWgoData::PorterOnCameToTargetWorldZone",
+      "ZombieWgoData::GetPorterSourceItemCount",
+      "ZombieWgoData::GetPorterRemainingRegularItemsWithStock",
+      "ZombieWgoData::IsPorterEnabledRegularItem",
+      "WorldZoneData::CountItemsOnTownPalettes",
+      "VendorSystem::GetCurrentOrders"
+    ],
+    "QuickSave F5": [
+      "MainGame::Update",
+      "SaveSystem::Save"
+    ],
+    "Water Fix": [
+      "PlatformFeatureEntry::GetWaterMaterialType",
+      "PlatformFeatures::GetWaterMaterialType",
+      "PlatformFeatures::RefreshWaterMaterials"
+    ],
+    "City Shop Markers": [
+      "MapPageWidget::Redraw",
+      "MapPageWidget::UpdatePlayerPos",
+      "MapPageWidget::Update",
+      "MapPageWidget::OnEnable",
+      "MapPageWidget::OnDisable",
+      "TownSystem::CreateTownBuildingOnWgo",
+      "TownBuildingWgoComponent::get_IsActive",
+      "TownBuildingWgoComponent::get_TierIndex",
+      "TownBuildingWgoComponent::get_TownBuildingDef",
+      "WgoData::get_Position"
+    ]
   },
   "candidate_patterns": {
     "Smart Stock": "^(ZombieWgoData|WorldZoneData|DeliveryOrder|OrderBase|WgoData|Inventory)::.*(caretaker|restock|replenish|supply|wood|firewood|fuel|inventory|delivery)",
     "Smart Porters": "^(ZombieWgoData|WorldZoneData|VendorSystem)::.*(porter|order|delivery|palette|demand)",
     "QuickSave F5": "(^|::)(quick.?save|manual.?save|save.?hotkey|save.?game)|^SaveSystem::.*(save|hotkey)",
-    "Water Fix": "^(PlatformFeatureEntry|PlatformFeatures)::.*(water|material|shader)"
+    "Water Fix": "^(PlatformFeatureEntry|PlatformFeatures)::.*(water|material|shader)",
+    "City Shop Markers": "^(MapPageWidget|TownBuildingWgoComponent|TownSystem)::"
   },
   "notes_patterns": {
     "Smart Stock": "restock|replenish|caretaker|firewood|fuel|log storage|wood storage|uzupeln|uzupełn|opalu|opału|kłod|klod",
     "Smart Porters": "porter|town order|delivery order|tragarz|zamówien|zamowien",
     "QuickSave F5": "quick.?save|manual.?save|save anytime|\\bF5\\b|szybki zapis|zapis bez snu",
-    "Water Fix": "purple water|pink water|water shader|water material|waterfall|fioletow|wodospad"
+    "Water Fix": "purple water|pink water|water shader|water material|waterfall|fioletow|wodospad",
+    "City Shop Markers": "map|mapa|shop|sklep|vendor|town building"
   }
 }
