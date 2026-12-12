@@ -268,7 +268,7 @@ namespace GK2.ZombieGuild
         // efficiency, net skull score, quality, white skulls or collar limits.
         // Only explicitly named instance fields/properties, no game methods.
         private static readonly HashSet<string> RedCountKeys = new HashSet<string>(StringComparer.Ordinal) {
-            "redskull", "redskulls", "redskullcount", "redskullscount",
+            "redskulls", "redskullcount", "redskullscount",
             "redskullamount", "redskullsamount", "redskullnumber", "redskullsnumber",
             "redskullsnum", "numredskulls", "numberofredskulls", "countofredskulls",
             "countredskulls", "amountofredskulls", "skullsred", "redskullscounter"
@@ -276,7 +276,7 @@ namespace GK2.ZombieGuild
         private static readonly HashSet<string> SkullContainerKeys = new HashSet<string>(StringComparer.Ordinal) {
             "skulls", "skulldata", "skullsdata", "skullinfo", "skullsinfo",
             "zombieskulls", "zombieskulldata", "corpseskulls", "bodyskulls", "skullstats",
-            "skullsinfo", "skullscomponent", "skullcomponent", "skullvalues"
+            "skullscomponent", "skullcomponent", "skullvalues"
         };
         private static readonly HashSet<string> BodyContainerKeys = new HashSet<string>(StringComparer.Ordinal) {
             "zombiedata", "zombieinfo", "zombieitem", "zombiestats", "zombieproperties",
@@ -299,7 +299,7 @@ namespace GK2.ZombieGuild
                 foreach (MemberInfo m in t.GetMembers(Members)) {
                     string key = MemberKey(m.Name);
                     bool relevant = key.Contains("skull") || key.Contains("corpse") ||
-                        key.Contains("collar") || key.Contains("body") || BodyContainerKeys.Contains(key);
+                        key.Contains("collar") || key.Contains("body") || key.Contains("stats") || key == "red" || key == "redcount" || BodyContainerKeys.Contains(key);
                     var p = m as PropertyInfo;
                     var f = m as FieldInfo;
                     var method = m as MethodInfo;
@@ -903,8 +903,7 @@ namespace GK2.ZombieGuild
             if(GUI.Button(R(38,246,274,30),NameHeader(),headerSortStyle))
                 ChangeSort(sortMode==SortMode.NameAsc?SortMode.NameDesc:SortMode.NameAsc);
             GUI.Label(R(327,246,420,29),"Położenie / przydział",sectionStyle);
-            GUI.DrawTexture(R(756,251,19,19),redSkull);
-            if(GUI.Button(R(778,246,67,30),SkullHeader(),headerSortStyle))
+            if(GUI.Button(R(751,246,94,30),SkullHeader(),headerSortStyle))
                 ChangeSort(sortMode==SortMode.SkullAsc?SortMode.SkullDesc:SortMode.SkullAsc);
             GUI.Label(R(870,246,200,29),"Status",sectionStyle);
             // Rebuild after a header click before drawing the list.

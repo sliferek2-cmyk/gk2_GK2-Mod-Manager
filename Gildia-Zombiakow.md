@@ -17,9 +17,9 @@ Samodzielny plugin BepInEx dla Graveyard Keeper 2, build 1.013.6.4038afd58a, z G
 
 Imię: próba odczytu jawnie nazwanych pól imienia i dedykowanych danych zombie. Dokładne pole imienia przy wskrzeszeniu nie zostało potwierdzone w rzeczywistym DLL; test na dwóch zombie o różnych własnych imionach jest konieczny. Brak nazwy to „Imię nieustalone”, a log wskazuje nazwy dostępnych członków i źródło odczytu, bez logowania samych imion. Po instalacji 0.1.0 lub 0.1.1 przez wcześniejszy ZIP aktualizacja z Managera archiwizuje stary kanoniczny DLL.
 
-Poziom: próba odczytu wyłącznie pól/właściwości o nazwie ZombieLevel/zombieLevel/Level/level, liczba całkowita lub enum. Dokładne pole i semantyka poziomu **nie zostały potwierdzone** w DLL; kreska oznacza brak danych, nie poziom 0. Nie zastępujemy poziomu wydajnością, jakością ani liczbą przedmiotów.
+Poziom: od 0.1.4 wyłącznie liczba czerwonych czaszek, bez odczytu ogólnych pól Level. Dokładne pole **nie zostało jeszcze potwierdzone** w DLL; kreska oznacza brak danych, nie zero. Szczegóły pokazują źródło liczby, a log zapisuje schemat związanych z czaszkami pól, właściwości i metod.
 
-Status: ruch, zlecenie dostawcy, jednoznaczne natywne stany lub flagi. Dla dostawcy brak zlecenia i ruchu traktowany jest jako bezczynność; to heurystyka. Zatrzymanie lub brak ruchu innego typu nie wystarcza do uznania za bezczynnego. Nierozpoznane stany są jawnie oznaczone jako nieustalone. Nie obiecujemy pełnej klasyfikacji wszystkich typów zombie bez testów na właściwym buildzie.
+Status: ruch, zlecenie dostawcy, jednoznaczne natywne stany lub flagi. Dla dostawcy brak zlecenia i ruchu traktowany jest jako bezczynność; to heurystyka. Zatrzymanie lub brak ruchu innego typu nie wystarcza do uznania za bezczynnego. Nierozpoznane stany są oznaczone jako „Brak odczytu stanu”; nie należy interpretować ich jako bezczynności. Nie obiecujemy pełnej klasyfikacji wszystkich typów zombie bez testów na właściwym buildzie.
 
 Mod nie ma patchy Harmony, nie zapisuje stanu gry, nie przydziela zadań, nie przesuwa zombie. Wyłącznie odczyt danych na głównym wątku. Wersja alpha, bez kompilacji z rzeczywistymi bibliotekami i bez testu w grze. Nie wspiera co-op. Log pierwszego zombie każdego typu pokazuje dostępne nazwy pól i właściwości do dopracowania poziomów i stanów.
 
@@ -28,8 +28,8 @@ Mod nie ma patchy Harmony, nie zapisuje stanu gry, nie przydziela zadań, nie pr
 1. Zainstaluj; sprawdź Install.log i BepInEx/LogOutput.log. Brak błędów kompilacji, plugin zgłasza F7.
 2. F7 otwiera/zamyka okno; F5, F6, F8 działają jak wcześniej. Panel jest nieaktywny w co-op.
 3. Porównaj liczbę i strefy zombie z faktyczną obsadą, także po przejściu między scenami. Sprawdź zombie przenoszone, magazynowane i tymczasowe.
-4. Porównaj własne imiona nadane przy wskrzeszeniu (również polskie znaki i dwa identyczne imiona różnych zombie), także po ponownym wczytaniu. Porównaj poziom z UI gry dla różnych poziomów. Jeżeli jest kreska lub niezgodność, prześlij log z wpisami ZombieGuild diagnostic i zrzut poziomu w grze.
-5. Sprawdź dostawcę w ruchu, z zadaniem, oczekującego bez zlecenia, zablokowanego; tragarza, ogrodnika, rybaka i produkcję. Nieustalone statusy nie powinny trafić do filtra bezczynnych.
+4. Porównaj własne imiona nadane przy wskrzeszeniu (również polskie znaki i dwa identyczne imiona różnych zombie), także po ponownym wczytaniu. Porównaj liczbę czerwonych czaszek z UI gry, także dla zombiaków z białymi czaszkami. Sprawdź filtr liczby, sortowanie w obydwu kierunkach, prawdziwe zero i brak danych. Jeżeli jest kreska lub niezgodność, prześlij log z wpisami ZombieGuild diagnostic i zrzut poziomu w grze.
+5. Sprawdź dostawcę w ruchu, z zadaniem, oczekującego bez zlecenia, zablokowanego; tragarza, ogrodnika, rybaka i produkcję. Statusy „Brak odczytu stanu” nie powinny trafić do filtra bezczynnych.
 6. Zmień zadanie, przejdź do innej mapy, wyjdź do menu i wczytaj inny zapis; lista powinna się odświeżyć i nie zachowywać poprzednich danych.
 7. Zweryfikuj, że po usunięciu DLL zapis działa jak przed instalacją.
 
