@@ -349,7 +349,12 @@
         }
       ],
       "guid": "pl.gk2.globalstockmanager",
-      "assembly": "GK2.GlobalStockManager"
+      "assembly": "GK2.GlobalStockManager",
+      "upgrade_from": [
+        "0.1.0",
+        "0.1.1",
+        "0.1.2"
+      ]
     }
   ]
 }

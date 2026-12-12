@@ -184,6 +184,8 @@ class Window:
             prompt='Zamknąłeś grę i GOG Galaxy? Backup zostanie zapisany poza katalogiem gry (domyślnie D:\\GK2_Backups). Uruchomić narzędzie?'
         else:
             prompt='Zamknąłeś grę i GOG Galaxy oraz wykonałeś pełny backup gry i zapisów?\n\nInstalować '+p['name']+' '+p['version']+' z przypiętego commitu '+p['commit'][:12]+'?'
+        if menu.stock_upgrade.is_gsm(p) and self.states[p['id']][0].startswith(menu.UPGRADE_PREFIX):
+            prompt += '\n\nStary DLL Global Stock Manager zostanie zarchiwizowany w mody/_kopie_pluginow/GK2.GlobalStockManager-<wersja>-<id>, poza BepInEx. Limity i inne pliki pozostaną bez zmian. Przy błędzie menedżer spróbuje przywrócić poprzedni DLL.'
         if menu.is_csm(p):
             prompt += '\n\nJeśli wykryto zatwierdzoną starszą wersję, jej folder zostanie przeniesiony do mody/_kopie_pluginow/GK2.CSM... poza BepInEx. Konfiguracja pozostanie. Przy błędzie menedżer spróbuje przywrócić poprzedni mod.'
         if not self.dialogs.askyesno('Potwierdź wybraną operację',prompt,parent=self.root):return
