@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.dll
+*.exe
+*.log
+*.dat
+*.info
+*.zip
+*.7z
+raporty/
+Informacje-o-aktualizacji.txt

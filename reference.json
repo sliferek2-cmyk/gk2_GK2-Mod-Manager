@@ -1,0 +1,378 @@
+{
+  "schema": 1,
+  "sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
+  "methods": {
+    "DeliveryOrder::CanBeTakenBy": [
+      "9421cfc51c939cb2cc0da9da5c2896e519bca51dee8a3d18b3436a1a44d730fd"
+    ],
+    "DeliveryOrder::GetPriority": [
+      "6d44a055d5d9a6fc71d85768e0496cd6837390d3aae88b82ca2a43803867e388"
+    ],
+    "DeliveryOrder::IsStaleWorkbenchDelivery": [
+      "b83636e98b5049a3a1aef6a872a632fd7ffb28fb8a63c7705e192756f9ed8cf3"
+    ],
+    "Inventory::AddItemToInventory": [
+      "1bea67c08e6053809cf9d698124d987cab617947eecedca2265b2885f6f42d9b",
+      "1d3d569a2c8e8f810651990023ab773d12c0f3d27c25f4f858c88a98d1a27577"
+    ],
+    "Inventory::RemoveItemById": [
+      "6655618b2cebffa3b19a62cf48ffe2cfff508af7cb41ff808709834a374da91d"
+    ],
+    "Item::CanAddItemCountToInventory": [
+      "004551606a33ac40537466004c9df00473c7dbe3bd953bf0464b8eee83bed87b",
+      "596906a21e4ea2d21830c8ac67c65b2aa4ae54c80dbccd249d6b72fab4181a49",
+      "870ed9dc121128d1b15f4e03d76b2ecad9f2bf80ecf309a3e0f634cae2233a42"
+    ],
+    "Item::GetTotalCountInInventory": [
+      "27308dbed4c8b682b8d58d5d2f6d79ca88d672be0cb8042ccd5f613099de3169",
+      "5ad28b912abdc8e779c0730711828e9eb65b7169357150361ce8823a8ab694a5"
+    ],
+    "MainGame::Update": [
+      "105743512a5632bb72043d44c3fb082a169364bcb0b827527d34428fe91f8670"
+    ],
+    "MultiInventory::.ctor": [
+      "00d38b67fe0d35f85dda5040e521acd6969a435bd39be60d9240afd21f523611",
+      "2b885bf626b6d6bd7d492b3f4b07db4542f304a347354ba20531f4a964ffaf88",
+      "4f6e07650cd50f9c8b9c170a4e5e326f35dd57a6b5312b7599d5f758ba2c6aac",
+      "8a0ec55931d80313331394a40d6b7427ce475d322ce3f8b40c152173712819bb",
+      "a7fc3a2da059bb32c2066bc8bab741e306cc810df396661fdbabe6ee23ee7cf0",
+      "e34199922ceebab92df787848570d5641dcec8c00ef1424a7a4e06a008acbdca"
+    ],
+    "OrderBase::TryExecuteOrder": [
+      "a6163e14875ce0e838e2d6ecb431cb4470c169cb5009b3b446fe621b62805010"
+    ],
+    "PlatformFeatureEntry::GetWaterMaterialType": [
+      "e039dac92a92f20b2163d479fb57646f88d84ab0defd46f9353cf2ae2704d451"
+    ],
+    "PlatformFeatures::GetWaterMaterialType": [
+      "0fd37fa91b2bd6aff0528a7a02f0e7da117b9b9216cc1164024012ea3f08d97b"
+    ],
+    "PlatformFeatures::RefreshWaterMaterials": [
+      "f786b51984bdb64f4a4721971d98396a7b4405f26d5cb8fa2342aec6b073d133"
+    ],
+    "SaveSystem::Save": [
+      "b346edf2f67681b876dd29d9541ad80880e27a926896a1993eea4b06d1fc10c9"
+    ],
+    "VendorSystem::GetCurrentOrders": [
+      "42669990b7eb940c97633b0e7518c60dc19c1cb3656297cf194028c9714f9089"
+    ],
+    "WgoData::get_Inventory": [
+      "af8b359070bf04a5854d7932a808a7a94f54002ac51df4df9e61907bdc76eb76"
+    ],
+    "WorldData::GetWgoData": [
+      "b326c69e7a6054f9dd9b62051cb43854fadc6343b61e4001a78929f0d5bc6a34",
+      "fb657c0c10f5f59d6d5352953a2ae64be3da9c6fe140fb5a83413080c80a3253"
+    ],
+    "WorldZoneData::CanDeliveryOrderBeTakenOnExecution": [
+      "d77af594ffe18ab94ee89a7c46f747d1d968e8d958328e298592fd44f868a3a5"
+    ],
+    "WorldZoneData::CountItemsOnTownPalettes": [
+      "b0d1a6067fd0476cd0c8b8025b0e4984fe2d3d5b8b3a597d24f778983dc8c9e1"
+    ],
+    "WorldZoneData::GetOrderForCaretaker": [
+      "6683bca652e02a682a4836479e7e58bf8815599a7903229bf5aea3749c8cffb4"
+    ],
+    "ZombieWgoData::CaretakerTryGetNewOrder": [
+      "0194e96801470cf302c9015cefe60b05f34d7dbd0e529abaccd028816858f893"
+    ],
+    "ZombieWgoData::CaretakerTryMoveToCurrentTarget": [
+      "3e79417e145aa9889e689c4692faeb6acd6feb0fca33f65c0011b52acc0201a7"
+    ],
+    "ZombieWgoData::CaretakerTryMoveToNearestInventoryWithRequiredItemCountToPickUp": [
+      "200ee0565abd6eb3941c93fb0ce3db08c052e958c328905fd3d531162b346bf8"
+    ],
+    "ZombieWgoData::CaretakerTryPickUpFromInventory": [
+      "e0d134f400504decb7834ea162dce3a76be3ecfd6731a81967c64bd6889e9067"
+    ],
+    "ZombieWgoData::CaretakerTryStopOrderExecution": [
+      "1eb11df9d43376af2b4340d9ff299df9273a9629d3c92688597acaa567a73741"
+    ],
+    "ZombieWgoData::GetPorterRemainingRegularItemsWithStock": [
+      "7656e6ddb5d7bfc3603409802fd339b978b632bde68b0bf7ad1da199a5cd078f"
+    ],
+    "ZombieWgoData::GetPorterSourceItemCount": [
+      "538b39bc0f6c682baee30e5919c295e3045f068b23e231cbc5e66f5b7d98bc96"
+    ],
+    "ZombieWgoData::IsPorterEnabledRegularItem": [
+      "9b48085f9a79f1efa272be72feeb5291dbad80c88184a2ba7595a0cf344334a4"
+    ],
+    "ZombieWgoData::PorterAddTakenItems": [
+      "0e068bc71eb7234948ca5a34d76ce0d27d31c67c28f83327c7e8f390543b3105"
+    ],
+    "ZombieWgoData::PorterCheckDeliveryStart": [
+      "3991f0693ba386a288b5549daa96abccb65149a42a061af971e91ec997f9b00d"
+    ],
+    "ZombieWgoData::PorterOnCameToTargetWorldZone": [
+      "2180119bfb197cfc692c5a41c5a687e51fc419fbde54137755f433db374d6e1a"
+    ],
+    "ZombieWgoData::PorterTryFillEmptySlotsFromInventory": [
+      "55648650d96a68af14ab25a56317ad32a4a7620310978e8719e5d4c0640dc792"
+    ],
+    "ZombieWgoData::PorterTryTakeItemFromInventory": [
+      "9e3a75f4d344ac413ba88d4ca08d59525ee582c76b50cb2235e679c527a6d243"
+    ]
+  },
+  "candidates": {
+    "Smart Stock": [
+      "DeliveryOrder::IsStaleWorkbenchDelivery",
+      "Inventory::AddItemToInventory",
+      "Inventory::AddItemsToInventory",
+      "Inventory::CanAddItemToInventory",
+      "Inventory::CanAddItemsToInventory",
+      "Inventory::CanAddItemsToInventoryConsideringDestination",
+      "Inventory::CanTakeAnyItemsExistingInMeFromOtherInventory",
+      "Inventory::GetCraftInventory",
+      "Inventory::GetInventoryFromBag",
+      "Inventory::RemoveItemFromInventoryByUID",
+      "Inventory::TakeAllItemsExistingInMeFromOtherInventory",
+      "Inventory::TryAddItemToInventory",
+      "Inventory::add_OnInventoryFull",
+      "Inventory::get_ParentInventory",
+      "Inventory::remove_OnInventoryFull",
+      "Inventory::set_ParentInventory",
+      "WgoData::DropInventoryOnDestroyCraftEnd",
+      "WgoData::GetCraftableMultiInventory",
+      "WgoData::SyncStoredInventoryFilters",
+      "WgoData::get_CraftInventory",
+      "WgoData::get_CraftableObjectCraftInventory",
+      "WgoData::get_CraftableObjectInventory",
+      "WgoData::get_Inventory",
+      "WorldZoneData::CanDeliveryOrderBeTakenOnExecution",
+      "WorldZoneData::GetOrderForCaretaker",
+      "WorldZoneData::SetMultiInventorySuspended",
+      "WorldZoneData::get_MultiInventoryWgoDatas",
+      "ZombieWgoData::<CaretakerTryMoveToCurrentTarget>g__MoveAction|285_0",
+      "ZombieWgoData::CaretakerAbandonStuckTarget",
+      "ZombieWgoData::CaretakerAbortPickUpFromMissingInventory",
+      "ZombieWgoData::CaretakerGetNearestInventoryWithSpaceForPortableItem",
+      "ZombieWgoData::CaretakerIsAnyInventoryWithSpaceForPortableItemExists",
+      "ZombieWgoData::CaretakerOnOrderRemoved",
+      "ZombieWgoData::CaretakerOnPathSuccess",
+      "ZombieWgoData::CaretakerTryCheckIsInventoryBusyIfInZone",
+      "ZombieWgoData::CaretakerTryCheckIsInventoryFree",
+      "ZombieWgoData::CaretakerTryExecuteDeliveryOrder",
+      "ZombieWgoData::CaretakerTryExecuteFinishCraftOrder",
+      "ZombieWgoData::CaretakerTryExecutePickUpOrder",
+      "ZombieWgoData::CaretakerTryExecuteStartCraftOrder",
+      "ZombieWgoData::CaretakerTryGetNewOrder",
+      "ZombieWgoData::CaretakerTryGetNewOrderOrMoveToStation",
+      "ZombieWgoData::CaretakerTryMoveToCurrentTarget",
+      "ZombieWgoData::CaretakerTryMoveToNearestInventoryToPutPickedUpOrderItem",
+      "ZombieWgoData::CaretakerTryMoveToNearestInventoryToPutPortableItem",
+      "ZombieWgoData::CaretakerTryMoveToNearestInventoryWithRequiredItemCountToPickUp",
+      "ZombieWgoData::CaretakerTryMoveToOrderTargetWgo",
+      "ZombieWgoData::CaretakerTryMoveToStation",
+      "ZombieWgoData::CaretakerTryMoveToZombie",
+      "ZombieWgoData::CaretakerTryPickUpFromInventory",
+      "ZombieWgoData::CaretakerTryPutPickedUpOrderItemToInventory",
+      "ZombieWgoData::CaretakerTryPutPortableItemToInventoryWithExistingOrder",
+      "ZombieWgoData::CaretakerTryPutPortableItemToInventoryWithoutExistingOrder",
+      "ZombieWgoData::CaretakerTryStartOrderExecutionOrGoToStation",
+      "ZombieWgoData::CaretakerTryStopOrderExecution",
+      "ZombieWgoData::CaretakerUpdateBehaviour",
+      "ZombieWgoData::ConveyorTransporterTryPutPortableItemToInventory",
+      "ZombieWgoData::CrafterCancelUnclaimedDeliveryOrders",
+      "ZombieWgoData::CrafterDropCraftInventory",
+      "ZombieWgoData::CrafterOnDeliveryOrderExecuted",
+      "ZombieWgoData::GardenerIsAnyMultiInventoryWithSpaceForPortableItemExists",
+      "ZombieWgoData::GardenerTryExecuteDeliveryOrder",
+      "ZombieWgoData::GardenerTryPutGardenItemsToMultiInventory",
+      "ZombieWgoData::GardenerTryTakeOrderItemsFromMultiInventory",
+      "ZombieWgoData::GardenerTryTakeSeedsFromMultiInventory",
+      "ZombieWgoData::GetCraftableMultiInventory",
+      "ZombieWgoData::GetInventoryWithSpacePreferringSameItem",
+      "ZombieWgoData::IsDeliveryCrafterOffStation",
+      "ZombieWgoData::PorterCheckDeliveryStart",
+      "ZombieWgoData::PorterTryFillEmptySlotsFromInventory",
+      "ZombieWgoData::PorterTryTakeItemFromInventory",
+      "ZombieWgoData::QuarrymanTryPutPortableItemToInventory",
+      "ZombieWgoData::add_OnCaretakerStateChanged",
+      "ZombieWgoData::get_CaretakerCurrentTarget",
+      "ZombieWgoData::get_CaretakerCurrentTargetUniqueId",
+      "ZombieWgoData::get_CaretakerExecutingOrder",
+      "ZombieWgoData::get_CaretakerPortableItem",
+      "ZombieWgoData::get_CaretakerState",
+      "ZombieWgoData::get_CraftableObjectCraftInventory",
+      "ZombieWgoData::get_HasCaretakerExecutingOrder",
+      "ZombieWgoData::get_WorkerInventory",
+      "ZombieWgoData::get_WorkerMultiInventory",
+      "ZombieWgoData::get_WorkerToolInventory",
+      "ZombieWgoData::remove_OnCaretakerStateChanged",
+      "ZombieWgoData::set_CaretakerPortableItem",
+      "ZombieWgoData::set_CaretakerState"
+    ],
+    "Smart Porters": [
+      "VendorSystem::GetCurrentOrders",
+      "VendorSystem::GetOrderSlotCountForQuality",
+      "VendorSystem::GetUnlockedOrderSlotCount",
+      "VendorSystem::IsOrderFinished",
+      "VendorSystem::RemoveOrderItems",
+      "VendorSystem::ResetOrdersFinishedThisWeek",
+      "VendorSystem::SellFinishedOrder",
+      "VendorSystem::SyncUnlockedOrderSlots",
+      "VendorSystem::TryResolveOrders",
+      "WorldZoneData::CanDeliveryOrderBeTakenOnExecution",
+      "WorldZoneData::CanPlantOrderBeTakenOnExecution",
+      "WorldZoneData::ClearOrders",
+      "WorldZoneData::CountItemsOnTownPalettes",
+      "WorldZoneData::FindAssignedGardenOrder",
+      "WorldZoneData::FindOrder",
+      "WorldZoneData::FindOrdersByTarget",
+      "WorldZoneData::GetOrderForCaretaker",
+      "WorldZoneData::GetOrderForConveyorTransporter",
+      "WorldZoneData::GetOrderForGardener",
+      "WorldZoneData::HasAssignedGardenOrder",
+      "WorldZoneData::IsOrderSuspended",
+      "WorldZoneData::PlaceNewOrder",
+      "WorldZoneData::RemoveGardenOrdersByTarget",
+      "WorldZoneData::RemoveItemsFromTownPalettes",
+      "WorldZoneData::RemoveOrder",
+      "WorldZoneData::RemoveOrdersByTarget",
+      "WorldZoneData::add_OnOrderAdded",
+      "WorldZoneData::add_OnOrderRemoved",
+      "WorldZoneData::get_Orders",
+      "WorldZoneData::remove_OnOrderAdded",
+      "WorldZoneData::remove_OnOrderRemoved",
+      "ZombieWgoData::<ConveyorTransporterTryMoveToCurrentTarget>g__MoveAction|435_0",
+      "ZombieWgoData::AttachToConveyorTransporterStationWgoData",
+      "ZombieWgoData::AttachToPorterStation",
+      "ZombieWgoData::CaretakerOnOrderRemoved",
+      "ZombieWgoData::CaretakerTryExecuteDeliveryOrder",
+      "ZombieWgoData::CaretakerTryExecuteFinishCraftOrder",
+      "ZombieWgoData::CaretakerTryExecutePickUpOrder",
+      "ZombieWgoData::CaretakerTryExecuteStartCraftOrder",
+      "ZombieWgoData::CaretakerTryGetNewOrder",
+      "ZombieWgoData::CaretakerTryGetNewOrderOrMoveToStation",
+      "ZombieWgoData::CaretakerTryMoveToNearestInventoryToPutPickedUpOrderItem",
+      "ZombieWgoData::CaretakerTryMoveToOrderTargetWgo",
+      "ZombieWgoData::CaretakerTryPutPickedUpOrderItemToInventory",
+      "ZombieWgoData::CaretakerTryPutPortableItemToInventoryWithExistingOrder",
+      "ZombieWgoData::CaretakerTryPutPortableItemToInventoryWithoutExistingOrder",
+      "ZombieWgoData::CaretakerTryStartOrderExecutionOrGoToStation",
+      "ZombieWgoData::CaretakerTryStopOrderExecution",
+      "ZombieWgoData::ConveyorTransporterGetNearestStorageWithSpace",
+      "ZombieWgoData::ConveyorTransporterOnOrderRemoved",
+      "ZombieWgoData::ConveyorTransporterOnPathSuccess",
+      "ZombieWgoData::ConveyorTransporterTryExecutePickUpOrder",
+      "ZombieWgoData::ConveyorTransporterTryGetNewOrder",
+      "ZombieWgoData::ConveyorTransporterTryMoveToCurrentTarget",
+      "ZombieWgoData::ConveyorTransporterTryMoveToNearestStorageForPortableItem",
+      "ZombieWgoData::ConveyorTransporterTryMoveToStation",
+      "ZombieWgoData::ConveyorTransporterTryPutPortableItemToInventory",
+      "ZombieWgoData::ConveyorTransporterTryStopOrderExecution",
+      "ZombieWgoData::ConveyorTransporterUpdateBehaviour",
+      "ZombieWgoData::CrafterCancelUnclaimedDeliveryOrders",
+      "ZombieWgoData::CrafterHasOrderOfType",
+      "ZombieWgoData::CrafterOnDeliveryOrderExecuted",
+      "ZombieWgoData::CrafterOnOrderAdded",
+      "ZombieWgoData::CrafterOnOrderExecuted",
+      "ZombieWgoData::CrafterOnOrderRemoved",
+      "ZombieWgoData::CrafterOnPickupOrderExecuted",
+      "ZombieWgoData::CrafterTryPlaceOrderForCurrentCraftOrStartIt",
+      "ZombieWgoData::GardenerOnOrderRemoved",
+      "ZombieWgoData::GardenerTryExecuteDeliveryOrder",
+      "ZombieWgoData::GardenerTryExecuteFinishCraftOrder",
+      "ZombieWgoData::GardenerTryExecuteGatherOrder",
+      "ZombieWgoData::GardenerTryExecutePickUpOrder",
+      "ZombieWgoData::GardenerTryExecutePlantOrder",
+      "ZombieWgoData::GardenerTryExecuteStartCraftOrder",
+      "ZombieWgoData::GardenerTryGetNewOrder",
+      "ZombieWgoData::GardenerTryGetNewOrderFromPrevTargetOrMoveToStation",
+      "ZombieWgoData::GardenerTryGetNewOrderOrMoveToStation",
+      "ZombieWgoData::GardenerTryStartOrderExecutionOrGoToStation",
+      "ZombieWgoData::GardenerTryStopOrderExecution",
+      "ZombieWgoData::GardenerTryTakeOrderItemsFromMultiInventory",
+      "ZombieWgoData::GetPorterRemainingRegularItemsWithStock",
+      "ZombieWgoData::GetPorterSourceItemCount",
+      "ZombieWgoData::IsDeliveryCrafterOffStation",
+      "ZombieWgoData::IsPorterEnabledRegularItem",
+      "ZombieWgoData::OnOrderAdded",
+      "ZombieWgoData::OnOrderRemoved",
+      "ZombieWgoData::PorterAddTakenItems",
+      "ZombieWgoData::PorterCheckDeliveryStart",
+      "ZombieWgoData::PorterFillRemainingEmptySlotsEvenly",
+      "ZombieWgoData::PorterOnCameToStationWorldZone",
+      "ZombieWgoData::PorterOnCameToTargetWorldZone",
+      "ZombieWgoData::PorterOnPathComplete",
+      "ZombieWgoData::PorterTryFillEmptySlotsFromInventory",
+      "ZombieWgoData::PorterTryTakeItemFromInventory",
+      "ZombieWgoData::ReleaseExecutingOrderAfterFailedLoad",
+      "ZombieWgoData::ReleaseOrderForMove",
+      "ZombieWgoData::ReleaseOrphanedConveyorTransporter",
+      "ZombieWgoData::SkullsInCollarBorders",
+      "ZombieWgoData::SyncPorterBackpackLayer",
+      "ZombieWgoData::TryClearPorterStationFlag",
+      "ZombieWgoData::add_CrafterOnOrderAddedEvent",
+      "ZombieWgoData::add_CrafterOnOrderRemovedEvent",
+      "ZombieWgoData::get_CaretakerExecutingOrder",
+      "ZombieWgoData::get_ConveyorTransporterCurrentTarget",
+      "ZombieWgoData::get_ConveyorTransporterCurrentTargetUniqueId",
+      "ZombieWgoData::get_ConveyorTransporterExecutingOrder",
+      "ZombieWgoData::get_ConveyorTransporterPortableItem",
+      "ZombieWgoData::get_ConveyorTransporterState",
+      "ZombieWgoData::get_CrafterCurrentOrder",
+      "ZombieWgoData::get_CrafterOrders",
+      "ZombieWgoData::get_GardenerExecutingOrder",
+      "ZombieWgoData::get_GardenerRefusesGatherOrders",
+      "ZombieWgoData::get_HasCaretakerExecutingOrder",
+      "ZombieWgoData::get_HasConveyorTransporterExecutingOrder",
+      "ZombieWgoData::get_HasGardenerExecutingOrder",
+      "ZombieWgoData::remove_CrafterOnOrderAddedEvent",
+      "ZombieWgoData::remove_CrafterOnOrderRemovedEvent",
+      "ZombieWgoData::set_ConveyorTransporterPortableItem",
+      "ZombieWgoData::set_ConveyorTransporterState"
+    ],
+    "QuickSave F5": [
+      "SaveSystem::ApplyCustomActionsForDemoSaveLoadedInRelease",
+      "SaveSystem::CanLoadSaveSlot",
+      "SaveSystem::GetActiveSaveData",
+      "SaveSystem::GetImportableSaveSlotsForLimitedSlots",
+      "SaveSystem::GetLastSaveSlot",
+      "SaveSystem::GetLimitedSaveSlotSourceLabel",
+      "SaveSystem::GetLimitedSaveSlotsData",
+      "SaveSystem::GetNameForLimitedSaveSlot",
+      "SaveSystem::HasEnoughFreeDiskSpaceForSave",
+      "SaveSystem::HasImportableSaveSlotsForLimitedSlots",
+      "SaveSystem::ImportSaveToLimitedSlot",
+      "SaveSystem::IsCurrentApplicationLimitedSaveSlot",
+      "SaveSystem::IsImportedSaveSlotDeleted",
+      "SaveSystem::IsLimitedSaveSlotName",
+      "SaveSystem::IsSameLoadedSaveSlot",
+      "SaveSystem::LimitedSaveSlotsActionsForSaveWrite",
+      "SaveSystem::PrepareLoadedSaveSlotInfos",
+      "SaveSystem::ReadSaveSlotsData",
+      "SaveSystem::RedirectSaveFromBackupSlot",
+      "SaveSystem::Save",
+      "SaveSystem::SaveGameSettings",
+      "SaveSystem::SaveImportLog",
+      "SaveSystem::TriggerOnSaveStartEvent",
+      "SaveSystem::add_OnSaveLoadingEnded",
+      "SaveSystem::add_OnSaveLoadingStarted",
+      "SaveSystem::add_OnSaveSlotsReadCompleted",
+      "SaveSystem::add_OnSaveSlotsReadFailed",
+      "SaveSystem::add_OnSaveSlotsReadStarted",
+      "SaveSystem::add_OnSaveWriteEnded",
+      "SaveSystem::add_OnSaveWriteStarted",
+      "SaveSystem::add_OnSaveWriteStartedInstant",
+      "SaveSystem::get_DemoSaveFolder",
+      "SaveSystem::get_IsInMemorySaveCacheEnabled",
+      "SaveSystem::get_IsLimitedSaveSlotsEnabled",
+      "SaveSystem::get_SaveFolder",
+      "SaveSystem::get_SaveSlotDataList",
+      "SaveSystem::remove_OnSaveLoadingEnded",
+      "SaveSystem::remove_OnSaveLoadingStarted",
+      "SaveSystem::remove_OnSaveSlotsReadCompleted",
+      "SaveSystem::remove_OnSaveSlotsReadFailed",
+      "SaveSystem::remove_OnSaveSlotsReadStarted",
+      "SaveSystem::remove_OnSaveWriteEnded",
+      "SaveSystem::remove_OnSaveWriteStarted",
+      "SaveSystem::remove_OnSaveWriteStartedInstant"
+    ],
+    "Water Fix": [
+      "PlatformFeatureEntry::GetWaterMaterialType",
+      "PlatformFeatures::GetWaterMaterialType",
+      "PlatformFeatures::RefreshWaterMaterials"
+    ]
+  },
+  "quicksave_marker": true
+}
