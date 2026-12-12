@@ -57,7 +57,7 @@ Testy: 8/8 lokalnych testów jednostkowych nowego modułu uruchamiania na symulo
 | GK2 Fixes v2 | Połączony QuickSave + Water Fix, jeden DLL | Patch DLL |
 | Backup ZIP | Kopia gry i zapisów z kontrolą SHA-256 | Narzędzie |
 
-Okno przedstawia wykryty wariant `Assembly-CSharp.dll`, liczbę grup duplikatów, listę modów, ich status i opis zaznaczonej pozycji. Stan ZAINSTALOWANY oznacza rozpoznane pliki lub wariant DLL, a nie potwierdzenie działania w grze. Pełny raport jest nadal dostępny niezależnie od instalacji. W prawym panelu można wyświetlić własny PNG/GIF z gry albo, po zgodzie na połączenie z internetem, oficjalne screeny z [PlayStation Store](https://store.playstation.com/concept/10018528). Grafiki należą do Lazy Bear Games / tinyBuild; nie są redystrybuowane w repozytorium. Jeśli zdalny obraz nie jest dostępny, można otworzyć oficjalną galerię w przeglądarce. Nie są to zdjęcia działania naszych modów.
+Okno przedstawia wykryty wariant `Assembly-CSharp.dll`, liczbę grup duplikatów, listę modów, ich status i opis zaznaczonej pozycji. Stan ZAINSTALOWANY oznacza rozpoznane pliki lub wariant DLL, a nie potwierdzenie działania w grze. Pełny raport jest nadal dostępny niezależnie od instalacji. Od wersji 0.3.1 prawy panel automatycznie pokazuje lokalny plik `GraveyardKeeper2_Data/StreamingAssets/SaveIcon.png` z wykrytego katalogu gry. Obraz nie jest przesyłany ani modyfikowany; w razie potrzeby jest proporcjonalnie pomniejszany. Przycisk **Przywróć SaveIcon.png** przywraca ten widok. Nadal można wyświetlić własny PNG/GIF z gry albo, po zgodzie na połączenie z internetem, oficjalne screeny z [PlayStation Store](https://store.playstation.com/concept/10018528). Grafiki należą do Lazy Bear Games / tinyBuild; nie są redystrybuowane w repozytorium. Jeśli zdalny obraz nie jest dostępny, można otworzyć oficjalną galerię w przeglądarce. Nie są to zdjęcia działania naszych modów.
 
 ### Zabezpieczenia instalacji
 
@@ -220,3 +220,7 @@ Po zgłoszeniu CS2007 przy instalacji na Windows zmieniono kodowanie pliku odpow
 ### Gildia Zombiaków 0.1.2 — poprawki kompilacji
 
 Log z poprawionego instalatora potwierdził dotarcie CSC do kodu C#. Poprawiono dwa CS0104 (System.Object.ReferenceEquals) i CS0108 (guildEnabled). Zachowano UTF-8, konfigurację, funkcje i dotychczasowe UI; stylizowane UI z makiety nie zostało jeszcze wdrożone. Manager archiwizuje zatwierdzone 0.1.0/0.1.1. Ponowna kompilacja na Windows i weryfikacja odczytów w grze pozostają konieczne.
+
+### GK2 Mod Manager 0.3.1 — lokalny SaveIcon.png
+
+Domyślny obraz panelu „ŚWIAT GRAVEYARD KEEPER 2” jest wczytywany bezpośrednio z lokalnych plików gry, bez dostępu do internetu. Brak lub uszkodzenie PNG nie blokuje Managera. Pozostałe opcje podglądu i Live Sync pozostają dostępne. Zmiana dotyczy kodu Managera, a nie katalogu modów, więc tę wersję należy pobrać jednorazowo. Testy nowego modułu obejmują rzeczywiste wczytanie PNG przez Tk, zachowanie proporcji, brak zmian pliku i błędne ścieżki; nie testowano całego GUI na Windows ani konkretnego pliku gry użytkownika.

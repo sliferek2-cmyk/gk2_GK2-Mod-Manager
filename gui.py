@@ -14,6 +14,7 @@ import webbrowser
 import manager
 import menu
 import game_launch
+import save_icon
 
 ROOT = Path(__file__).resolve().parent
 SCREEN_SOURCE = 'https://store.playstation.com/concept/10018528'
@@ -66,7 +67,7 @@ class Window:
         self.root,self.game,self.packages=root,game,packages
         self.events=queue.Queue(); self.busy=False; self.loading_image=False; self.online_images_approved=False; self.index=0
         self.states={}; self.selected=None; self.image=None; self.closed=False
-        root.title('GK2 Mod Manager • 0.3.0 | Live Sync'); root.configure(bg=BG)
+        root.title('GK2 Mod Manager • 0.3.1 | Live Sync'); root.configure(bg=BG)
         root.geometry('1190x850'); root.minsize(1000,740)
         root.columnconfigure(0,weight=1); root.rowconfigure(2,weight=1)
         root.protocol('WM_DELETE_WINDOW',self.close)
@@ -105,13 +106,15 @@ class Window:
         self.upgrade_all_btn=self.button(left,'Aktualizuj wszystkie zatwierdzone',self.upgrade_all);self.upgrade_all_btn.pack(fill='x',padx=12,pady=(0,10))
         right=tk.Frame(body,bg=PANEL);right.grid(row=0,column=1,sticky='nsew')
         self.label(right,'ŚWIAT GRAVEYARD KEEPER 2',GOLD,11,True,PANEL).pack(anchor='w',padx=14,pady=12)
-        self.gallery=tk.Label(right,text='SCREENY Z GRY\n\nPokaż oficjalne zrzuty ekranu\nbez pobierania dodatkowych pakietów.',font=('Segoe UI',12),fg=MUTED,bg='#111814',height=5,wraplength=365,justify='center')
+        self.gallery=tk.Label(right,text='Wczytywanie SaveIcon.png…',font=('Segoe UI',12),fg=MUTED,bg='#111814',height=5,wraplength=365,justify='center')
         self.gallery.pack(fill='both',expand=True,padx=14,pady=(0,8))
         gbar=tk.Frame(right,bg=PANEL);gbar.pack(fill='x',padx=14)
         self.button(gbar,'‹',lambda:self.show_image(-1)).pack(side='left')
         self.button(gbar,'Pokaż screeny',lambda:self.show_image(0),primary=True).pack(side='left',fill='x',expand=True,padx=8)
         self.button(gbar,'›',lambda:self.show_image(1)).pack(side='right')
-        self.label(right,'Oficjalne materiały: Lazy Bear Games / tinyBuild',MUTED,9,False,PANEL,wrap=390).pack(anchor='w',padx=14,pady=(8,1))
+        self.gallery_caption=self.label(right,'Obraz z lokalnych plików gry',MUTED,9,False,PANEL,wrap=365)
+        self.gallery_caption.pack(anchor='w',padx=14,pady=(8,1))
+        self.button(right,'Przywróć SaveIcon.png',self.load_save_icon,primary=True).pack(fill='x',padx=14,pady=(4,4))
         gallery_links=tk.Frame(right,bg=PANEL);gallery_links.pack(fill='x',padx=14,pady=(4,10))
         self.button(gallery_links,'Galeria wydawcy',lambda:webbrowser.open(SCREEN_SOURCE)).pack(side='left',fill='x',expand=True)
         self.button(gallery_links,'Własny PNG',self.local_image).pack(side='right',padx=(8,0))
@@ -126,6 +129,7 @@ class Window:
         scrollbar.pack(side='right',fill='y');self.log.pack(side='left',fill='both',expand=True,padx=8,pady=8)
         self.root.after(70,self.poll)
         self.write('Gotowy. Wybierz modyfikację lub wykonaj pełną weryfikację.\n')
+        self.load_save_icon()
         self.refresh(sync=True)
 
     def label(self,parent,text,color=TEXT,size=11,bold=False,bg=BG,wrap=0):
@@ -244,7 +248,23 @@ class Window:
             finally:self.events.put(('done',refresh))
         threading.Thread(target=work,daemon=True).start()
 
+    def load_save_icon(self):
+        if self.loading_image:
+            self.write('Najpierw zakończ wczytywanie podglądu.\n')
+            return
+        try:
+            self.image=save_icon.load_preview(self.tk,self.game)
+            self.gallery.configure(image=self.image,text='',height=0)
+            self.gallery_caption.configure(text='SaveIcon.png • lokalny plik gry')
+            self.write('Podgląd: wczytano '+str(save_icon.RELATIVE_PATH)+'\n')
+        except Exception as exc:
+            self.image=None
+            self.gallery.configure(image='',text='Nie można wczytać SaveIcon.png.\nSprawdź folder StreamingAssets gry.',height=5)
+            self.gallery_caption.configure(text='Brak lokalnego podglądu')
+            self.write('SaveIcon.png: '+str(exc)+'\n')
+
     def local_image(self):
+        if self.loading_image:return
         from tkinter import filedialog
         name=filedialog.askopenfilename(parent=self.root,title='Wybierz własny screen z gry',filetypes=[('Zrzut PNG','*.png'),('Obraz GIF','*.gif')])
         if not name:return
@@ -254,6 +274,7 @@ class Window:
             factor=max(1,(image.width()+459)//460,(image.height()+259)//260)
             self.image=image.subsample(factor,factor)
             self.gallery.configure(image=self.image,text='',height=0)
+            self.gallery_caption.configure(text='Własny obraz • '+Path(name).name)
         except Exception as exc:self.dialogs.showerror('Nie można otworzyć obrazu',str(exc),parent=self.root)
 
     def show_image(self,delta):
@@ -263,6 +284,7 @@ class Window:
             self.online_images_approved=True
         self.index=(self.index+delta)%len(SCREEN_URLS);self.loading_image=True
         self.gallery.configure(text='Pobieranie oficjalnego screena…',image='',height=5)
+        self.gallery_caption.configure(text='Oficjalne materiały: Lazy Bear Games / tinyBuild')
         def work():
             try:self.events.put(('image',get_screen(self.index)))
             except Exception as exc:self.events.put(('image_error',str(exc)))

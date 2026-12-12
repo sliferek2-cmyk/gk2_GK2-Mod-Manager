@@ -618,7 +618,7 @@ def main():
         while True:
             sha, records, errors = inventory(game)
             print('\n' + '=' * 62)
-            print('GK2 MOD MANAGER 0.3.0 | ' + manager.CAT['variants'].get(sha, 'NIEZNANA WERSJA DLL'))
+            print('GK2 MOD MANAGER 0.3.1 | ' + manager.CAT['variants'].get(sha, 'NIEZNANA WERSJA DLL'))
             print('Gra:', game)
             print('SHA-256:', sha)
             dup = manager.duplicates(records)
