@@ -20,6 +20,7 @@ import manager
 import stock_upgrade
 import game_launch
 import live_sync
+from manager_version import VERSION
 
 ROOT = Path(__file__).resolve().parent
 OWNER = 'sliferek2-cmyk'
@@ -618,7 +619,7 @@ def main():
         while True:
             sha, records, errors = inventory(game)
             print('\n' + '=' * 62)
-            print('GK2 MOD MANAGER 0.3.1 | ' + manager.CAT['variants'].get(sha, 'NIEZNANA WERSJA DLL'))
+            print('GK2 MOD MANAGER ' + VERSION + ' | ' + manager.CAT['variants'].get(sha, 'NIEZNANA WERSJA DLL'))
             print('Gra:', game)
             print('SHA-256:', sha)
             dup = manager.duplicates(records)

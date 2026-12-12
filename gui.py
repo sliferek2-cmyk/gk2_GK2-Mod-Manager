@@ -15,6 +15,8 @@ import manager
 import menu
 import game_launch
 import save_icon
+import self_update
+from manager_version import VERSION
 
 ROOT = Path(__file__).resolve().parent
 SCREEN_SOURCE = 'https://store.playstation.com/concept/10018528'
@@ -66,8 +68,8 @@ class Window:
         self.tk,self.ttk,self.dialogs=tk,ttk,dialogs
         self.root,self.game,self.packages=root,game,packages
         self.events=queue.Queue(); self.busy=False; self.loading_image=False; self.online_images_approved=False; self.index=0
-        self.states={}; self.selected=None; self.image=None; self.closed=False
-        root.title('GK2 Mod Manager • 0.3.1 | Live Sync'); root.configure(bg=BG)
+        self.states={}; self.selected=None; self.image=None; self.closed=False; self.manager_release=None
+        root.title('GK2 Mod Manager • '+VERSION+' | Live Sync'); root.configure(bg=BG)
         root.geometry('1190x850'); root.minsize(1000,740)
         root.columnconfigure(0,weight=1); root.rowconfigure(2,weight=1)
         root.protocol('WM_DELETE_WINDOW',self.close)
@@ -122,6 +124,7 @@ class Window:
         self.report_btn=self.button(foot,'Pełna weryfikacja gry i duplikatów',self.report,primary=True);self.report_btn.pack(side='left')
         self.button(foot,'Otwórz raporty',self.open_reports).pack(side='left',padx=8)
         self.button(foot,'Zakończ',self.close).pack(side='right')
+        self.update_manager_btn=self.button(foot,'Aktualizacje Managera',self.manager_update_click);self.update_manager_btn.pack(side='right',padx=8)
         self.progress=ttk.Progressbar(root,mode='indeterminate');self.progress.grid(row=4,column=0,sticky='ew',padx=24,pady=(1,4))
         logpanel=tk.Frame(root,bg=PANEL);logpanel.grid(row=5,column=0,sticky='ew',padx=24,pady=(0,12))
         self.log=tk.Text(logpanel,height=4,bg='#111814',fg=MUTED,font=('Consolas',9),relief='flat',wrap='word',state='disabled')
@@ -147,7 +150,7 @@ class Window:
 
     def set_busy(self,yes):
         self.busy=yes
-        for b in (self.refresh_btn,self.sync_btn,self.report_btn,self.launch_btn):b.configure(state='disabled' if yes else 'normal')
+        for b in (self.refresh_btn,self.sync_btn,self.report_btn,self.launch_btn,self.update_manager_btn):b.configure(state='disabled' if yes else 'normal')
         if yes:self.progress.start(12)
         else:self.progress.stop();self.progress.configure(value=0)
         self.select()
@@ -179,8 +182,41 @@ class Window:
                 states={p['id']:menu.status(self.game,p,sha,records,errors) for p in packages}
                 dup=sum(len(v) for v in manager.duplicates(records).values())
                 self.events.put(('inventory',(packages,sha,states,dup,len(errors))))
+                if sync:self.check_manager_release()
             except Exception as exc:self.events.put(('error',str(exc)))
             finally:self.events.put(('done',False))
+        threading.Thread(target=work,daemon=True).start()
+
+    def check_manager_release(self):
+        try:
+            release=self_update.check_update()
+            self.events.put(('manager_release',release))
+        except Exception as exc:
+            self.events.put(('manager_release',None))
+            self.events.put(('log','Manager: sprawdzenie aktualizacji niedostępne: '+str(exc)+'\n'))
+
+    def manager_update_click(self):
+        if self.busy:return
+        release=self.manager_release
+        if release is None:
+            self.set_busy(True)
+            self.write('Sprawdzanie wersji Managera na GitHubie...\n')
+            def check():
+                try:self.check_manager_release()
+                finally:self.events.put(('done',False))
+            threading.Thread(target=check,daemon=True).start()
+            return
+        prompt='Manager '+VERSION+' → '+release['version']+'\nCommit: '+release['commit'][:12]+'\n\n'+release.get('notes','')+'\n\nPobrać i zweryfikować nową wersję, zachować kopię starych plików i uruchomić Managera ponownie? Zamknij inne okna Managera. Pliki gry i zapisów nie będą zmieniane.'
+        if not self.dialogs.askyesno('Aktualizacja Managera',prompt,parent=self.root):return
+        self.set_busy(True)
+        self.write('Pobieranie i weryfikacja nowej wersji Managera...\n')
+        def work():
+            try:
+                backup=self_update.apply_release(release)
+                self.events.put(('manager_updated',(release['version'],str(backup))))
+            except Exception as exc:
+                self.events.put(('error',str(exc)))
+                self.events.put(('done',False))
         threading.Thread(target=work,daemon=True).start()
 
     def select(self,event=None):
@@ -309,6 +345,20 @@ class Window:
             elif typ=='log':self.write(data)
             elif typ=='error':self.write('BŁĄD: '+data+'\n');self.dialogs.showerror('GK2 Mod Manager',data,parent=self.root)
             elif typ=='notice':self.write(data+'\n')
+            elif typ=='manager_release':
+                self.manager_release=data
+                self.update_manager_btn.configure(text='Manager '+data['version']+' — aktualizuj' if data else 'Aktualizacje Managera')
+                self.write(('Dostępna wersja Managera: '+data['version'] if data else 'Nie wykryto nowszej wersji Managera.')+'\n')
+            elif typ=='manager_updated':
+                version,backup=data
+                self.write('Zaktualizowano Managera do '+version+' | kopia: '+backup+'\n')
+                self.dialogs.showinfo('Aktualizacja zakończona','Manager '+version+' zainstalowany.\nKopia: '+backup+'\nProgram uruchomi się ponownie.',parent=self.root)
+                try:
+                    import launcher
+                    if launcher.start_gui([str(self.game)])!=0:raise RuntimeError('Nie udało się uruchomić nowej wersji.')
+                except Exception as exc:
+                    self.dialogs.showinfo('Uruchom ręcznie',str(exc)+'\nUruchom ponownie GK2-Mod-Manager.cmd.',parent=self.root)
+                self.closed=True;self.root.destroy();return
             elif typ=='done':self.set_busy(False);self.refresh() if data else None
             elif typ=='image':
                 self.loading_image=False
