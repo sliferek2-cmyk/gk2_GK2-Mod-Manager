@@ -12,7 +12,7 @@ using UnityEngine;
 namespace GK2.ZombieGuild
 {
     // Read-only dashboard. No Harmony hooks, no AI calls, no save changes.
-    [BepInPlugin("pl.gk2.zombieguild", "Gildia Zombiaków", "0.1.4")]
+    [BepInPlugin("pl.gk2.zombieguild", "Gildia Zombiaków", "0.1.5")]
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string ExpectedSha = "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4";
@@ -27,7 +27,7 @@ namespace GK2.ZombieGuild
         private string displayScene, message = "";
         private int unresolved;
         private MethodInfo getZombie, localizeName;
-        private Type systemType, zombieType, guidType;
+        private Type systemType, zombieType, guidType, craftType;
         private readonly List<Row> rows = new List<Row>();
         private readonly HashSet<string> reported = new HashSet<string>();
         private readonly List<Row> visibleRows = new List<Row>();
@@ -60,6 +60,7 @@ namespace GK2.ZombieGuild
                 systemType = game.GetType("ZombieSystemData", true);
                 zombieType = game.GetType("ZombieWgoData", true);
                 guidType = game.GetType("SGuid", true);
+                craftType = game.GetType("CraftComponent", false);
                 getZombie = systemType.GetMethod("GetZombie", BindingFlags.Public | BindingFlags.NonPublic |
                     BindingFlags.Instance, null, new[] {guidType}, null);
                 if (getZombie == null || getZombie.ReturnType != zombieType ||
@@ -67,7 +68,7 @@ namespace GK2.ZombieGuild
                     FindMember(typeof(MainGame), "ZombieSystemData") == null)
                     throw new MissingMemberException("ZombieSystemData registry API");
                 ready = true;
-                Logger.LogInfo("Gildia Zombiaków 0.1.4 alpha: F7, read-only, registry validated.");
+                Logger.LogInfo("Gildia Zombiaków 0.1.5 alpha: F7, read-only, registry validated.");
             } catch (Exception ex) {
                 ready = false;
                 message = "Niezgodna wersja gry lub API rejestru. Sprawdź log.";
@@ -406,7 +407,185 @@ namespace GK2.ZombieGuild
             return "";
         }
 
-        private Activity ActivityOf(object zombie, string role, string state, out string reason)
+        // Read the same native craft/worker association as Global Stock Manager.
+        // No patches, recipe start/finish calls, inventory changes or queue writes.
+        private readonly Dictionary<Type,List<MemberInfo>> craftAccessors = new Dictionary<Type,List<MemberInfo>>();
+        private readonly Dictionary<Type,MethodInfo> pauseReaders = new Dictionary<Type,MethodInfo>();
+        private int craftDiagnostics;
+        private sealed class CraftReading
+        {
+            public Activity Status;
+            public string Reason;
+        }
+
+        private List<MemberInfo> CraftAccessors(Type type)
+        {
+            List<MemberInfo> list;
+            if(craftAccessors.TryGetValue(type,out list))return list;
+            list=new List<MemberInfo>();
+            var names=new List<string>();
+            var seen=new HashSet<string>(StringComparer.Ordinal);
+            for(Type t=type;t!=null&&t!=typeof(object);t=t.BaseType){
+                foreach(MemberInfo m in t.GetMembers(Members)){
+                    var f=m as FieldInfo;var p=m as PropertyInfo;
+                    Type memberType=null;
+                    if(f!=null&&!f.IsStatic)memberType=f.FieldType;
+                    else if(p!=null&&p.GetIndexParameters().Length==0&&p.GetGetMethod(true)!=null&&!p.GetGetMethod(true).IsStatic)
+                        memberType=p.PropertyType;
+                    if(memberType==null)continue;
+                    string key=MemberKey(m.Name);
+                    if(key.Contains("craft")||key.Contains("worker")){
+                        if(names.Count<80)names.Add(t.Name+"."+m.Name+":"+memberType.Name);
+                    }
+                    // A typed CraftComponent reference or a precisely named candidate.
+                    if((craftType!=null&&craftType.IsAssignableFrom(memberType))||key=="craftcomponent"||key=="craft"){
+                        if(seen.Add(m.Name))list.Add(m);
+                    }
+                }
+            }
+            craftAccessors.Add(type,list);
+            if(craftDiagnostics<100&&reported.Add("craft-schema:"+type.FullName)){
+                craftDiagnostics++;
+                Logger.LogInfo("ZombieGuild craft schema type="+type.FullName+"; members="+String.Join(", ",names.ToArray()));
+            }
+            return list;
+        }
+
+        private object CraftMember(object target,MemberInfo m)
+        {
+            try{
+                var f=m as FieldInfo;
+                return f!=null?f.GetValue(target):((PropertyInfo)m).GetValue(target,null);
+            }catch(Exception ex){
+                WarnOnce("craft-member:"+m.DeclaringType.FullName+":"+m.Name,"ZombieGuild craft read "+m.Name+": "+ex.Message);
+                return null;
+            }
+        }
+
+        private void AddCraftComponents(object target,List<object> result)
+        {
+            if(target==null||craftType==null)return;
+            if(craftType.IsInstanceOfType(target)){
+                AddUniqueCraft(result,target);return;
+            }
+            foreach(MemberInfo m in CraftAccessors(target.GetType())){
+                object value=CraftMember(target,m);
+                if(value!=null&&craftType.IsInstanceOfType(value))AddUniqueCraft(result,value);
+            }
+        }
+
+        private static void AddUniqueCraft(List<object> result,object value)
+        {
+            foreach(object old in result)if(System.Object.ReferenceEquals(old,value))return;
+            result.Add(value);
+        }
+
+        private bool SameWorker(object candidate,object zombie)
+        {
+            if(candidate==null||zombie==null||!zombieType.IsInstanceOfType(candidate))return false;
+            if(System.Object.ReferenceEquals(candidate,zombie))return true;
+            object left=Optional(candidate,"UniqueId"),right=Optional(zombie,"UniqueId");
+            if(left==null||right==null||!guidType.IsInstanceOfType(left)||!guidType.IsInstanceOfType(right))return false;
+            string a=Text(Optional(left,"Id")),b=Text(Optional(right,"Id"));
+            if(String.IsNullOrEmpty(a)||String.IsNullOrEmpty(b)||a=="00000000-0000-0000-0000-000000000000")return false;
+            return String.Equals(a,b,StringComparison.Ordinal);
+        }
+
+        private bool? PausedByMove(object component)
+        {
+            Type type=component.GetType();MethodInfo method;
+            if(!pauseReaders.TryGetValue(type,out method)){
+                method=null;
+                for(Type t=type;t!=null&&method==null;t=t.BaseType){
+                    MethodInfo candidate=t.GetMethod("IsWorkPausedByMove",BindingFlags.Instance|BindingFlags.Public|
+                        BindingFlags.NonPublic|BindingFlags.DeclaredOnly,null,Type.EmptyTypes,null);
+                    if(candidate!=null&&candidate.ReturnType==typeof(bool))method=candidate;
+                }
+                pauseReaders.Add(type,method);
+            }
+            if(method==null)return null;
+            try{return Flag(method.Invoke(component,null));}
+            catch(Exception ex){WarnOnce("craft-pause:"+type.FullName,"ZombieGuild craft pause read: "+ex.Message);return null;}
+        }
+
+        private void CraftLog(string role,string source,string detail)
+        {
+            string key="craft-state:"+role+":"+source+":"+detail;
+            if(craftDiagnostics<100&&reported.Add(key)){
+                craftDiagnostics++;
+                Logger.LogInfo("ZombieGuild craft activity role="+role+"; source="+source+"; "+detail);
+            }
+        }
+
+        private CraftReading ReadCraftActivity(object zombie,object station,string role)
+        {
+            if(craftType==null){CraftLog(role,"CraftComponent","type unavailable");return null;}
+            var components=new List<object>();
+            AddCraftComponents(station,components);
+            AddCraftComponents(zombie,components);
+            AddCraftComponents(Optional(station,"CraftableObject"),components);
+            AddCraftComponents(Optional(zombie,"CraftableObject"),components);
+            if(components.Count==0){
+                CraftLog(role,"station/zombie","no CraftComponent accessor returned an instance");
+                return null;
+            }
+            CraftReading best=null;
+            foreach(object component in components){
+                object element=Optional(component,"CurrentCraftElement");
+                object craftable=Optional(component,"CraftableObject");
+                // Per-recipe worker is authoritative, even if it is not this zombie.
+                object worker=Optional(Optional(element,"ParamsData"),"WorkerForParams");
+                string ownerSource="ParamsData.WorkerForParams";
+                if(worker==null){worker=Optional(craftable,"CraftableAttachedWorker");ownerSource="CraftableAttachedWorker";}
+                if(worker==null){worker=Optional(craftable,"Worker");ownerSource="CraftableObject.Worker";}
+                // The station may be used only when it is this component's craftable.
+                if(worker==null&&System.Object.ReferenceEquals(craftable,station)){
+                    worker=Optional(station,"Worker");ownerSource="AttachedWgoData.Worker";
+                }
+                if(!SameWorker(worker,zombie)){
+                    CraftLog(role,ownerSource,worker==null?"worker unavailable":"worker does not match zombie");
+                    continue;
+                }
+                if(element==null){
+                    CraftLog(role,ownerSource,"no CurrentCraftElement");
+                    continue;
+                }
+                bool? elementStarted=Flag(Optional(element,"IsStarted"));
+                bool? componentStarted=Flag(Optional(component,"IsStarted"));
+                bool? finished=Flag(Optional(element,"IsFinished"));
+                bool? held=Flag(Optional(component,"IsPreFinishHeld"));
+                bool? delayed=Flag(Optional(component,"IsFinishDelayed"));
+                bool? paused=PausedByMove(component);
+                bool? started=elementStarted??componentStarted;
+                string facts="start element="+FlagText(elementStarted)+", start component="+FlagText(componentStarted)+
+                    ", finish="+FlagText(finished)+", hold="+FlagText(held)+", movePause="+FlagText(paused)+
+                    ", finishDelay="+FlagText(delayed);
+                CraftLog(role,ownerSource,facts);
+                Activity status;
+                string explanation;
+                if(held==true||paused==true){
+                    status=Activity.Blocked;explanation=held==true?"Produkcja wstrzymana przed zakończeniem":"Produkcja wstrzymana przez ruch";
+                }else if(delayed==true){
+                    status=Activity.Assigned;explanation="Produkcja oczekuje na zakończenie";
+                }else if(started==true&&finished==false&&!(elementStarted.HasValue&&componentStarted.HasValue&&elementStarted!=componentStarted)){
+                    status=Activity.Working;explanation="Aktywna receptura: rozpoczęta i niezakończona";
+                }else if(started==false&&finished!=true){
+                    status=Activity.Assigned;explanation="Receptura przydzielona, jeszcze nierozpoczęta";
+                }else{
+                    // Finished or ambiguous craft data is not proof of idle or work.
+                    continue;
+                }
+                var reading=new CraftReading{Status=status,Reason=explanation+" ("+ownerSource+"; "+facts+")"};
+                if(best==null)best=reading;
+                else if(best.Status!=reading.Status){
+                    CraftLog(role,"multiple components","conflicting active craft states");
+                    return null;
+                }
+            }
+            return best;
+        }
+
+        private Activity ActivityOf(object zombie, object station, string role, string state, out string reason)
         {
             bool? moving = Flag(Optional(Optional(zombie, "MovementComponent"), "IsMoving"));
             bool? order = String.IsNullOrEmpty(role) ? null : Flag(Optional(zombie, "Has"+role+"ExecutingOrder"));
@@ -418,7 +597,11 @@ namespace GK2.ZombieGuild
                     reason = "Natywny stan wstrzymania"; return Activity.Blocked;
             }
             if (moving == true) { reason = "MovementComponent.IsMoving"; return Activity.Moving; }
+            CraftReading craft = ReadCraftActivity(zombie,station,role);
+            if(craft!=null&&craft.Status==Activity.Blocked){reason=craft.Reason;return craft.Status;}
+            if(craft!=null&&craft.Status==Activity.Working){reason=craft.Reason;return craft.Status;}
             if (working == true) { reason = "IsWorking"; return Activity.Working; }
+            if(craft!=null&&craft.Status==Activity.Assigned){reason=craft.Reason;return craft.Status;}
             if (order == true) { reason = "Gra potwierdza aktywne zlecenie"; return Activity.Assigned; }
             switch (state) {
                 case "GoToInventoryToPickUpOrderItem": case "PickingUpOrderItemFromInventory":
@@ -498,7 +681,7 @@ namespace GK2.ZombieGuild
             }
             string state = RoleState(zombie, role);
             string reason;
-            Activity activity = ActivityOf(zombie, role, state, out reason);
+            Activity activity = ActivityOf(zombie, station, role, state, out reason);
             string nameSource;
             string rawName = NameOf(zombie,id,role,out nameSource);
             string name = ResolveName(rawName);
@@ -862,7 +1045,7 @@ namespace GK2.ZombieGuild
         {
             Box(0,0,W,H,frameStyle);Box(18,19,1084,64,headStyle);
             GUI.DrawTexture(R(535,3,50,45),icons["skull"]);
-            GUI.Label(R(26,45,1068,34),"Gildia Zombiaków  |  F7  |  0.1.4 alpha",titleStyle);
+            GUI.Label(R(26,45,1068,34),"Gildia Zombiaków  |  F7  |  0.1.5 alpha",titleStyle);
             bool wasIdleOnly=idleOnly;
             idleOnly=Toggle(28,96,226,idleOnly,"Tylko bezczynne");
             if(wasIdleOnly!=idleOnly)viewDirty=true;

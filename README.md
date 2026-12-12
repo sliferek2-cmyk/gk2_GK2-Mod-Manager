@@ -236,3 +236,7 @@ Ozdobny, nieprzezroczysty panel z osadzonymi ilustracjami ról, złotymi ramkami
 ### Gildia Zombiaków 0.1.4 — filtry, sortowanie, statusy i czerwone czaszki
 
 Wyszukiwanie imion i dokładnej liczby czerwonych czaszek, klikane nagłówki A–Z/Z–A i rosnąco/malejąco, reset sortowania, wyjaśnione statusy „Brak operacji” i „Brak odczytu stanu”. Poziom nie jest już odczytywany z ogólnych pól Level: tylko jawne pola liczby czerwonych czaszek, bez białych i bez zgadywania. Brakujące lub sprzeczne odczyty są oznaczane —. Dodatkowa diagnostyka w logu; dokładne pole czerwonych czaszek wymaga potwierdzenia na właściwym DLL lub logu z gry. Nie zmieniono stylizowanej grafiki ani rejestru. Aktualizacja z 0.1.0–0.1.3. Kompilacja/odczyty w grze do potwierdzenia.
+
+### Gildia Zombiaków 0.1.5 — wykrywanie aktywnej produkcji
+
+Rzemieślnik może pracować w miejscu. Mod odczytuje teraz przypisaną konkretnemu zombiakowi natywną recepturę CraftComponent (rozpoczęta/niezakończona, wstrzymanie, oczekiwanie), a nie tylko ruch. Sam przydział stanowiska nie wystarcza do potwierdzenia pracy. Dodatkowe wpisy diagnostyczne w logu. UI i czerwone czaszki bez zmian. Aktualizacja z 0.1.0–0.1.4. Test kompilacji i produkcji na Windows pozostaje konieczny.
