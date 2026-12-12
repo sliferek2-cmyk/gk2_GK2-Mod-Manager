@@ -361,26 +361,26 @@
     {
       "id": "itemsarea",
       "repo": "gk2_itemsarea",
-      "commit": "710b913c468e76ddc41bf49aee5e1e0e69e33c95",
+      "commit": "ae17fb2f08782c21bb705ecd452baa184a2cf8fa",
       "name": "gk2_itemsarea",
-      "version": "0.1.1",
-      "description": "F8: czytelna lista stref budowy grabarza, polskie nazwy, opcjonalne pozostałe magazyny i techniczne ID. Zachowany mechanizm współdzielenia materiałów.",
+      "version": "0.1.2",
+      "description": "F8: czytelna lista stref budowy grabarza, polskie nazwy (Fabryka zamiast Przenośniki), opcjonalne pozostałe magazyny i techniczne ID.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "04c46b59c61868661da28c2b394aa25d5e72cb1b",
+          "blob": "1b3d471a7f80fed8fb9d6bc93ad86f3da105506d",
           "size": 7858
         },
         {
           "path": "README.md",
-          "blob": "e531e08782c3becfdb443dd6b362bbee11034d4a",
-          "size": 3953
+          "blob": "1ee462748f06565288be39bd13e97e0e32f13761",
+          "size": 4337
         },
         {
           "path": "TESTY.md",
-          "blob": "7dc5eccbef71a61ffcdabefe3b6d353e5e41c26f",
-          "size": 2463
+          "blob": "2a7cb934ce72e1f7d1f290f4358e06ab204ec69f",
+          "size": 2643
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -389,14 +389,15 @@
         },
         {
           "path": "src/ItemsArea.cs",
-          "blob": "f15d7781814f390728207f6d340b031e489b2688",
-          "size": 23779
+          "blob": "073c9b1c79e562f485940c8cc94fa3c606126ffd",
+          "size": 23774
         }
       ],
       "guid": "pl.gk2.itemsarea",
       "assembly": "GK2.ItemsArea",
       "upgrade_from": [
-        "0.1.0"
+        "0.1.0",
+        "0.1.1"
       ]
     }
   ]

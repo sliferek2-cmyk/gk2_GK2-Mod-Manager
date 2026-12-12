@@ -22,7 +22,7 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(self.mods['city-shop-markers']['version'],'0.1.3')
         self.assertEqual(self.mods['global-stock-manager']['version'],'0.1.5')
         self.assertEqual(self.mods['global-stock-manager']['guid'],'pl.gk2.globalstockmanager')
-        self.assertEqual(self.mods['itemsarea']['version'],'0.1.1')
+        self.assertEqual(self.mods['itemsarea']['version'],'0.1.2')
         self.assertEqual(self.mods['itemsarea']['guid'],'pl.gk2.itemsarea')
 
     def test_itemsarea_status(self):

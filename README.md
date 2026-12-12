@@ -179,3 +179,8 @@ Pakiet przypięty do commitu `45672c7897566935e2d72a09671faac336de600e`. Dodano 
 ### gk2_itemsarea 0.1.1 (czytelne strefy budowy)
 
 Pakiet przypięty do commitu `710b913c468e76ddc41bf49aee5e1e0e69e33c95`. F8 domyślnie pokazuje tylko strefy z aktywnym zwykłym stołem budowy, rozpoznane przez natywne powiązania builderId i TryGetNearestBuilderWorldZone. Nazwy uproszczone, aktualna strefa [TU], liczba magazynów. Opcjonalnie można wyświetlić pozostałe strefy i ID techniczne; wcześniejsze połączenia, także ukryte przez filtr, pozostają aktywne. Funkcje udostępniania materiałów bez zmian. Dodano automatyczną aktualizację kanonicznego DLL 0.1.0 -> 0.1.1 z archiwizacją do mody/_kopie_pluginow/GK2.ItemsArea-0.1.0-<id> i próbą przywrócenia po błędzie, bez zmian konfiguracji. Rozszerzono wyłącznie jawnie zatwierdzony mechanizm archiwizacji pojedynczego DLL. 26 lokalnych testów archiwizacji i symulacji transakcji (6 dla ItemsArea) zaliczonych, na sztucznych plikach i z zamockowanym instalatorem/metadanymi. Funkcje walidacji i transakcji porównane z testowanym kodem. Kompilacja C# i test listy w grze do wykonania.
+
+
+### gk2_itemsarea 0.1.2 (Fabryka)
+
+Pakiet przypięty do commitu `ae17fb2f08782c21bb705ecd452baa184a2cf8fa`. Zmieniono wyłącznie etykietę strefy conveyor z Przenośniki na Fabryka oraz numer wersji. Klucze stref, konfiguracja i mechanizm współdzielenia magazynów bez zmian. Zatwierdzono aktualizację z 0.1.0 i 0.1.1. Kod uruchomieniowy menedżera bez zmian. Zaktualizowano oczekiwaną wersję w testach; nowej kompilacji i testów gry nie wykonano.

@@ -37,7 +37,7 @@
     },
     "pl.gk2.itemsarea": {
       "name": "gk2_itemsarea",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "gk2_itemsarea",
       "config_key": "Enabled"
