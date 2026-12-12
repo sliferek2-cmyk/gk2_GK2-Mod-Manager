@@ -232,3 +232,7 @@ W GUI przy starcie i po Live Sync sprawdzany jest osobny manifest `manager-relea
 ### Gildia Zombiaków 0.1.3 — stylizowane UI F7
 
 Ozdobny, nieprzezroczysty panel z osadzonymi ilustracjami ról, złotymi ramkami, kolorami statusów, skalowaniem i przewijaniem. Odczyt kluczy zombie_name_* przez natywną lokalizację, bez wymyślania nazw. Test kompilacji i wyglądu w grze konieczny; poziomy i nieznane stany pozostają do rozpoznania. Aktualizacja z 0.1.0, 0.1.1 lub 0.1.2 przez Managera.
+
+### Gildia Zombiaków 0.1.4 — filtry, sortowanie, statusy i czerwone czaszki
+
+Wyszukiwanie imion i dokładnej liczby czerwonych czaszek, klikane nagłówki A–Z/Z–A i rosnąco/malejąco, reset sortowania, wyjaśnione statusy „Brak operacji” i „Brak odczytu stanu”. Poziom nie jest już odczytywany z ogólnych pól Level: tylko jawne pola liczby czerwonych czaszek, bez białych i bez zgadywania. Brakujące lub sprzeczne odczyty są oznaczane —. Dodatkowa diagnostyka w logu; dokładne pole czerwonych czaszek wymaga potwierdzenia na właściwym DLL lub logu z gry. Nie zmieniono stylizowanej grafiki ani rejestru. Aktualizacja z 0.1.0–0.1.3. Kompilacja/odczyty w grze do potwierdzenia.

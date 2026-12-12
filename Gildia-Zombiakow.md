@@ -1,4 +1,4 @@
-# Gildia Zombiaków — F7, 0.1.3 alpha
+# Gildia Zombiaków — F7, 0.1.4 alpha
 
 Samodzielny plugin BepInEx dla Graveyard Keeper 2, build 1.013.6.4038afd58a, z GK2 Fixes (QuickSave v2 + Water Fix). SHA-256 Assembly-CSharp.dll: `7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4`.
 
@@ -46,3 +46,10 @@ Na podstawie logu Windows (instalator UTF-8 już działa): usunięto oba błędy
 ## 0.1.3 — stylizowany panel
 
 Rzeczywiste, interaktywne okno F7 ma nieprzezroczyste ciemne tło, złote obramowania, ilustracje ról i lokalizacji wycięte z zaakceptowanej makiety, kolorowe statusy, skalowanie do ekranu i przewijanie. Portrety są ilustracjami ról, nie portretami konkretnych postaci. Odczyt rejestru niezmieniony. Klucze zombie_name_* są przekazywane do LLBase.L, tego samego mechanizmu lokalizacji co City Shop Markers; w razie braku tłumaczenia imię jest nieustalone, klucz pozostaje w szczegółach. Poziomy i nierozpoznane stany nadal wymagają logu z gry. Kompilacja i wygląd 0.1.3 nie zostały potwierdzone na rzeczywistym Windows/Unity. W razie problemu prześlij Install.log i BepInEx/LogOutput.log. Aktualizacja 0.1.0–0.1.2 z Managera zachowuje poprzedni DLL.
+
+## 0.1.4 — statusy, wyszukiwanie, sortowanie i czerwone czaszki
+
+- „Brak operacji” zastępuje status bezczynnego. „Brak odczytu stanu” zastępuje „Nieustalony”; nie oznacza bezczynności. Szczegóły pokazują natywny stan, odczyt flag ruchu, pracy, zlecenia i bezczynności dla nieznanego stanu. Dodatkowo rozpoznawane są jawne flagi aktywnego zlecenia danej roli, o ile istnieją. Log zapisuje maksymalnie 120 różnych rozpoznanych kombinacji roli i stanu.
+- Pole szukania imienia filtruje zlokalizowaną nazwę, a przy braku odczytu także jej techniczny klucz. Nie rozróżnia wielkości liter. Pole czerwonych czaszek filtruje dokładną liczbę; puste pole nie filtruje. Naciśnięcie nagłówka imienia przełącza A–Z/Z–A, nagłówka czaszek rosnąco/malejąco. Brakujące dane zawsze na końcu sortowania. Domyślne sortowanie zachowuje bezczynne na górze. Filtry można łączyć.
+- Poziom jest wyłącznie liczbą czerwonych czaszek. Odczyt dotyczy jawnie nazwanych pól/właściwości instancji zombie lub jego własnych danych ciała/czaszek; brak odczytu lub konflikt źródeł to —, a prawdziwe zero to 0. Nie liczymy białych czaszek, wartości netto, wydajności, jakości, poziomu ogólnego ani limitu obroży. Nie wywołujemy metod gry do obliczania czaszek. Dokładne pole czerwonych czaszek nie zostało potwierdzone w rzeczywistym DLL; wpisy `ZombieGuild red-skull schema` i `ZombieGuild diagnostic` w BepInEx/LogOutput.log pomogą ustalić właściwe pole. W szczegółach podawane jest źródło liczby.
+- Aktualizacja zachowuje dotychczasowe UI, grafiki, rejestr, konfigurację i zapis. Aktualizacja z 0.1.0–0.1.3 z Managera. Kompilacja i zgodność odczytu z UI gry wymagają testu na Windows.

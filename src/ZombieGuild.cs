@@ -12,7 +12,7 @@ using UnityEngine;
 namespace GK2.ZombieGuild
 {
     // Read-only dashboard. No Harmony hooks, no AI calls, no save changes.
-    [BepInPlugin("pl.gk2.zombieguild", "Gildia Zombiaków", "0.1.3")]
+    [BepInPlugin("pl.gk2.zombieguild", "Gildia Zombiaków", "0.1.4")]
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string ExpectedSha = "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4";
@@ -30,11 +30,18 @@ namespace GK2.ZombieGuild
         private Type systemType, zombieType, guidType;
         private readonly List<Row> rows = new List<Row>();
         private readonly HashSet<string> reported = new HashSet<string>();
+        private readonly List<Row> visibleRows = new List<Row>();
+        private bool viewDirty = true;
+        private string nameQuery = "", skullQuery = "";
+        private bool invalidSkullQuery;
+        private SortMode sortMode = SortMode.Default;
+        private enum SortMode { Default, NameAsc, NameDesc, SkullAsc, SkullDesc }
 
         private enum Activity { Idle, Moving, Assigned, Working, Blocked, NotIdle, Unknown }
         private sealed class Row
         {
-            public string Id, Name, RawName, NameSource, Role, Location, Station, Level, NativeState, Reason;
+            public string Id, Name, RawName, NameSource, Role, Location, Station, SkullSource, NativeState, Reason;
+            public int? RedSkulls;
             public Activity Status;
         }
 
@@ -60,7 +67,7 @@ namespace GK2.ZombieGuild
                     FindMember(typeof(MainGame), "ZombieSystemData") == null)
                     throw new MissingMemberException("ZombieSystemData registry API");
                 ready = true;
-                Logger.LogInfo("Gildia Zombiaków 0.1.3 alpha: F7, read-only, registry validated.");
+                Logger.LogInfo("Gildia Zombiaków 0.1.4 alpha: F7, read-only, registry validated.");
             } catch (Exception ex) {
                 ready = false;
                 message = "Niezgodna wersja gry lub API rejestru. Sprawdź log.";
@@ -257,21 +264,136 @@ namespace GK2.ZombieGuild
             return null;
         }
 
-        private string LevelOf(object zombie)
+        // "Level" means the count of red skulls only, never generic Level,
+        // efficiency, net skull score, quality, white skulls or collar limits.
+        // Only explicitly named instance fields/properties, no game methods.
+        private static readonly HashSet<string> RedCountKeys = new HashSet<string>(StringComparer.Ordinal) {
+            "redskull", "redskulls", "redskullcount", "redskullscount",
+            "redskullamount", "redskullsamount", "redskullnumber", "redskullsnumber",
+            "redskullsnum", "numredskulls", "numberofredskulls", "countofredskulls",
+            "countredskulls", "amountofredskulls", "skullsred", "redskullscounter"
+        };
+        private static readonly HashSet<string> SkullContainerKeys = new HashSet<string>(StringComparer.Ordinal) {
+            "skulls", "skulldata", "skullsdata", "skullinfo", "skullsinfo",
+            "zombieskulls", "zombieskulldata", "corpseskulls", "bodyskulls", "skullstats",
+            "skullsinfo", "skullscomponent", "skullcomponent", "skullvalues"
+        };
+        private static readonly HashSet<string> BodyContainerKeys = new HashSet<string>(StringComparer.Ordinal) {
+            "zombiedata", "zombieinfo", "zombieitem", "zombiestats", "zombieproperties",
+            "corpsedata", "corpse", "corpseinfo", "corpsestats", "corpseitem",
+            "bodydata", "body", "bodyinfo", "bodystats", "bodyitem"
+        };
+        private readonly Dictionary<Type,List<MemberInfo>> skullMembers = new Dictionary<Type,List<MemberInfo>>();
+        private sealed class SkullReading { public int Count; public string Source; }
+
+        private static string MemberKey(string name) { return name.Replace("_","").ToLowerInvariant(); }
+
+        private List<MemberInfo> SkullMembersOf(Type type)
         {
-            // Explicit level members only. Efficiency, quality and item count
-            // are NOT levels and must never be shown as one.
-            foreach (string member in new[] {"ZombieLevel", "zombieLevel", "Level", "level"}) {
-                object value = Optional(zombie, member);
-                if (value == null) continue;
-                Type t = value.GetType();
-                if (t.IsEnum) return Text(value);
-                if (value is byte || value is sbyte || value is short || value is ushort ||
-                    value is int || value is uint || value is long || value is ulong) {
-                    if (Convert.ToDecimal(value, CultureInfo.InvariantCulture) >= 0) return Text(value);
+            List<MemberInfo> list;
+            if (skullMembers.TryGetValue(type,out list)) return list;
+            list = new List<MemberInfo>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var diagnostic = new List<string>();
+            for (Type t = type; t != null && t != typeof(object); t = t.BaseType) {
+                foreach (MemberInfo m in t.GetMembers(Members)) {
+                    string key = MemberKey(m.Name);
+                    bool relevant = key.Contains("skull") || key.Contains("corpse") ||
+                        key.Contains("collar") || key.Contains("body") || BodyContainerKeys.Contains(key);
+                    var p = m as PropertyInfo;
+                    var f = m as FieldInfo;
+                    var method = m as MethodInfo;
+                    if (relevant && diagnostic.Count < 120) {
+                        if (f != null) diagnostic.Add(t.Name+"."+m.Name+":"+f.FieldType.Name);
+                        else if (p != null) diagnostic.Add(t.Name+"."+m.Name+":"+p.PropertyType.Name);
+                        else if (method != null && !method.IsSpecialName)
+                            diagnostic.Add(t.Name+"."+m.Name+"("+method.GetParameters().Length+"):"+method.ReturnType.Name);
+                    }
+                    if (!RedCountKeys.Contains(key) && !SkullContainerKeys.Contains(key) &&
+                        !BodyContainerKeys.Contains(key) && key != "red" && key != "redcount") continue;
+                    if (p != null && p.GetIndexParameters().Length == 0 &&
+                        p.GetGetMethod(true) != null && !p.GetGetMethod(true).IsStatic) {
+                        if (seen.Add(m.Name)) list.Add(m);
+                    } else if (f != null && !f.IsStatic && seen.Add(m.Name)) list.Add(m);
                 }
             }
-            return "—";
+            skullMembers.Add(type,list);
+            Logger.LogInfo("ZombieGuild red-skull schema type="+type.FullName+"; members="+String.Join(", ",diagnostic.ToArray()));
+            return list;
+        }
+
+        private object ReadSkullMember(object target, MemberInfo member)
+        {
+            try {
+                var f = member as FieldInfo;
+                if (f != null) return f.GetValue(target);
+                var p = member as PropertyInfo;
+                if (p != null) return p.GetValue(target,null);
+            } catch (Exception ex) {
+                WarnOnce("skull-read:"+member.DeclaringType.FullName+":"+member.Name,
+                    "ZombieGuild red-skull read "+member.Name+" failed: "+ex.Message);
+            }
+            return null;
+        }
+
+        private static bool TryCount(object value,out int count)
+        {
+            count=0;
+            if (value==null || value.GetType().IsEnum) return false;
+            switch (Type.GetTypeCode(value.GetType())) {
+                case TypeCode.Byte: case TypeCode.SByte: case TypeCode.Int16: case TypeCode.UInt16:
+                case TypeCode.Int32: case TypeCode.UInt32: case TypeCode.Int64: case TypeCode.UInt64:
+                case TypeCode.Decimal: case TypeCode.Single: case TypeCode.Double: break;
+                default: return false;
+            }
+            try {
+                decimal n=Convert.ToDecimal(value,CultureInfo.InvariantCulture);
+                if(n<0 || n>Int32.MaxValue || Decimal.Truncate(n)!=n)return false;
+                count=Decimal.ToInt32(n);return true;
+            } catch { return false; }
+        }
+
+        private void GatherRedSkulls(object data,string path,bool skullRecord,int depth,
+            List<object> visited,List<SkullReading> found)
+        {
+            if(data==null || data is string || depth>3 || visited.Count>=32)return;
+            Type type=data.GetType();
+            if(type.IsPrimitive || type.IsEnum || data is IEnumerable)return;
+            foreach(object old in visited)if(System.Object.ReferenceEquals(old,data))return;
+            visited.Add(data);
+            List<MemberInfo> members=SkullMembersOf(type);
+            int before=found.Count;
+            foreach(MemberInfo m in members){
+                string key=MemberKey(m.Name);
+                if(!RedCountKeys.Contains(key) && !(skullRecord&&(key=="red"||key=="redcount")))continue;
+                int count;
+                if(TryCount(ReadSkullMember(data,m),out count))
+                    found.Add(new SkullReading { Count=count,Source=path+m.Name });
+            }
+            // Prefer a count on the actual zombie or its nearest own data record.
+            // Do not mix it with base counts from a deeper corpse record.
+            if(found.Count>before || depth==3)return;
+            foreach(MemberInfo m in members){
+                string key=MemberKey(m.Name);
+                bool skull=SkullContainerKeys.Contains(key);
+                if(!skull&&!BodyContainerKeys.Contains(key))continue;
+                GatherRedSkulls(ReadSkullMember(data,m),path+m.Name+".",skull,depth+1,visited,found);
+            }
+        }
+
+        private int? RedSkullsOf(object zombie,out string source)
+        {
+            source="";
+            var found=new List<SkullReading>();
+            GatherRedSkulls(zombie,"",false,0,new List<object>(),found);
+            if(found.Count==0)return null;
+            int value=found[0].Count;
+            foreach(SkullReading r in found)if(r.Count!=value){
+                WarnOnce("skull-conflict:"+zombie.GetType().FullName,
+                    "ZombieGuild red-skull candidates disagree; no count displayed: "+found[0].Source+" / "+r.Source);
+                source="Niejednoznaczne pola czerwonych czaszek";return null;
+            }
+            source=found[0].Source;return value;
         }
 
         private string RoleState(object zombie, string role)
@@ -287,7 +409,7 @@ namespace GK2.ZombieGuild
         private Activity ActivityOf(object zombie, string role, string state, out string reason)
         {
             bool? moving = Flag(Optional(Optional(zombie, "MovementComponent"), "IsMoving"));
-            bool? order = role == "Caretaker" ? Flag(Optional(zombie, "HasCaretakerExecutingOrder")) : null;
+            bool? order = String.IsNullOrEmpty(role) ? null : Flag(Optional(zombie, "Has"+role+"ExecutingOrder"));
             bool? idle = Flag(Optional(zombie, "IsIdle"));
             bool? working = Flag(Optional(zombie, "IsWorking"));
             switch (state) {
@@ -297,7 +419,7 @@ namespace GK2.ZombieGuild
             }
             if (moving == true) { reason = "MovementComponent.IsMoving"; return Activity.Moving; }
             if (working == true) { reason = "IsWorking"; return Activity.Working; }
-            if (order == true) { reason = "Ma aktywne zlecenie dostawcy"; return Activity.Assigned; }
+            if (order == true) { reason = "Gra potwierdza aktywne zlecenie"; return Activity.Assigned; }
             switch (state) {
                 case "GoToInventoryToPickUpOrderItem": case "PickingUpOrderItemFromInventory":
                     reason = "Natywny stan realizacji zlecenia"; return Activity.Working;
@@ -312,11 +434,21 @@ namespace GK2.ZombieGuild
             if (role == "Caretaker" && order == false && moving == false) {
                 reason = "Brak zlecenia i ruchu"; return Activity.Idle;
             }
-            reason = "Brak jednoznacznego stanu pracy"; return Activity.Unknown;
+            reason = "Brak potwierdzonej operacji: ruch="+FlagText(moving)+", praca="+FlagText(working)+
+                ", zlecenie="+FlagText(order)+", bezczynność="+FlagText(idle);
+            return Activity.Unknown;
         }
 
+        private static string FlagText(bool? value) { return !value.HasValue ? "brak odczytu" : value.Value ? "tak" : "nie"; }
+        private int diagnosticStateCount;
         private void Diagnose(object z, string role, Row row)
         {
+            string stateKey = "activity:"+role+":"+row.NativeState+":"+row.Status;
+            if(diagnosticStateCount<120 && reported.Add(stateKey)){
+                diagnosticStateCount++;
+                Logger.LogInfo("ZombieGuild activity role="+role+"; nativeState="+row.NativeState+
+                    "; status="+row.Status+"; reason="+row.Reason);
+            }
             string key = "schema:" + role;
             if (!reported.Add(key)) return;
             var names = new List<string>();
@@ -326,7 +458,8 @@ namespace GK2.ZombieGuild
                     string n = m.Name.ToLowerInvariant();
                     if (n.Contains("level") || n.Contains("state") || n.Contains("idle") ||
                         n.Contains("work") || n.Contains("zombie") || n.Contains("quality") ||
-                        n.Contains("efficien") || n.Contains("order") || n.Contains("name"))
+                        n.Contains("efficien") || n.Contains("order") || n.Contains("name") || n.Contains("skull") ||
+                        n.Contains("corpse") || n.Contains("collar") || n.Contains("body"))
                         names.Add(t.Name + "." + m.Name);
                 }
             }
@@ -339,7 +472,9 @@ namespace GK2.ZombieGuild
                             m.Name.IndexOf("name",StringComparison.OrdinalIgnoreCase)>=0)
                             names.Add(path+"."+t.Name+"."+m.Name);
             }
-            Logger.LogInfo("ZombieGuild diagnostic role=" + role + "; level=" + row.Level +
+            Logger.LogInfo("ZombieGuild diagnostic role=" + role + "; redSkulls=" +
+                (row.RedSkulls.HasValue ? row.RedSkulls.Value.ToString(CultureInfo.InvariantCulture) : "unresolved") +
+                "; skullSource=" + row.SkullSource +
                 "; state=" + row.NativeState + "; nameSource=" +
                 (String.IsNullOrEmpty(row.NameSource) ? "unresolved" : row.NameSource) +
                 "; members=" + String.Join(", ", names.ToArray()));
@@ -367,9 +502,11 @@ namespace GK2.ZombieGuild
             string nameSource;
             string rawName = NameOf(zombie,id,role,out nameSource);
             string name = ResolveName(rawName);
+            string skullSource;
+            int? redSkulls = RedSkullsOf(zombie,out skullSource);
             var row = new Row { Id = id, Name = name, RawName = rawName, NameSource = nameSource, Role = RoleName(role), Location = location,
                 Station = String.IsNullOrEmpty(stationId) ? "—" : Friendly(stationId),
-                Level = LevelOf(zombie), NativeState = state, Status = activity, Reason = reason };
+                RedSkulls = redSkulls, SkullSource = skullSource, NativeState = state, Status = activity, Reason = reason };
             Diagnose(zombie, role, row);
             return row;
         }
@@ -408,6 +545,7 @@ namespace GK2.ZombieGuild
                 return cmp != 0 ? cmp : StringComparer.Ordinal.Compare(a.Id,b.Id);
             });
             rows.AddRange(result);
+            viewDirty = true;
             displayWorld = world;
             displayScene = player.currentGameSceneId;
             message = "";
@@ -450,13 +588,13 @@ namespace GK2.ZombieGuild
         private static string StatusName(Activity a)
         {
             switch (a) {
-                case Activity.Idle: return "BEZCZYNNY";
+                case Activity.Idle: return "Brak operacji";
                 case Activity.Moving: return "W drodze";
                 case Activity.Assigned: return "Ma zadanie";
                 case Activity.Working: return "Pracuje";
                 case Activity.Blocked: return "Wstrzymany";
                 case Activity.NotIdle: return "Nie jest bezczynny";
-                default: return "Nieustalony";
+                default: return "Brak odczytu stanu";
             }
         }
 
@@ -479,12 +617,12 @@ namespace GK2.ZombieGuild
         private readonly List<Texture2D> textures = new List<Texture2D>();
         private readonly Dictionary<Activity,Texture2D> badges = new Dictionary<Activity,Texture2D>();
         private readonly Dictionary<Activity,GUIStyle> badgeStyles = new Dictionary<Activity,GUIStyle>();
-        private Texture2D frame,head,row,idleRow,button,hover,pressed,gold,divider;
+        private Texture2D frame,head,row,idleRow,button,hover,pressed,gold,divider,redSkull;
         private Font font;
         private bool artReady;
         private float scale=1f,previousScale=-1f;
         private GUIStyle windowStyle,frameStyle,headStyle,rowStyle,idleStyle,buttonStyle,
-            titleStyle,sectionStyle,bodyStyle,nameStyle,mutedStyle,levelStyle,footerStyle,centerStyle,scrollbarStyle;
+            titleStyle,sectionStyle,bodyStyle,nameStyle,mutedStyle,levelStyle,footerStyle,centerStyle,scrollbarStyle,searchStyle,headerSortStyle;
         private const float W=1120,H=760;
         private static readonly Color Ink=new Color(.94f,.88f,.76f,1f);
         private static readonly Color Gold=new Color(.88f,.73f,.47f,1f);
@@ -532,6 +670,17 @@ namespace GK2.ZombieGuild
             }
             Texture2D t=TextureOf(n,pixels);t.filterMode=FilterMode.Point;return t;
         }
+        private Texture2D RedSkullIcon()
+        {
+            string[] pattern = {"....OOOO....","..OORRRROO..",".ORHHHHHRRO.",".ORRRRRRRRO.",".OROORROORO.",".OROORROORO.",".ORRRORRRRO.","..ORRORRRO..","...ORRRRO...","...OROROO...","...OOOOOO...","............"};
+            Color32[] pixels=new Color32[144];
+            for(int y=0;y<12;y++)for(int x=0;x<12;x++){
+                char c=pattern[y][x];
+                pixels[(11-y)*12+x]=c=='O'?new Color32(68,23,21,255):
+                    c=='R'?new Color32(194,64,52,255):c=='H'?new Color32(244,126,104,255):new Color32(0,0,0,0);
+            }
+            Texture2D t=TextureOf(12,pixels);t.filterMode=FilterMode.Point;return t;
+        }
         private void EnsureArt()
         {
             if(artReady)return;
@@ -539,7 +688,7 @@ namespace GK2.ZombieGuild
             row=Bevel(47,42,37,106,82,57,false);idleRow=Bevel(60,40,35,152,92,58,false);
             button=Bevel(70,52,36,175,130,68,false);hover=Bevel(91,70,44,213,167,90,false);
             pressed=Bevel(52,41,31,171,126,69,false);
-            gold=Solid(158,116,66);divider=Solid(96,76,53);
+            gold=Solid(158,116,66);divider=Solid(96,76,53);redSkull=RedSkullIcon();
             foreach(var pair in IconData)icons.Add(pair.Key,Icon(pair.Value));
             foreach(Activity a in Enum.GetValues(typeof(Activity))){
                 int r=61,g=58,b=52,er=133,eg=119,eb=94;
@@ -588,6 +737,17 @@ namespace GK2.ZombieGuild
             buttonStyle.normal.background=button;buttonStyle.hover.background=hover;
             buttonStyle.active.background=pressed;buttonStyle.focused.background=button;
             buttonStyle.border=new RectOffset(7,7,7,7);
+            searchStyle=new GUIStyle(GUI.skin.textField);
+            searchStyle.font=font!=null?font:GUI.skin.font;searchStyle.fontSize=Px(16);searchStyle.richText=false;
+            searchStyle.normal.textColor=Ink;searchStyle.focused.textColor=Ink;
+            searchStyle.hover.textColor=Ink;searchStyle.active.textColor=Ink;
+            searchStyle.normal.background=row;searchStyle.focused.background=head;
+            searchStyle.hover.background=row;searchStyle.active.background=head;
+            searchStyle.border=new RectOffset(7,7,7,7);
+            searchStyle.padding=new RectOffset(Px(9),Px(9),Px(6),Px(6));
+            headerSortStyle=TextStyle(15,Gold,FontStyle.Bold,TextAnchor.MiddleCenter,true);
+            headerSortStyle.normal.background=head;headerSortStyle.hover.background=hover;
+            headerSortStyle.active.background=pressed;headerSortStyle.border=new RectOffset(7,7,7,7);
             scrollbarStyle=new GUIStyle(GUI.skin.verticalScrollbar);
             scrollbarStyle.fixedWidth=Px(18);
             badgeStyles.Clear();
@@ -623,6 +783,67 @@ namespace GK2.ZombieGuild
             if(s.Contains("fabryk")||s.Contains("conveyor")||s.Contains("warehouse")||s.Contains("magazyn"))return "factory";
             return "workshop";
         }
+        private static CompareInfo NameCompareInfo()
+        {
+            try { return CultureInfo.GetCultureInfo("pl-PL").CompareInfo; }
+            catch { return CultureInfo.InvariantCulture.CompareInfo; }
+        }
+        private static readonly CompareInfo Polish = NameCompareInfo();
+        private static int CompareName(Row a,Row b,bool desc)
+        {
+            bool ak=!String.IsNullOrEmpty(a.Name),bk=!String.IsNullOrEmpty(b.Name);
+            if(ak!=bk)return ak?-1:1;
+            if(ak){
+                int cmp=Polish.Compare(a.Name,b.Name,CompareOptions.IgnoreCase);
+                if(cmp!=0)return desc?-Math.Sign(cmp):Math.Sign(cmp);
+            }
+            return StringComparer.Ordinal.Compare(a.Id,b.Id);
+        }
+        private static int CompareSkulls(Row a,Row b,bool desc)
+        {
+            if(a.RedSkulls.HasValue!=b.RedSkulls.HasValue)return a.RedSkulls.HasValue?-1:1;
+            if(a.RedSkulls.HasValue){
+                int cmp=a.RedSkulls.Value.CompareTo(b.RedSkulls.Value);
+                if(cmp!=0)return desc?-cmp:cmp;
+            }
+            return CompareName(a,b,false);
+        }
+        private void ChangeSort(SortMode mode)
+        {
+            sortMode=mode;viewDirty=true;scroll=Vector2.zero;
+        }
+        private void RebuildVisible()
+        {
+            if(!viewDirty)return;
+            viewDirty=false;visibleRows.Clear();
+            string query=nameQuery.Trim();
+            string skull=skullQuery.Trim();
+            int target=0;
+            invalidSkullQuery=skull.Length>0&&(!Int32.TryParse(skull,NumberStyles.None,CultureInfo.InvariantCulture,out target)||target<0);
+            if(invalidSkullQuery)return;
+            foreach(Row r in rows){
+                if(idleOnly&&r.Status!=Activity.Idle)continue;
+                string name=r.Name??r.RawName??"";
+                if(query.Length>0&&Polish.IndexOf(name,query,CompareOptions.IgnoreCase|CompareOptions.IgnoreNonSpace)<0)continue;
+                if(skull.Length>0&&(!r.RedSkulls.HasValue||r.RedSkulls.Value!=target))continue;
+                visibleRows.Add(r);
+            }
+            switch(sortMode){
+                case SortMode.NameAsc: visibleRows.Sort(delegate(Row x,Row y){return CompareName(x,y,false);});break;
+                case SortMode.NameDesc: visibleRows.Sort(delegate(Row x,Row y){return CompareName(x,y,true);});break;
+                case SortMode.SkullAsc: visibleRows.Sort(delegate(Row x,Row y){return CompareSkulls(x,y,false);});break;
+                case SortMode.SkullDesc: visibleRows.Sort(delegate(Row x,Row y){return CompareSkulls(x,y,true);});break;
+            }
+        }
+        private string NameHeader()
+        {
+            return "Imię / rola"+(sortMode==SortMode.NameAsc?"  A–Z ▲":sortMode==SortMode.NameDesc?"  Z–A ▼":"  ↕");
+        }
+        private string SkullHeader()
+        {
+            return "Czaszki"+(sortMode==SortMode.SkullAsc?" ▲":sortMode==SortMode.SkullDesc?" ▼":" ↕");
+        }
+
         private void OnGUI()
         {
             if(!open)return;
@@ -641,53 +862,72 @@ namespace GK2.ZombieGuild
         {
             Box(0,0,W,H,frameStyle);Box(18,19,1084,64,headStyle);
             GUI.DrawTexture(R(535,3,50,45),icons["skull"]);
-            GUI.Label(R(26,45,1068,34),"Gildia Zombiaków  |  F7  |  0.1.3 alpha",titleStyle);
+            GUI.Label(R(26,45,1068,34),"Gildia Zombiaków  |  F7  |  0.1.4 alpha",titleStyle);
+            bool wasIdleOnly=idleOnly;
             idleOnly=Toggle(28,96,226,idleOnly,"Tylko bezczynne");
+            if(wasIdleOnly!=idleOnly)viewDirty=true;
             details=Toggle(260,96,198,details,"Szczegóły");
             if(GUI.Button(R(789,94,146,36),"Odśwież",buttonStyle))nextRefresh=0f;
             if(GUI.Button(R(946,94,144,36),"Zamknij",buttonStyle))open=false;
-            Line(29,194,1062,1.5f,gold);
-            if(!ready||displayWorld==null){
-                GUI.Label(R(30,145,1060,25),!ready?"Mod nieaktywny.":"Wczytaj zapis jednoosobowy / poczekaj na dane.",bodyStyle);
-                GUI.Label(R(30,220,1060,100),message,bodyStyle);return;
+            GUI.Label(R(30,143,125,30),"Szukaj imienia:",sectionStyle);
+            string newName=GUI.TextField(R(157,140,313,32),nameQuery,100,searchStyle);
+            GUI.Label(R(482,143,177,30),"Czerwone czaszki:",sectionStyle);
+            string newSkull=GUI.TextField(R(661,140,71,32),skullQuery,10,searchStyle);
+            if(newName!=nameQuery||newSkull!=skullQuery){nameQuery=newName;skullQuery=newSkull;viewDirty=true;scroll=Vector2.zero;}
+            if(GUI.Button(R(744,140,112,32),"Wyczyść",buttonStyle)){
+                nameQuery="";skullQuery="";viewDirty=true;scroll=Vector2.zero;
             }
-            int idle=0,unknown=0,blocked=0,missingLevel=0,missingName=0,visible=0;
+            if(GUI.Button(R(866,140,224,32),"Domyślne sortowanie",buttonStyle))ChangeSort(SortMode.Default);
+            Line(29,234,1062,1.5f,gold);
+            if(!ready||displayWorld==null){
+                GUI.Label(R(30,185,1060,25),!ready?"Mod nieaktywny.":"Wczytaj zapis jednoosobowy / poczekaj na dane.",bodyStyle);
+                GUI.Label(R(30,255,1060,100),message,bodyStyle);return;
+            }
+            RebuildVisible();
+            int idle=0,unknown=0,blocked=0,missingSkulls=0,missingName=0,visible=visibleRows.Count;
             foreach(Row r in rows){
                 if(r.Status==Activity.Idle)idle++;
                 if(r.Status==Activity.Unknown)unknown++;
                 if(r.Status==Activity.Blocked)blocked++;
-                if(r.Level=="—")missingLevel++;
+                if(!r.RedSkulls.HasValue)missingSkulls++;
                 if(String.IsNullOrEmpty(r.Name))missingName++;
-                if(!idleOnly||r.Status==Activity.Idle)visible++;
             }
-            GUI.Label(R(30,143,1060,24),"W rejestrze na scenach: "+rows.Count+"  |  Bezczynne: "+idle+
-                "  |  Wstrzymane: "+blocked+"  |  Stan nieustalony: "+unknown,bodyStyle);
+            GUI.Label(R(30,181,1060,24),"Wyniki: "+visible+" / "+rows.Count+"  |  Brak operacji: "+idle+
+                "  |  Wstrzymane: "+blocked+"  |  Brak odczytu stanu: "+unknown,bodyStyle);
             string warning="";
-            if(missingLevel>0)warning+="Brak odczytu poziomu: "+missingLevel+"  (— = brak danych)  ";
+            if(missingSkulls>0)warning+="Brak odczytu czerwonych czaszek: "+missingSkulls+"  (— = brak danych)  ";
             if(missingName>0)warning+="Brak odczytu imienia: "+missingName+"  ";
             if(unresolved>0)warning+="Nieodczytane wpisy: "+unresolved;
-            GUI.Label(R(30,169,1060,23),warning,mutedStyle);
-            Box(28,205,1064,38,headStyle);
-            GUI.Label(R(45,209,272,29),"Imię / rola",sectionStyle);
-            GUI.Label(R(327,209,429,29),"Położenie / przydział",sectionStyle);
-            GUI.Label(R(768,209,100,29),"Poziom",sectionStyle);
-            GUI.Label(R(870,209,200,29),"Status",sectionStyle);
-            float rowH=details?139:93;
-            float contentH=Math.Max(455,visible*rowH+4);
-            scroll=GUI.BeginScrollView(R(28,250,1064,455),scroll,R(0,0,1040,contentH),false,true);
+            GUI.Label(R(30,208,1060,23),invalidSkullQuery?"Wpisz liczbę czerwonych czaszek (0 lub więcej).":warning,mutedStyle);
+            Box(28,242,1064,38,headStyle);
+            if(GUI.Button(R(38,246,274,30),NameHeader(),headerSortStyle))
+                ChangeSort(sortMode==SortMode.NameAsc?SortMode.NameDesc:SortMode.NameAsc);
+            GUI.Label(R(327,246,420,29),"Położenie / przydział",sectionStyle);
+            GUI.DrawTexture(R(756,251,19,19),redSkull);
+            if(GUI.Button(R(778,246,67,30),SkullHeader(),headerSortStyle))
+                ChangeSort(sortMode==SortMode.SkullAsc?SortMode.SkullDesc:SortMode.SkullAsc);
+            GUI.Label(R(870,246,200,29),"Status",sectionStyle);
+            // Rebuild after a header click before drawing the list.
+            RebuildVisible();visible=visibleRows.Count;
+            const float viewport=418;
+            float rowH=details?155:93;
+            float contentH=Math.Max(viewport,visible*rowH+4);
+            scroll=GUI.BeginScrollView(R(28,287,1064,viewport),scroll,R(0,0,1040,contentH),false,true);
             try{
                 int i=0;
-                foreach(Row r in rows){
-                    if(idleOnly&&r.Status!=Activity.Idle)continue;
+                foreach(Row r in visibleRows){
                     float y=i++*rowH;
                     // Rows outside the visible viewport have no interactive controls.
-                    if(y*scale+rowH*scale<scroll.y||y*scale>scroll.y+455*scale)continue;
+                    if(y*scale+rowH*scale<scroll.y||y*scale>scroll.y+viewport*scale)continue;
                     DrawRow(r,y,rowH);
                 }
-                if(visible==0)GUI.Label(R(14,15,1000,60),idleOnly?"Brak potwierdzonych bezczynnych zombiaków.":"Brak zombiaków w rejestrze na scenach.",bodyStyle);
+                if(visible==0)GUI.Label(R(14,15,1000,60),invalidSkullQuery?"Nieprawidłowy filtr liczby czaszek.":
+                    nameQuery.Trim().Length>0||skullQuery.Trim().Length>0?"Brak wyników dla podanych filtrów.":
+                    idleOnly?"Brak potwierdzonych bezczynnych zombiaków.":"Brak zombiaków w rejestrze na scenach.",bodyStyle);
             }finally{GUI.EndScrollView();}
             Line(29,712,1062,1.5f,gold);
-            GUI.Label(R(35,718,1048,28),"Odczyt co 2 s tylko w otwartym panelu. Dane nie zmieniają gry.",footerStyle);
+            GUI.Label(R(35,714,1048,20),"Brak operacji = bezczynny. Brak odczytu stanu = nie potwierdzono pracy.",footerStyle);
+            GUI.Label(R(35,735,1048,20),"Poziom = tylko czerwone czaszki. Odczyt co 2 s w otwartym panelu.",footerStyle);
         }
         private void DrawRow(Row r,float y,float rowH)
         {
@@ -701,12 +941,16 @@ namespace GK2.ZombieGuild
             GUI.Label(R(367,y+9,351,42),r.Location,bodyStyle);
             GUI.Label(R(367,y+52,351,30),"Przydział: "+r.Station,mutedStyle);
             Line(725,y+10,1,69,divider);Line(816,y+10,1,69,divider);
-            GUI.Label(R(734,y+10,76,64),r.Level,levelStyle);
+            if(r.RedSkulls.HasValue){
+                GUI.DrawTexture(R(731,y+29,24,24),redSkull);
+                GUI.Label(R(756,y+10,57,64),r.RedSkulls.Value.ToString(CultureInfo.InvariantCulture),levelStyle);
+            }else GUI.Label(R(734,y+10,76,64),"—",levelStyle);
             GUI.Label(R(826,y+23,200,41),StatusName(r.Status),badgeStyles[r.Status]);
             if(details){
                 Line(12,y+88,1016,1,divider);
-                GUI.Label(R(14,y+93,1009,39),"ID: "+r.Id+" | Stan: "+(String.IsNullOrEmpty(r.NativeState)?"—":r.NativeState)+
-                    " | "+r.Reason+" | Klucz imienia: "+(r.RawName??"—")+" | Pole: "+(r.NameSource??"—"),mutedStyle);
+                GUI.Label(R(14,y+92,1009,30),"Stan gry: "+(String.IsNullOrEmpty(r.NativeState)?"—":r.NativeState)+" | "+r.Reason,mutedStyle);
+                GUI.Label(R(14,y+121,1009,27),"ID: "+r.Id+" | Klucz imienia: "+(r.RawName??"—")+" | Pole czerwonych czaszek: "+
+                    (String.IsNullOrEmpty(r.SkullSource)?"brak odczytu":r.SkullSource),mutedStyle);
             }
         }
         private void OnDestroy()
