@@ -13,11 +13,14 @@ class ManagerTests(unittest.TestCase):
         ref=manager.read_reference(manager.ROOT/'reference.json')
         self.assertIn(ref['sha256'],manager.CAT['variants'])
         self.assertTrue(all(ref['methods'].values()))
-        self.assertEqual(len(ref['methods']),51)
+        self.assertEqual(len(ref['methods']),69)
         group='Global Stock Manager'
         self.assertEqual(len(manager.CAT['groups'][group]),19)
         self.assertTrue(all(ref['methods'].get(key) for key in manager.CAT['groups'][group]))
         self.assertIn('ZombieHPActivity::UseTool',ref['candidates'][group])
+        self.assertEqual(len(manager.CAT['groups']['gk2_itemsarea']),21)
+        self.assertTrue(all(ref['methods'].get(key) for key in manager.CAT['groups']['gk2_itemsarea']))
+        self.assertIn('BuildManager::OpenBuildingWindow',ref['candidates']['gk2_itemsarea'])
         self.assertTrue(all(not d['changed'] and not d['missing'] and not d['new_candidate_names'] for d in manager.compare_methods(ref,ref).values()))
 
     def test_changes_and_missing(self):

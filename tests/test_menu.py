@@ -15,13 +15,29 @@ class MenuTests(unittest.TestCase):
         self.mods={p['id']:p for p in self.packages}
 
     def test_catalog(self):
-        self.assertEqual(len(self.packages),8)
-        self.assertEqual(len(self.mods),8)
+        self.assertEqual(len(self.packages),9)
+        self.assertEqual(len(self.mods),9)
         self.assertEqual(self.mods['smart-stock']['version'],'0.1.4')
         self.assertEqual(self.mods['smart-porters']['version'],'0.1.0')
         self.assertEqual(self.mods['city-shop-markers']['version'],'0.1.3')
         self.assertEqual(self.mods['global-stock-manager']['version'],'0.1.5')
         self.assertEqual(self.mods['global-stock-manager']['guid'],'pl.gk2.globalstockmanager')
+        self.assertEqual(self.mods['itemsarea']['version'],'0.1.0')
+        self.assertEqual(self.mods['itemsarea']['guid'],'pl.gk2.itemsarea')
+
+    def test_itemsarea_status(self):
+        p=self.mods['itemsarea'];sha=menu.VERSIONS['c2']
+        with tempfile.TemporaryDirectory() as td:
+            game=Path(td)
+            self.assertFalse(menu.status(game,p,sha,[],[])[1])
+            core=game/'BepInEx/core';core.mkdir(parents=True)
+            for name in ('BepInEx.dll','0Harmony.dll'):(core/name).touch()
+            self.assertEqual(menu.status(game,p,sha,[],[]),('DOSTEPNY',True))
+            self.assertFalse(menu.status(game,p,menu.VERSIONS['original'],[],[])[1])
+            rec=dict(role='plugins',path='BepInEx/plugins/GK2.ItemsArea/GK2.ItemsArea.dll',assembly=p['assembly'],
+                     plugins=[dict(guid=p['guid'],version=p['version'])],sha256='x')
+            self.assertEqual(menu.status(game,p,sha,[rec],[]),('ZAINSTALOWANY',False))
+            self.assertFalse(menu.status(game,p,sha,[rec,dict(rec,path='BepInEx/plugins/copy.dll')],[])[1])
 
     def test_global_stock_manager_status(self):
         p=self.mods['global-stock-manager'];sha=menu.VERSIONS['c2']

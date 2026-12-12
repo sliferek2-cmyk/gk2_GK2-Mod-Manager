@@ -357,6 +357,44 @@
         "0.1.3",
         "0.1.4"
       ]
+    },
+    {
+      "id": "itemsarea",
+      "repo": "gk2_itemsarea",
+      "commit": "cf18c27e3e642a957665365e48a2d24c60c6d632",
+      "name": "gk2_itemsarea",
+      "version": "0.1.0",
+      "description": "F8: wspólne materiały z zaznaczonych stref tej samej mapy, budowa i ręczne stanowiska gracza. Natywne magazyny, bez kopiowania przedmiotów. Alpha — test w grze wymagany.",
+      "kind": "bepinex",
+      "files": [
+        {
+          "path": "Install.ps1",
+          "blob": "3da47ca3b714abbfdfe808048d9ca0e64b166540",
+          "size": 7858
+        },
+        {
+          "path": "README.md",
+          "blob": "05bb6b8c481fa75f9a8507135d2a97bfb4501310",
+          "size": 2864
+        },
+        {
+          "path": "TESTY.md",
+          "blob": "5b4ad56ea2834b9f0e4953c1fd900e66331872d7",
+          "size": 1809
+        },
+        {
+          "path": "Zbuduj-i-zainstaluj.cmd",
+          "blob": "d6e7ae2d0530f9ffa94e9d9f5e419c3829c7924e",
+          "size": 325
+        },
+        {
+          "path": "src/ItemsArea.cs",
+          "blob": "da124b6a1073247de448fd8fc694599098a62313",
+          "size": 17581
+        }
+      ],
+      "guid": "pl.gk2.itemsarea",
+      "assembly": "GK2.ItemsArea"
     }
   ]
 }
