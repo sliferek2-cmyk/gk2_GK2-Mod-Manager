@@ -30,7 +30,7 @@
     },
     "pl.gk2.globalstockmanager": {
       "name": "Global Stock Manager",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "Global Stock Manager",
       "config_key": "Enabled"
@@ -109,7 +109,12 @@
       "CraftComponent::get_CurrentCraftElement",
       "CraftComponent::IsWorkPausedByMove",
       "Inventory::get_Data",
-      "Item::get_Count"
+      "Item::get_Count",
+      "WorldData::GetWgoDataList",
+      "Inventory::NotifyItemsAdded",
+      "Inventory::NotifyItemsRemoved",
+      "WgoData::get_Inventory",
+      "Item::get_Inventory"
     ]
   },
   "candidate_patterns": {
@@ -118,7 +123,7 @@
     "QuickSave F5": "(^|::)(quick.?save|manual.?save|save.?hotkey|save.?game)|^SaveSystem::.*(save|hotkey)",
     "Water Fix": "^(PlatformFeatureEntry|PlatformFeatures)::.*(water|material|shader)",
     "City Shop Markers": "^(MapPageWidget|TownBuildingWgoComponent|TownSystem)::",
-    "Global Stock Manager": "^(CraftComponent|CraftElementBase)::.*(start|finish|output|craftable|worker|pause)|^(PlantOrder|GatherOrder)::|^ZombieHPActivity::.*(tool|wgo)|^ZombieWgoData::.*(fisher|gardener.*(gather|plant))"
+    "Global Stock Manager": "^(CraftComponent|CraftElementBase)::.*(start|finish|output|craftable|worker|pause)|^(PlantOrder|GatherOrder)::|^ZombieHPActivity::.*(tool|wgo)|^ZombieWgoData::.*(fisher|gardener.*(gather|plant))|^WorldData::GetWgoDataList$|^Inventory::(NotifyItemsAdded|NotifyItemsRemoved|get_Data)$|^WgoData::get_Inventory$|^Item::get_(Inventory|Count)$"
   },
   "notes_patterns": {
     "Smart Stock": "restock|replenish|caretaker|firewood|fuel|log storage|wood storage|uzupeln|uzupełn|opalu|opału|kłod|klod",

@@ -43,7 +43,7 @@ Graveyard Keeper 2/
 |---|---|---|
 | Smart Stock 0.1.4 | Opał, zbieranie kłód i uzupełnianie składów z fabryki | BepInEx |
 | Smart Porters 0.1.0 | Dostawy paczek zgodne z zamówieniami miasta | BepInEx |
-| Global Stock Manager F6 0.1.0 (alpha) | Globalne limity zapasów, kontrola produkcji zombie, panel F6 | BepInEx |
+| Global Stock Manager F6 0.1.1 (alpha) | Limity produkcji zombie, zoptymalizowany cache skrzyń, panel F6 | BepInEx |
 | City Shop Markers 0.1.3 (test) | Małe kolorowe ikony sklepów bez tła, osobne symbole budowniczego i browaru | BepInEx |
 | Water Fix | Usunięcie problemu fioletowej wody | Patch DLL |
 | QuickSave F5 v2 | Zapis bez konieczności snu | Patch DLL |
@@ -146,3 +146,7 @@ Jeśli instalator nie powiedzie się lub weryfikacja nowego DLL nie potwierdzi i
 ### Global Stock Manager F6 0.1.0 (alpha)
 
 Dodano [Global Stock Manager](https://github.com/sliferek2-cmyk/gk2_Global-Stock-Manager), przypięty do commitu `9fdee90e775c4b5ad403acb6d8c240d6c791a91e`. Po zamknięciu gry i GOG Galaxy wybierz **Global Stock Manager F6 (test)** w menu lub GUI, potwierdź instalację, a po wczytaniu zapisu jednoosobowego naciśnij **F6**. Kompilacja następuje lokalnie. Instalator nie podmienia DLL gry i odmawia instalacji na niezgodnym SHA. Poprzednią instalację z samodzielnego ZIP-a trzeba przenieść poza BepInEx przed instalacją z menedżera, zachowując konfigurację. Rozpoznawany GUID: `pl.gk2.globalstockmanager`; przełącznik konfiguracji: `General.Enabled`. Dodano obserwowane metody produkcji, zbierania i wędkarstwa do katalogu i wzorca. Kod źródłowy pochodzi z wcześniej przygotowanej paczki; nie przeprowadzono kompilacji C# ani testu rozgrywki. Testuj na kopii zapisu.
+
+### Global Stock Manager F6 0.1.1 (optymalizacja)
+
+Pakiet przypięty do commitu `c69a7d44f044b7703322c530f733924f8b75a6f7`. Zamiast skanowania wszystkich obiektów świata odczytuje indeks skrzyń gry; liczy tylko produkty objęte limitami, aktualizuje zmienione skrzynie oraz okresowo uzgadnia cache. Nie liczy ładunku zombie, ekwipunku gracza ani przedmiotów na ziemi. Aktualizacja: zamknij grę, przenieś folder `BepInEx/plugins/GK2.GlobalStockManager` poza `BepInEx`, pozostaw `BepInEx/config`, a następnie zainstaluj 0.1.1 z aktualnego menedżera. Nie uruchamiaj dwóch kopii pluginu. Nowe sygnatury API zweryfikowano statycznie na przekazanej bibliotece gry; kompilacja i pomiar FPS wymagają testu na Windows.

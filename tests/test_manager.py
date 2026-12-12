@@ -13,9 +13,9 @@ class ManagerTests(unittest.TestCase):
         ref=manager.read_reference(manager.ROOT/'reference.json')
         self.assertIn(ref['sha256'],manager.CAT['variants'])
         self.assertTrue(all(ref['methods'].values()))
-        self.assertEqual(len(ref['methods']),47)
+        self.assertEqual(len(ref['methods']),51)
         group='Global Stock Manager'
-        self.assertEqual(len(manager.CAT['groups'][group]),14)
+        self.assertEqual(len(manager.CAT['groups'][group]),19)
         self.assertTrue(all(ref['methods'].get(key) for key in manager.CAT['groups'][group]))
         self.assertIn('ZombieHPActivity::UseTool',ref['candidates'][group])
         self.assertTrue(all(not d['changed'] and not d['missing'] and not d['new_candidate_names'] for d in manager.compare_methods(ref,ref).values()))

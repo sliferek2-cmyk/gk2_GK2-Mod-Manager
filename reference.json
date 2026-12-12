@@ -152,6 +152,18 @@
     ],
     "ZombieWgoData::PorterTryTakeItemFromInventory": [
       "9e3a75f4d344ac413ba88d4ca08d59525ee582c76b50cb2235e679c527a6d243"
+    ],
+    "WorldData::GetWgoDataList": [
+      "80f5f8b31d5b14a35f6bfb1fffa8f075b30dbddc06a72352d8b7a85012a4ca62"
+    ],
+    "Inventory::NotifyItemsAdded": [
+      "635b8d2fa409c1a0a5ae4cabb5d95b28cc43ccf8fe173c17388f30984ee2ac7d"
+    ],
+    "Inventory::NotifyItemsRemoved": [
+      "40cc793853f52d43d6a6290f200c9bc6fa700f5b7a553f62af688cdc54b52c24"
+    ],
+    "Item::get_Inventory": [
+      "8cfb894dbec4deaa5ac44cff1595570190061cd33a0dac6e19996e6a9c7489e4"
     ]
   },
   "candidates": {
@@ -481,6 +493,11 @@
       "GatherOrder::ExecuteOrder",
       "GatherOrder::GetInteractionHint",
       "GatherOrder::GetStatusIcon",
+      "Inventory::NotifyItemsAdded",
+      "Inventory::NotifyItemsRemoved",
+      "Inventory::get_Data",
+      "Item::get_Count",
+      "Item::get_Inventory",
       "PlantOrder::.ctor",
       "PlantOrder::CanBeTakenBy",
       "PlantOrder::CanOrderBeExecuted",
@@ -488,6 +505,8 @@
       "PlantOrder::GetInteractionHint",
       "PlantOrder::GetPriority",
       "PlantOrder::GetStatusIcon",
+      "WgoData::get_Inventory",
+      "WorldData::GetWgoDataList",
       "ZombieHPActivity::CanUseTool",
       "ZombieHPActivity::UseTool",
       "ZombieHPActivity::get_WgoData",

@@ -316,26 +316,26 @@
     {
       "id": "global-stock-manager",
       "repo": "gk2_Global-Stock-Manager",
-      "commit": "9fdee90e775c4b5ad403acb6d8c240d6c791a91e",
+      "commit": "c69a7d44f044b7703322c530f733924f8b75a6f7",
       "name": "Global Stock Manager F6 (test)",
-      "version": "0.1.0",
-      "description": "Panel F6: globalne limity produkcji zombie, wspólne limity jakości, automatyczne wstrzymywanie i wznawianie pracy. Alpha — wymaga testu w grze.",
+      "version": "0.1.1",
+      "description": "Panel F6: limity produkcji zombie. Zoptymalizowany indeks skrzyń, pamięć podręczna zapasów i liczenie tylko produktów z limitem. Alpha — wymaga testu w grze.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "f939abaf93e1ea3a38a742d6a076bad5cbe36fb4",
+          "blob": "facd5d399602128d112dba12f11bfe8a3c3a24bd",
           "size": 8098
         },
         {
           "path": "README.md",
-          "blob": "2eb2da3c1fba57a556264f1398429190f3cf01c7",
-          "size": 1920
+          "blob": "5371892f873c5ca0503920b36eef85a859fdf0b4",
+          "size": 2840
         },
         {
           "path": "TESTY.md",
-          "blob": "1aa1aa73adc8d5918c93b2ed5666b06510d21b91",
-          "size": 1616
+          "blob": "ab9dcaaabe2d932c46896a965f42b03fd4f1d7b0",
+          "size": 1530
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -344,8 +344,8 @@
         },
         {
           "path": "src/GlobalStockManager.cs",
-          "blob": "d1f3c59595a90105a53c74405114073ffce5e1f1",
-          "size": 34434
+          "blob": "f6ea845adcbc7b57f9bf60330974a2f693ccd5b1",
+          "size": 38946
         }
       ],
       "guid": "pl.gk2.globalstockmanager",
