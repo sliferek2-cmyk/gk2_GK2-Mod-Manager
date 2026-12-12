@@ -1,4 +1,4 @@
-"""GK2 Mod Manager 0.1.0: offline, read-only game compatibility report."""
+"""GK2 Mod Manager 0.2.0: offline, read-only game compatibility report."""
 import argparse
 import collections
 from datetime import datetime
@@ -186,7 +186,7 @@ def inspect_game(game,ref,notes=None):
         statuses[info['name']]={'status':status,'versions':[p['version'] for r,p in found],
                                   'paths':[r['path'] for r,p in found],'config':config_enabled(game,guid)}
     variant=CAT['variants'].get(current_sha,'NIEZNANA WERSJA / MODYFIKACJA DLL')
-    return {'schema':1,'manager':'0.1.0','created':datetime.now().astimezone().isoformat(timespec='seconds'),
+    return {'schema':1,'manager':'0.2.0','created':datetime.now().astimezone().isoformat(timespec='seconds'),
             'game_sha256':current_sha,'game_variant':variant,'known_game':current_sha in CAT['variants'],
             'reference_sha256':ref.get('sha256'),'snapshot':snap,'method_error':parse_error,'method_changes':diff,
             'plugins':records,'scan_errors':errors,'duplicates':dup,'known_plugins':statuses,
@@ -196,7 +196,7 @@ def inspect_game(game,ref,notes=None):
 
 
 def render(report):
-    lines=['GK2 MOD MANAGER 0.1.0', 'Raport: '+report['created'], '',
+    lines=['GK2 MOD MANAGER 0.2.0', 'Raport: '+report['created'], '',
            'Assembly-CSharp.dll SHA-256: '+report['game_sha256'],
            'Wariant: '+report['game_variant'], 'Wzorzec: '+str(report['reference_sha256']), '']
     if not report['known_game']: lines+=['UWAGA: nowa lub nieznana biblioteka. Nie instaluj starych patchy DLL.','']

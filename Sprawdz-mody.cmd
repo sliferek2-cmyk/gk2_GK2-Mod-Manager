@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0"
-echo GK2 Mod Manager 0.1.0 - raport zgodnosci (tylko odczyt)
+echo GK2 Mod Manager 0.2.0 - katalog i weryfikacja zgodnosci
 set "INSTALL_ONLY="
 if /i "%~1"=="--install-python" set "INSTALL_ONLY=1"
 set "INSTALL_TRIED="
@@ -46,13 +46,13 @@ goto findpython
 :pylauncher
 "%PYLAUNCHER%" -3 --version
 if defined INSTALL_ONLY goto ready
-"%PYLAUNCHER%" -3 -E -s "%~dp0manager.py" %*
+"%PYLAUNCHER%" -3 -E -s "%~dp0entry.py" %*
 set "RESULT=%ERRORLEVEL%"
 goto finish
 :direct
 "%PYEXE%" --version
 if defined INSTALL_ONLY goto ready
-"%PYEXE%" -E -s "%~dp0manager.py" %*
+"%PYEXE%" -E -s "%~dp0entry.py" %*
 set "RESULT=%ERRORLEVEL%"
 goto finish
 :ready

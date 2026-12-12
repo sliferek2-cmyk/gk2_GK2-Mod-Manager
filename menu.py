@@ -1,0 +1,400 @@
+"""Central GK2 menu. Only explicitly approved, pinned source packages are run."""
+import argparse
+import csv
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from urllib.parse import quote
+from urllib.request import build_opener, HTTPRedirectHandler, Request
+
+import manager
+
+ROOT = Path(__file__).resolve().parent
+OWNER = 'sliferek2-cmyk'
+CATALOG = ROOT / 'packages.json'
+VERSIONS = {
+    'original': 'bebea4deae1e879bb3ff5231acb9ffb81c16a750972a76d51f6511ea3ffac116',
+    'water': 'c6b80d04085261fc2ba9f59b8fbac6589e959a643780fa8a69a2c9ffdfba277b',
+    'q1': '0c66f30b06cb7f22e0ddfa00229dad09544355e41f65e3f62fdaffc7d454bc96',
+    'q2': '778a97b34dec230876a3bab1f66108c30621ef32b50a7bb70e76e44653a4241f',
+    'c1': '8bcfd0a8497782bc680ae5184ae5cd43bab0b271fc6b3f71133bfd30cbace70f',
+    'c2': '7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4',
+}
+BY_HASH = {v: k for k, v in VERSIONS.items()}
+MAX_FILE = 2 * 1024 * 1024
+MAX_TOTAL = 8 * 1024 * 1024
+
+
+class Refuse(Exception):
+    pass
+
+
+def load_packages(path=CATALOG):
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if data['schema'] != 1 or data['owner'] != OWNER:
+        raise Refuse('Nieobslugiwany katalog pakietow.')
+    seen = set()
+    for p in data['packages']:
+        if p['id'] in seen or not re.fullmatch(r'[a-z0-9_-]+', p['id']):
+            raise Refuse('Powtorzony lub niepoprawny identyfikator pakietu.')
+        seen.add(p['id'])
+        if not re.fullmatch(r'gk2_[A-Za-z0-9_-]+', p['repo']) or not re.fullmatch(r'[0-9a-f]{40}', p['commit']):
+            raise Refuse('Pakiet nie ma przypietego repozytorium i commitu.')
+        if p['kind'] not in ('bepinex', 'legacy', 'tool'):
+            raise Refuse('Nieobslugiwany typ pakietu.')
+        if p['kind'] == 'bepinex':
+            meta = manager.CAT['plugins'].get(p['guid'])
+            if not meta or p['version'] != meta['version'] or not re.fullmatch(r'GK2\.[A-Za-z0-9]+', p['assembly']):
+                raise Refuse('Katalog pluginow i zgodnosci wymagaja synchronizacji.')
+        elif p['kind'] == 'legacy' and p['mode'] not in ('water', 'quicksave', 'combined'):
+            raise Refuse('Nieobslugiwany wariant patcha.')
+        files = p['files']
+        if not isinstance(files, list) or not files or len(files) > 200:
+            raise Refuse('Niepoprawna lista plikow.')
+        names = set()
+        for f in files:
+            name = f['path']
+            if not re.fullmatch(r'[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*', name) or any(x in ('.', '..') or x.endswith('.') for x in name.split('/')):
+                raise Refuse('Niebezpieczna sciezka pakietu.')
+            if name.lower() in names or (Path(name).suffix.lower() not in ('.py', '.cs', '.cmd', '.ps1', '.md', '.json', '.txt') and name not in ('.gitignore', '.gitattributes')):
+                raise Refuse('Powtorzony lub niedozwolony plik pakietu.')
+            names.add(name.lower())
+            if type(f['size']) is not int or not 0 <= f['size'] <= MAX_FILE or not re.fullmatch(r'[0-9a-f]{40}', f['blob']):
+                raise Refuse('Niepoprawny rozmiar lub hash pliku.')
+        if sum(f['size'] for f in files) > MAX_TOTAL:
+            raise Refuse('Pakiet przekracza limit rozmiaru.')
+        entry = 'backup_gk2_zip.cmd' if p['kind'] == 'tool' else ('install.py' if p['kind'] == 'legacy' else 'zbuduj-i-zainstaluj.cmd')
+        if entry not in names or (p['kind'] == 'legacy' and 'build.py' not in names):
+            raise Refuse('Brak punktu wejscia pakietu.')
+    return data['packages']
+
+
+def blob_id(data):
+    return hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\x00' + data).hexdigest()
+
+
+def verify_bytes(data, entry):
+    if len(data) != entry['size'] or blob_id(data) != entry['blob']:
+        raise Refuse('Niezgodny hash/rozmiar: ' + entry['path'])
+    return data
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise Refuse('Nieoczekiwane przekierowanie podczas pobierania.')
+
+
+def fetch_file(package, entry):
+    url = 'https://raw.githubusercontent.com/{}/{}/{}/{}'.format(
+        OWNER, package['repo'], package['commit'], quote(entry['path'], safe='/'))
+    request = Request(url, headers={'User-Agent': 'GK2-Mod-Manager/0.2.0', 'Accept-Encoding': 'identity'})
+    with build_opener(NoRedirect()).open(request, timeout=30) as response:
+        if response.geturl() != url:
+            raise Refuse('Nieoczekiwany adres odpowiedzi.')
+        return verify_bytes(response.read(entry['size'] + 1), entry)
+
+
+def no_link(path):
+    """Reject symlinks and Windows reparse points in managed paths."""
+    try:
+        s = path.lstat()
+    except FileNotFoundError:
+        return
+    if stat.S_ISLNK(s.st_mode) or getattr(s, 'st_file_attributes', 0) & 0x400:
+        raise Refuse('Dowiazanie/punkt ponownej analizy: ' + str(path))
+
+
+def safe_dir(path, base):
+    for name in path.relative_to(base).parts:
+        base = base / name
+        no_link(base)
+        base.mkdir(exist_ok=True)
+        no_link(base)
+    return path
+
+
+def cache_path(game, p):
+    return game / 'mody' / '_manager_pakiety' / (p['repo'] + '-' + p['commit'][:12])
+
+
+def verified_file(root, entry):
+    p = root
+    for part in entry['path'].split('/'):
+        p = p / part
+        no_link(p)
+    if not p.is_file():
+        raise Refuse('Brak pliku pakietu: ' + entry['path'])
+    with p.open('rb') as handle:
+        return verify_bytes(handle.read(entry['size'] + 1), entry)
+
+
+def check_cache(root, package):
+    no_link(root)
+    if not root.is_dir():
+        raise Refuse('Nieprawidlowy katalog pakietu.')
+    # Extra files are never copied or executed; the run directory is fresh.
+    for entry in package['files']:
+        verified_file(root, entry)
+
+
+def ensure_package(game, package):
+    dest = cache_path(game, package)
+    safe_dir(dest.parent, game)
+    no_link(dest)
+    if dest.exists():
+        try:
+            check_cache(dest, package)
+        except (OSError, Refuse) as exc:
+            raise Refuse('Pakiet lokalny nie przeszedl kontroli. Przenies go recznie: ' + str(dest) + ' (' + str(exc) + ')')
+        print('Uzywam zweryfikowanego pakietu lokalnego.')
+        return dest
+    print('Pobieranie zatwierdzonego commitu:', package['commit'])
+    staging = Path(tempfile.mkdtemp(prefix='.download-', dir=str(dest.parent)))
+    try:
+        for i, entry in enumerate(package['files'], 1):
+            print('  [{}/{}] {}'.format(i, len(package['files']), entry['path']))
+            data = fetch_file(package, entry)
+            out = staging / entry['path']
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with out.open('xb') as handle:
+                handle.write(data)
+        check_cache(staging, package)
+        if dest.exists():
+            raise Refuse('Pakiet zostal utworzony przez inny proces. Uruchom ponownie.')
+        staging.rename(dest)
+        return dest
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+
+
+def stage_package(game, package, cache):
+    root = safe_dir(game / 'mody' / '_manager_uruchomienia', game)
+    work = Path(tempfile.mkdtemp(prefix=package['repo'] + '-', dir=str(root)))
+    try:
+        for entry in package['files']:
+            data = verified_file(cache, entry)
+            path = work / entry['path']
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open('xb') as handle:
+                handle.write(data)
+        check_cache(work, package)
+        return work
+    except Exception:
+        shutil.rmtree(work)
+        raise
+
+
+def legacy_plan(mode, state):
+    # (status, target). Never silently remove another known correction.
+    if state is None:
+        return 'NIEZGODNA WERSJA GRY', None
+    if mode == 'water':
+        if state in ('water', 'c1', 'c2'):
+            return 'ZAINSTALOWANY', None
+        if state == 'q1':
+            return 'HISTORYCZNY F5 - wybierz GK2 Fixes', None
+        return 'DOSTEPNY', {'original': 'water', 'q2': 'c2'}[state]
+    if mode == 'quicksave':
+        if state in ('q2', 'c2'):
+            return 'ZAINSTALOWANY', None
+        if state in ('water', 'c1'):
+            return 'Wybierz GK2 Fixes (zachowaj Water Fix)', None
+        return 'DOSTEPNY', 'q2'
+    if mode == 'combined':
+        return ('ZAINSTALOWANY', None) if state == 'c2' else ('DOSTEPNY', 'c2')
+    raise Refuse('Nieznany wariant patcha.')
+
+
+def inventory(game):
+    sha = manager.hash_file(game / manager.REL_DLL)
+    records, errors = manager.plugin_inventory(game)
+    return sha, records, errors
+
+
+def matching_plugin(p, records):
+    guid = p['guid'].lower()
+    assembly = p['assembly'].lower()
+    return [r for r in records if r.get('assembly', '').lower() == assembly or
+            Path(r['path']).name.lower() == assembly + '.dll' or
+            any(v['guid'].lower() == guid for v in r['plugins'])]
+
+
+def status(game, p, sha, records, errors):
+    """Return display status and whether a selected action is safe to offer."""
+    if p['kind'] == 'tool':
+        return ('PAKIET LOKALNY' if cache_path(game, p).is_dir() else 'DO POBRANIA'), True
+    if errors:
+        return 'NIEPELNY SKAN DLL - wykonaj weryfikacje', False
+    if any(manager.duplicates(records).values()):
+        return 'WYKRYTO DUPLIKATY - sprawdz raport', False
+    if p['kind'] == 'legacy':
+        label, target = legacy_plan(p['mode'], BY_HASH.get(sha))
+        if target is None:
+            return label, False
+        # Replacing the main DLL must not deactivate an installed known plugin.
+        for guid, meta in manager.CAT['plugins'].items():
+            if any(any(v['guid'].lower() == guid for v in r['plugins']) for r in records):
+                if VERSIONS[target] != meta['game_sha256']:
+                    return 'KONFLIKT SHA z ' + meta['name'], False
+        return label, True
+    info = manager.CAT['plugins'][p['guid']]
+    found = matching_plugin(p, records)
+    canonical = ('BepInEx/plugins/' + p['assembly'] + '/' + p['assembly'] + '.dll').lower()
+    if len(found) > 1:
+        return 'KONFLIKT - powielone DLL/GUID', False
+    if found:
+        r = found[0]
+        exact = [v for v in r['plugins'] if v['guid'].lower() == p['guid'] and v['version'] == p['version']]
+        if r['path'].lower() != canonical or len(exact) != 1 or r['role'] != 'plugins':
+            return 'INNA LUB NIEROZPOZNANA KOPIA - sprawdz raport', False
+        if sha != info['game_sha256']:
+            return 'ZAINSTALOWANY, NIEZGODNY SHA GRY', False
+        enabled = manager.config_enabled(game, p['guid'])
+        return ('ZAINSTALOWANY (Wlaczony=false)' if enabled == 'false' else 'ZAINSTALOWANY'), False
+    if sha != info['game_sha256']:
+        return 'NIEZGODNA WERSJA GRY', False
+    if not all((game / 'BepInEx' / 'core' / name).is_file() for name in ('BepInEx.dll', '0Harmony.dll')):
+        return 'BRAK BEPINEX 5 / HARMONY', False
+    return 'DOSTEPNY', True
+
+
+def ensure_closed():
+    result = subprocess.run([str(Path(os.environ['SystemRoot'])/'System32/tasklist.exe'), '/FO', 'CSV', '/NH'], stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, check=True)
+    names = {r[0].lower() for r in csv.reader(io.StringIO(result.stdout.decode('utf-8', 'replace'))) if r}
+    if not names or not any(n.endswith('.exe') for n in names):
+        raise Refuse('Nie mozna sprawdzic uruchomionych procesow.')
+    if names & {'graveyardkeeper2.exe', 'galaxyclient.exe'}:
+        raise Refuse('Zamknij gre i GOG Galaxy (takze w zasobniku).')
+
+
+def run_action(game, package, approved=False):
+    if os.name != 'nt':
+        raise Refuse('Instalacja jest przeznaczona dla Windows.')
+    ensure_closed()
+    sha, records, errors = inventory(game)
+    label, allowed = status(game, package, sha, records, errors)
+    if not allowed:
+        raise Refuse(label)
+    print('\nWybrano:', package['name'], package['version'])
+    print(package['description'])
+    print('Repozytorium: https://github.com/' + OWNER + '/' + package['repo'])
+    print('Zatwierdzony commit:', package['commit'])
+    print('Katalog gry:', game)
+    print('Pliki zostana pobrane tylko w razie braku zweryfikowanej kopii lokalnej.')
+    print('Backup ZIP tworzy archiwum; inne pozycje uruchamiaja instalator danego moda.')
+    if package['kind'] != 'tool':
+        print('Przed instalacja zrob pelny backup gry i zapisow.')
+    if not approved and input('Kontynuowac? Wpisz TAK: ').strip().upper() != 'TAK':
+        print('Anulowano.'); return False
+    cache = ensure_package(game, package)
+    work = stage_package(game, package, cache)
+    success = False
+    try:
+        ensure_closed()
+        new_sha, new_records, new_errors = inventory(game)
+        new_label, allowed = status(game, package, new_sha, new_records, new_errors)
+        if new_sha != sha or not allowed:
+            raise Refuse('Stan gry zmienil sie podczas przygotowania: ' + new_label)
+        if package['kind'] == 'bepinex':
+            for path in (game/'BepInEx', game/'BepInEx/plugins', game/'BepInEx/plugins'/package['assembly']):
+                no_link(path)
+        elif package['kind'] == 'legacy':
+            for path in (game/'GraveyardKeeper2_Data', (game/manager.REL_DLL).parent, game/manager.REL_DLL):
+                no_link(path)
+        # Never pass a game pathname through a shell command string. CMD
+        # launchers find the game via their own ancestor directories.
+        if package['kind'] == 'legacy':
+            cmd = [sys.executable, '-E', '-s', '-B', str(work / 'install.py'), '--mode', package['mode'], str(game)]
+        else:
+            name = 'Backup_GK2_ZIP.cmd' if package['kind'] == 'tool' else 'Zbuduj-i-zainstaluj.cmd'
+            cmd = [str(Path(os.environ['SystemRoot']) / 'System32' / 'cmd.exe'), '/d', '/c', name]
+        env = dict(os.environ)
+        for key in ('PYTHONHOME', 'PYTHONPATH', 'PYTHONOPTIMIZE', 'PYTHONSTARTUP'):
+            env.pop(key, None)
+        env['PYTHONDONTWRITEBYTECODE'] = '1'
+        # GUI approval covers the existing installer prompts. The interactive
+        # console mode still uses the original prompts and terminal.
+        kwargs = {'input': ('TAK\n' if package['kind'] == 'legacy' else '\n\n'),
+                  'text': True} if approved else {}
+        result = subprocess.run(cmd, cwd=str(work), env=env, **kwargs)
+        if result.returncode:
+            raise Refuse('Instalator zakonczyl sie kodem ' + str(result.returncode))
+        if package['kind'] != 'tool':
+            a, b, c = inventory(game)
+            final, _ = status(game, package, a, b, c)
+            print('Stan po uruchomieniu instalatora:', final)
+            if not final.startswith('ZAINSTALOWANY') or 'NIEZGODNY' in final:
+                print('Nie potwierdzono instalacji; sprawdz raport i komunikaty instalatora.')
+                return False
+        else:
+            print('Narzedzie zakonczylo prace. Sprawdz jego komunikat o weryfikacji ZIP.')
+        success = True
+        return True
+    finally:
+        if success:
+            try:
+                shutil.rmtree(work)
+            except OSError:
+                print('Pozostal katalog roboczy:', work)
+        else:
+            print('Zachowano katalog roboczy do diagnostyki:', work)
+
+
+def run_report(game):
+    return subprocess.run([sys.executable, '-E', '-s', str(ROOT/'manager.py'), str(game)], cwd=str(ROOT)).returncode
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('game', nargs='?', type=Path)
+    args = parser.parse_args()
+    try:
+        game = manager.find_game(args.game)
+        packages = load_packages()
+        while True:
+            sha, records, errors = inventory(game)
+            print('\n' + '=' * 62)
+            print('GK2 MOD MANAGER 0.2.0 | ' + manager.CAT['variants'].get(sha, 'NIEZNANA WERSJA DLL'))
+            print('Gra:', game)
+            print('SHA-256:', sha)
+            dup = manager.duplicates(records)
+            print('Grupy duplikatow:', sum(len(v) for v in dup.values()), '| Bledy skanu:', len(errors))
+            if sha not in manager.CAT['variants']:
+                print('UWAGA: wymagana analiza aktualizacji; stare mody zablokowane.')
+            print('\n1. Weryfikacja wersji gry, duplikatow, metod i logow')
+            for i, p in enumerate(packages, 2):
+                label, _ = status(game, p, sha, records, errors)
+                print('{}. {} {} [{}]'.format(i, p['name'], p['version'], label))
+                print('   ' + p['description'])
+            print('0. Zakoncz')
+            choice = input('\nWybierz numer: ').strip()
+            if choice == '0':
+                return 0
+            try:
+                if choice == '1':
+                    run_report(game)
+                elif choice.isdigit() and 2 <= int(choice) < len(packages) + 2:
+                    run_action(game, packages[int(choice)-2])
+                else:
+                    print('Nieprawidlowy numer.'); continue
+            except (OSError, ValueError, Refuse, subprocess.SubprocessError) as exc:
+                print('BLAD / ZABLOKOWANO:', exc)
+            input('\nEnter - powrot do menu')
+    except (EOFError, KeyboardInterrupt):
+        print('\nZakonczono.'); return 0
+    except (OSError, ValueError, Refuse, KeyError) as exc:
+        print('BLAD:', exc, file=sys.stderr); return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

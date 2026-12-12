@@ -1,0 +1,284 @@
+{
+  "schema": 1,
+  "owner": "sliferek2-cmyk",
+  "packages": [
+    {
+      "id": "smart-stock",
+      "repo": "gk2_smartstock",
+      "commit": "9ad063c8339366a48effb5efd3a66bb52d1b779f",
+      "name": "Smart Stock",
+      "version": "0.1.4",
+      "description": "Automatyczne uzupełnianie opału i składów kłód. Zbieranie kłód z ziemi i pobieranie z magazynu fabryki.",
+      "kind": "bepinex",
+      "files": [
+        {
+          "path": "LocalLogs.cs",
+          "blob": "c993acc6534027ad0a6f9e2a79df6d56412b8ad0",
+          "size": 33221
+        },
+        {
+          "path": "LocalStock.cs",
+          "blob": "4cec66209180a278e7040f8d02d45eb423e29e97",
+          "size": 35973
+        },
+        {
+          "path": "Plugin.cs",
+          "blob": "5296b036b5a5c7814291cbf1806259d47827e3e9",
+          "size": 10264
+        },
+        {
+          "path": "README.md",
+          "blob": "32ab7d7bb35720597c07adb4ecf2de0a6050ac37",
+          "size": 16860
+        },
+        {
+          "path": "SmartStock.cs",
+          "blob": "e5063e4dfdcc31112bbdb96b7bf2b1c41bf42da9",
+          "size": 12933
+        },
+        {
+          "path": "Zbuduj-i-zainstaluj.cmd",
+          "blob": "f9c1f3b616250d3693b4c6a0196659cda84bbb28",
+          "size": 3606
+        }
+      ],
+      "guid": "pl.smartstock.gk2",
+      "assembly": "GK2.SmartStock"
+    },
+    {
+      "id": "smart-porters",
+      "repo": "gk2_zam-wienia",
+      "commit": "ebeb0ea3da2a21ce3d469df19293d034446a3975",
+      "name": "Smart Porters",
+      "version": "0.1.0",
+      "description": "Tragarze fabryki dostarczają tylko paczki potrzebne do aktywnych zamówień miasta.",
+      "kind": "bepinex",
+      "files": [
+        {
+          "path": "README.md",
+          "blob": "6b0f97db6e67ea32fc6afd4a632226287eaffe0a",
+          "size": 3563
+        },
+        {
+          "path": "SmartPorters.cs",
+          "blob": "b171e1b19287dbf89a2d1aaa233666e5c0544729",
+          "size": 15664
+        },
+        {
+          "path": "Zbuduj-i-zainstaluj.cmd",
+          "blob": "122573bcfe18acaee66cdac5e6453250f1417fe9",
+          "size": 3533
+        }
+      ],
+      "guid": "pl.smartporters.gk2",
+      "assembly": "GK2.SmartPorters"
+    },
+    {
+      "id": "water-fix",
+      "repo": "gk2_water_fix",
+      "commit": "1a9864d51d5705e6822d878ae0cfadef770dd936",
+      "name": "Water Fix",
+      "version": "1.013.6",
+      "description": "Poprawka fioletowej wody i wodospadów. Wymusza sprawny materiał wody Light.",
+      "kind": "legacy",
+      "files": [
+        {
+          "path": "README.md",
+          "blob": "057ac47392884ca63b12bd306e0671909e154deb",
+          "size": 3580
+        },
+        {
+          "path": "build.py",
+          "blob": "f05f9e94c6d89a66f3eb1b9795c98a2b90217e13",
+          "size": 988
+        },
+        {
+          "path": "install.py",
+          "blob": "432bf0aba6e0b21055b35b9944c5cb91d29ee488",
+          "size": 8477
+        },
+        {
+          "path": "src/gk2_water.py",
+          "blob": "88e4d97db1663bbdc531c51400d3af9150365dad",
+          "size": 1364
+        },
+        {
+          "path": "Zbuduj-i-zainstaluj.cmd",
+          "blob": "8b28481e367fd2c75afc2e5c9c783de6d7afb3e6",
+          "size": 676
+        }
+      ],
+      "mode": "water"
+    },
+    {
+      "id": "quicksave",
+      "repo": "gk2_quicksave",
+      "commit": "861b70340d7a00dafb242c0b28dd4ebf73bb3db3",
+      "name": "QuickSave F5",
+      "version": "v2",
+      "description": "Szybki zapis bieżącego slotu klawiszem F5 bez konieczności snu.",
+      "kind": "legacy",
+      "files": [
+        {
+          "path": "install.py",
+          "blob": "432bf0aba6e0b21055b35b9944c5cb91d29ee488",
+          "size": 8477
+        },
+        {
+          "path": "src/gk2_il.py",
+          "blob": "3887fbd813c080e9351c1fb96fbde46cdc900bb9",
+          "size": 4466
+        },
+        {
+          "path": "src/gk2_il_v2.py",
+          "blob": "d960c556a5c73ea8803503e4e86fdcca948ffca8",
+          "size": 4469
+        },
+        {
+          "path": "src/gk2_parse.py",
+          "blob": "ae7af24f0eb13a41fce61192c47bf2282d5811a5",
+          "size": 3190
+        },
+        {
+          "path": "src/gk2_parse_v2.py",
+          "blob": "0b88d8d705b629aa880b4cf0b3b68534f31aabc0",
+          "size": 3189
+        },
+        {
+          "path": "README.md",
+          "blob": "a1c7aa66f7a13c297dfe862e4ec19ec21aaee50c",
+          "size": 4660
+        },
+        {
+          "path": "build.py",
+          "blob": "fdf0ab7f68cc9b9a4ae8dbd29b0a88433ea85ef9",
+          "size": 2335
+        },
+        {
+          "path": "src/gk2_make_quicksave.py",
+          "blob": "a81467fe43dffa44ef4dc895302e62a2affcb256",
+          "size": 3835
+        },
+        {
+          "path": "src/gk2_quicksave_v2.py",
+          "blob": "d95acbaa3a1a8991c53696c1e4e1accae0b07ecd",
+          "size": 10889
+        },
+        {
+          "path": "src/gk2_verify_quicksave.py",
+          "blob": "be9626e5552dfc3fa0583350cdf01a008f39c12b",
+          "size": 2185
+        },
+        {
+          "path": "src/gk2_verify_v2.py",
+          "blob": "9942ddd7bc4d1e1a393189ffe13836eacd41922a",
+          "size": 1752
+        },
+        {
+          "path": "Zbuduj-i-zainstaluj.cmd",
+          "blob": "2a52b9e706bb1b4ec8cd98d527b942349446db38",
+          "size": 687
+        }
+      ],
+      "mode": "quicksave"
+    },
+    {
+      "id": "gk2-fixes",
+      "repo": "gk2_fixes",
+      "commit": "af856b1faee9b5427450faf5bb5d510a632274ec",
+      "name": "GK2 Fixes",
+      "version": "v2",
+      "description": "Połączony QuickSave F5 i Water Fix. Jeden zweryfikowany DLL zamiast dwóch niezależnych patchy.",
+      "kind": "legacy",
+      "files": [
+        {
+          "path": "install.py",
+          "blob": "432bf0aba6e0b21055b35b9944c5cb91d29ee488",
+          "size": 8477
+        },
+        {
+          "path": "src/gk2_il.py",
+          "blob": "3887fbd813c080e9351c1fb96fbde46cdc900bb9",
+          "size": 4466
+        },
+        {
+          "path": "src/gk2_il_v2.py",
+          "blob": "d960c556a5c73ea8803503e4e86fdcca948ffca8",
+          "size": 4469
+        },
+        {
+          "path": "src/gk2_parse.py",
+          "blob": "ae7af24f0eb13a41fce61192c47bf2282d5811a5",
+          "size": 3190
+        },
+        {
+          "path": "src/gk2_parse_v2.py",
+          "blob": "0b88d8d705b629aa880b4cf0b3b68534f31aabc0",
+          "size": 3189
+        },
+        {
+          "path": "README.md",
+          "blob": "effa40163990f9fa4c5541773a353163c9ffd493",
+          "size": 7235
+        },
+        {
+          "path": "build.py",
+          "blob": "72aa3df556328f96850c47817d78b249dc9db143",
+          "size": 2455
+        },
+        {
+          "path": "src/gk2_make_quicksave.py",
+          "blob": "682ceeaa44a3433b047e1452140a991762572ff2",
+          "size": 3920
+        },
+        {
+          "path": "src/gk2_quicksave_v2.py",
+          "blob": "2dc82c20613ad34a61ce7d66e02bc2407bda91bc",
+          "size": 10936
+        },
+        {
+          "path": "src/gk2_verify_quicksave.py",
+          "blob": "da56ff5a40bae82ef8bd28125fc1b76aada2deb7",
+          "size": 2232
+        },
+        {
+          "path": "src/gk2_verify_v2.py",
+          "blob": "03c8975e0b846db872c529988df04be7ae9b74cf",
+          "size": 1795
+        },
+        {
+          "path": "src/gk2_water.py",
+          "blob": "d208f831b3133f5f127a17e04882c503abdfbed9",
+          "size": 865
+        },
+        {
+          "path": "Zbuduj-i-zainstaluj.cmd",
+          "blob": "410eecb901ed17a077b4433394d9fef0b0af3567",
+          "size": 697
+        }
+      ],
+      "mode": "combined"
+    },
+    {
+      "id": "backup-zip",
+      "repo": "gk2_backupzip",
+      "commit": "676f54e0a4952cc46a00365c51e2043bba60542d",
+      "name": "Backup ZIP",
+      "version": "narzędzie",
+      "description": "Pełna kopia gry i zapisów w ZIP z kontrolą SHA-256. Nie modyfikuje DLL gry.",
+      "kind": "tool",
+      "files": [
+        {
+          "path": "Backup_GK2_ZIP.cmd",
+          "blob": "e373e770e04cda38539d8a7fe854527aba8a86e6",
+          "size": 9282
+        },
+        {
+          "path": "README.md",
+          "blob": "6fea00fc8c86d01f54ccf72e8a76287cf57901af",
+          "size": 3065
+        }
+      ]
+    }
+  ]
+}

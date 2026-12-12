@@ -1,13 +1,16 @@
-# GK2 Mod Manager v0.1.0
+# GK2 Mod Manager v0.2.0
 
-Niezależne, bezpieczne narzędzie diagnostyczne do Graveyard Keeper 2 na Windows. Nie jest modem BepInEx i nie zmienia plików gry. Nie wymaga instalowania dodatków do Pythona ani uprawnień administratora. Analiza działa offline; połączenie z internetem jest potrzebne tylko wtedy, gdy trzeba doinstalować Pythona. Nie pobiera i nie wykonuje obcych bibliotek DLL.
+Centralny katalog, instalator i narzędzie diagnostyczne do Graveyard Keeper 2 na Windows. Nie jest modem BepInEx. Weryfikacja gry działa wyłącznie w trybie odczytu. Instalacje są uruchamiane tylko po wybraniu konkretnego pakietu i potwierdzeniu przez użytkownika. Nie wymaga dodatków do Pythona ani administratora. Internet jest potrzebny przy pobieraniu Pythona, zatwierdzonego pakietu lub opcjonalnych screenshotów. Nie uruchamiamy kodu z dowolnych repozytoriów ani nie pobieramy bibliotek gry.
 
 ## Uruchomienie
 
 1. Zamknij grę (zalecane dla spójnego odczytu plików).
 2. Pobierz [ZIP](https://github.com/sliferek2-cmyk/gk2_GK2-Mod-Manager/archive/refs/heads/main.zip) i wypakuj cały folder do `mody` w katalogu gry.
-3. Uruchom `Sprawdz-mody.cmd`. Skrypt sprawdzi, czy działa stabilny Python 3.8 lub nowszy. Jeżeli nie, zaproponuje instalację oficjalnego Pythona 3.14.11, a następnie uruchomi raport. Nie musisz samodzielnie szukać instalatora. Narzędzie samo znajdzie folder gry po katalogach nadrzędnych; można też przeciągnąć folder gry na CMD.
-4. Raport tekstowy i JSON znajdziesz w podfolderze `raporty`. Nie nadpisujemy poprzednich raportów. Prześlij najnowszy raport do analizy po aktualizacji.
+3. Uruchom **`GK2-Mod-Manager.cmd`**, aby otworzyć graficzny katalog modów. Jeżeli nie ma stabilnego Pythona 3.8+, skrypt zaproponuje instalację zweryfikowanego Pythona 3.14.11. Katalog gry jest wykrywany automatycznie po folderach nadrzędnych; można też przeciągnąć folder gry na CMD.
+4. Wybierz pozycję z listy, przeczytaj opis i sprawdź status. Kliknij instalację, jeśli jest dostępna, lub **Pełna weryfikacja gry i duplikatów**. Przed instalacją wykonaj pełny backup i zamknij grę.
+5. Raport tekstowy i JSON znajdziesz w podfolderze `raporty`. Nie nadpisujemy poprzednich raportów. Prześlij najnowszy raport do analizy po aktualizacji.
+
+Tryb konsolowy: `Sprawdz-mody.cmd --menu`. Bezpośredni raport: `Sprawdz-mody.cmd` (dotychczasowe argumenty pozostają zgodne). Jeżeli Python nie ma Tcl/Tk, okno nie otworzy się i program przejdzie do menu konsolowego.
 
 ```text
 Graveyard Keeper 2/
@@ -16,9 +19,14 @@ Graveyard Keeper 2/
 ├── BepInEx/
 └── mody/
     └── gk2_GK2-Mod-Manager-main/
+        ├── GK2-Mod-Manager.cmd
         ├── Sprawdz-mody.cmd
         ├── Zainstaluj-Pythona.cmd
         ├── Zainstaluj-Pythona.ps1
+        ├── entry.py
+        ├── gui.py
+        ├── menu.py
+        ├── packages.json
         ├── manager.py
         ├── climeta.py
         ├── catalog.json
@@ -26,15 +34,40 @@ Graveyard Keeper 2/
         └── raporty/
 ```
 
+## Katalog modyfikacji
+
+| Projekt | Funkcja | Typ |
+|---|---|---|
+| Smart Stock 0.1.4 | Opał, zbieranie kłód i uzupełnianie składów z fabryki | BepInEx |
+| Smart Porters 0.1.0 | Dostawy paczek zgodne z zamówieniami miasta | BepInEx |
+| Water Fix | Usunięcie problemu fioletowej wody | Patch DLL |
+| QuickSave F5 v2 | Zapis bez konieczności snu | Patch DLL |
+| GK2 Fixes v2 | Połączony QuickSave + Water Fix, jeden DLL | Patch DLL |
+| Backup ZIP | Kopia gry i zapisów z kontrolą SHA-256 | Narzędzie |
+
+Okno przedstawia wykryty wariant `Assembly-CSharp.dll`, liczbę grup duplikatów, listę modów, ich status i opis zaznaczonej pozycji. Stan ZAINSTALOWANY oznacza rozpoznane pliki lub wariant DLL, a nie potwierdzenie działania w grze. Pełny raport jest nadal dostępny niezależnie od instalacji. W prawym panelu można wyświetlić własny PNG/GIF z gry albo, po zgodzie na połączenie z internetem, oficjalne screeny z [PlayStation Store](https://store.playstation.com/concept/10018528). Grafiki należą do Lazy Bear Games / tinyBuild; nie są redystrybuowane w repozytorium. Jeśli zdalny obraz nie jest dostępny, można otworzyć oficjalną galerię w przeglądarce. Nie są to zdjęcia działania naszych modów.
+
+### Zabezpieczenia instalacji
+
+- Menedżer rozpoznaje zainstalowane GUID-y pluginów, nazwę assembly, znane wersje i SHA-256 gry. Blokuje ponowną instalację rozpoznanego moda, niekanoniczne kopie, wykryte duplikaty oraz niezgodne wersje. Nie aktualizuje ani nie usuwa automatycznie istniejących DLL. BepInEx 5 i Harmony muszą być już dostępne dla pluginów.
+- Nieznany SHA blokuje stare patche i pluginy wymagające dokładnego SHA. Menedżer nie próbuje omijać bramek. Water Fix na samodzielnym QuickSave v2 tworzy wariant połączony. Jeśli Water Fix już jest, instalacja samodzielnego QuickSave jest blokowana na rzecz GK2 Fixes. Nie nadpisujemy znanego działającego patcha innym, który usuwa jego funkcję. Przy zmianie starego DLL sprawdzamy też znane zależności Smart Stock i Smart Porters.
+- `packages.json` wskazuje dokładny zatwierdzony commit każdego repozytorium i listę dozwolonych plików wraz z rozmiarem i identyfikatorem obiektu Git blob (SHA-1). Pobieranie tylko z `raw.githubusercontent.com` przy przypiętym commicie; żadnego uruchamiania przypadkowego ZIP-a lub aktualnego `main`. Pliki są sprawdzane przed zapisaniem i ponownie przed uruchomieniem. Nie uruchamiamy dodatkowych plików w lokalnym cache. Pierwsze pobranie wymaga internetu, później weryfikowany cache działa offline.
+- Pakiety zapisujemy w `mody/_manager_pakiety`. Wybrany instalator uruchamiamy z nowego katalogu roboczego `mody/_manager_uruchomienia`, kopiując tylko zatwierdzone pliki. Udane operacje sprzątają katalog roboczy; nieudane zachowują go do diagnostyki. Raport i ponowny odczyt stanu nie potwierdzają testów w grze.
+- Stare patche korzystają ze swoich oryginalnych generatorów, weryfikacji SHA-256 wejścia i wyjścia oraz kopii DLL. Jeżeli wymagają niezmodyfikowanego oryginału, powinien być on w `Managed/Assembly-CSharp.dll.original`, `Managed/Assembly-CSharp.original.dll` lub `mody/_kopie_dll/<SHA-256>/Assembly-CSharp.dll`. Nie szukamy dowolnych DLL na dyskach. Backup ZIP zachowuje dotychczasowe działanie i domyślną lokalizację `D:\GK2_Backups`; jeśli dysk D: nie istnieje, użyj ręcznie skonfigurowanego skryptu Backup ZIP.
+
+### Dodawanie kolejnych modów
+
+Nowy zatwierdzony projekt dodajemy do `packages.json` (identyfikator, opis, wersja, repozytorium, commit, rodzaj i manifest plików). W przypadku pluginu BepInEx dodajemy również GUID, wersję, wspierany SHA-256 i obserwowane metody w `catalog.json`. Menu tekstowe i GUI odczytują ten sam katalog; nie trzeba dopisywać nowych przycisków. Nowy typ instalatora lub inna strategia zgodności wymaga osobnego przeglądu kodu. Aktualizacja katalogu jest świadomą zmianą repozytorium menedżera, a nie automatycznym zatwierdzaniem najnowszego kodu. Nie pobieramy niezweryfikowanych commitów.
+
 ## Python — automatyczne przygotowanie środowiska
 
 - Jeśli Python 3.8+ w stabilnym wydaniu już działa, niczego nie pobieramy ani nie instalujemy. Skrypt testuje interpreter i potrzebne moduły biblioteki standardowej; pomija pusty alias Microsoft Store.
 - Jeśli go brakuje, skrypt prosi o zgodę, dobiera architekturę (x64, ARM64 albo x86) i pobiera przypiętą wersję **3.14.11** wyłącznie z `https://www.python.org/ftp/python/3.14.11/`. To oficjalne stabilne wydanie z 8.12.2026. SHA-256 sprawdzamy według [oficjalnej strony wydania](https://www.python.org/downloads/release/python-31411/), a podpis Authenticode musi być poprawny i pochodzić od Python Software Foundation.
 - Po poprawnej weryfikacji uruchamiamy oficjalny instalator dla bieżącego użytkownika (`%LOCALAPPDATA%\Programs\Python\Python314`). Dodaje on interpreter do PATH użytkownika, nie do systemowego PATH. Nie usuwamy starych wersji, nie zmieniamy skojarzeń plików i nie instalujemy dodatkowych pakietów z internetu. Do pobrania służy systemowy Windows PowerShell, bez trwałych zmian jego polityki uruchamiania. W razie błędu pobierania, podpisu, sumy kontrolnej lub instalacji raport nie ruszy na niezweryfikowanym interpreterze.
-- Po instalacji sprawdzamy nowy interpreter pod dokładną ścieżką i od razu wykonujemy raport — nie trzeba ponownie uruchamiać CMD, chyba że sam instalator wymaga restartu systemu.
+- Po instalacji sprawdzamy nowy interpreter pod dokładną ścieżką i od razu otwieramy wybrany tryb (GUI, menu albo raport) — nie trzeba ponownie uruchamiać CMD, chyba że sam instalator wymaga restartu systemu.
 - Możesz także uruchomić `Zainstaluj-Pythona.cmd`, aby przygotować Pythona bez wykonywania raportu. Działa według tych samych zasad i nie instaluje drugiej kopii, jeśli kompatybilny interpreter jest już dostępny.
 
-Pierwsze pobranie wymaga połączenia z internetem. ZIP zawiera skrypty instalacyjne, a nie instalator EXE; przy każdej instalacji pobieramy oficjalny plik z ustaloną sumą kontrolną. Po przygotowaniu Pythona skanowanie działa całkowicie offline. Nie pobieramy wersji beta ani losowych instalatorów. Przypiętą wersję i skróty należy aktualizować po sprawdzeniu kolejnego wydania bezpieczeństwa Pythona.
+Pierwsze pobranie wymaga połączenia z internetem. ZIP zawiera skrypty instalacyjne, a nie instalator EXE; przy każdej instalacji pobieramy oficjalny plik z ustaloną sumą kontrolną. Po przygotowaniu Pythona skanowanie i katalog działają offline. Nie pobieramy wersji beta ani losowych instalatorów. Przypiętą wersję i skróty należy aktualizować po sprawdzeniu kolejnego wydania bezpieczeństwa Pythona.
 
 ## Co sprawdzamy
 
@@ -53,7 +86,7 @@ Pierwsze pobranie wymaga połączenia z internetem. ZIP zawiera skrypty instalac
 3. Opcjonalnie zapisz oficjalną listę zmian w UTF-8 jako `Informacje-o-aktualizacji.txt` obok CMD. Narzędzie wyszuka słowa kluczowe związane z naszymi funkcjami i pokaże do 15 pasujących linii na grupę. Nie pobiera ani nie weryfikuje listy zmian online.
 4. Uruchom ponownie `Sprawdz-mody.cmd`. Porównaj raporty. Na nieznanym SHA nie uznawaj żadnego moda za zweryfikowany.
 5. Jeśli widać nowe/zmienione metody lub wzmiankę w changelogu, sprawdź odpowiednią funkcję w grze bez modów na kopii zapisu: F5, woda, zamówienia, opał, kłody z ziemi i z magazynu fabryki.
-6. Dopiero po analizie zdecyduj, czy dostosować mod do nowego SHA, wyłączyć go, czy zachować. Menedżer nie usuwa, nie wyłącza i nie instaluje modów automatycznie. Jedyną opcjonalną instalacją jest sam Python, po zgodzie użytkownika.
+6. Dopiero po analizie zdecyduj, czy dostosować mod do nowego SHA, wyłączyć go, czy zachować. Menedżer nie usuwa, nie wyłącza ani nie instaluje modów bez świadomego wyboru i potwierdzenia użytkownika. Instalacja wybranego pakietu jest blokowana przy niezgodnym SHA albo wykrytych duplikatach.
 
 ## Własny wzorzec porównawczy
 
@@ -77,3 +110,7 @@ Raporty są lokalne. Zawierają względne ścieżki pluginów, metadane, skróty
 ## Testy
 
 Sprawdzono parser i wzorzec na dostarczonym `Assembly-CSharp.dll` z dokładnym SHA obsługiwanym przez oba mody. Testy jednostkowe: `py -3 -m unittest discover -s tests`. Weryfikacja rzeczywistego logu, duplikatu pliku i nieodczytanej DLL została wykonana na sztucznym układzie katalogów; nie zmieniono instalacji gry. Uruchomienie CMD, rozpoznawanie rzeczywistych DLL pluginów oraz nowa ścieżka pobrania i instalacji Pythona na Windows wymagają potwierdzenia przez gracza. Sprawdzono adresy i SHA-256 oficjalnego wydania oraz zgodność skryptów instalacyjnych statycznie; nie wykonywano instalacji Pythona na Windows. Nie publikujemy DLL gry ani testowych logów.
+
+### Testy v0.2.0
+
+13 testów jednostkowych zaliczonych (dotychczasowy skaner, katalog sześciu pakietów, zgodność wariantów DLL, odrzucanie zmienionych plików, cache, izolowany katalog roboczy, blokady duplikatów, brak BepInEx, ścieżki pakietów). Uruchomiono również graficzne okno Tk na sztucznym układzie katalogów z wcześniej dostarczonym DLL; wykryto wariant połączony i prawidłowo zablokowano powtórną instalację QuickSave/Water Fix. Nie testowano jeszcze uruchomienia instalatorów i pobierania screenów na Windows. Nie wykonano instalacji ani podmiany plików prawdziwej gry w środowisku testowym.
