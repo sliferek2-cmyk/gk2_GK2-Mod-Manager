@@ -30,8 +30,13 @@ def is_smart_stock(p):
         'smart-stock', 'bepinex', 'pl.smartstock.gk2', 'GK2.SmartStock')
 
 
+def is_zombie_guild(p):
+    return (p.get('id'), p.get('kind'), p.get('guid'), p.get('assembly')) == (
+        'zombie-guild', 'bepinex', 'pl.gk2.zombieguild', 'GK2.ZombieGuild')
+
+
 def is_file_upgrade(p):
-    return is_gsm(p) or is_itemsarea(p) or is_smart_stock(p)
+    return is_gsm(p) or is_itemsarea(p) or is_smart_stock(p) or is_zombie_guild(p)
 
 
 def _version(v):

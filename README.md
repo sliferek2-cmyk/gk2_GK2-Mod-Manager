@@ -198,7 +198,7 @@ Pakiet przypięty do commitu `ae17fb2f08782c21bb705ecd452baa184a2cf8fa`. Zmienio
 Pakiet przypięty do commitu `2cfc554ac9072651c1900049ff0973c2b1f889de`. Dodano węgiel do istniejących lokalnych zleceń dostaw opału; ten sam natywny DeliveryOrder i wspólna funkcja rozładunku. 1 coal -> 20 fire po sprawdzeniu rzeczywistej receptury szopy w danych gry. Źródła: lokalne dostępne skrzynie i opcjonalnie fizyczny dostęp `_TOP` do składu fabryki, tylko gdy natywne powiązanie i korzeń ekwipunku zostaną potwierdzone. Nie dodano hooków ani tras między strefami. Dotychczasowe moduły kłód i ograniczeń Porter bez zmian. Opcja Wegiel domyślnie true. Aktualizacja 0.1.4 -> 0.1.5 archiwizuje kanoniczny stary DLL w mody/_kopie_pluginow/GK2.SmartStock-0.1.4-<id> i zachowuje konfigurację. Rozszerzono wyłącznie jawnie zatwierdzoną politykę archiwizacji. 6/6 testów lokalnych modułu archiwizacji na sztucznych DLL, w tym przywracanie i zachowanie innych polityk. Dodano test statusu i odciski pięciu metod balansu/receptur z dostarczonego DLL; pełne testy menedżera, kompilacja C# i dostawa w grze pozostają do wykonania. Nie potwierdzono obecności dostępu TOP do węgla w konkretnym zapisie gry.
 
 
-### Gildia Zombiaków F7 (0.1.0 alpha)
+### Gildia Zombiaków F7 (0.1.1 alpha)
 
 Niezależny panel odczytu zombie, bez zmian AI i zapisów. Zobacz [instrukcję, ograniczenia i testy](Gildia-Zombiakow.md). Poziom i kompletność stanów wymagają testu w grze.
 
@@ -211,4 +211,4 @@ Cache live-sync-cache.json jest aktualizowany atomowo dopiero po walidacji obu k
 
 **Aktualizuj wszystkie zatwierdzone** dotyczy tylko zainstalowanych pluginów, dla których istnieje bezpieczna, wcześniej zdefiniowana polityka upgrade_from. Lista i wersje wymagają jednego potwierdzenia; operacje są sekwencyjne i zatrzymują się na pierwszym błędzie, z istniejącymi kopiami i rollbackiem. Nowych modów nie instaluje zbiorczo. Prywatne repozytoria nie są automatycznie wykrywane; Live Sync nie przechowuje tokenów. Katalog dla innego builda gry lub nowych wariantów DLL, nowy typ instalatora czy nowa strategia aktualizacji nadal wymagają osobnej aktualizacji kodu Managera. Żadne zmiany plików gry podczas synchronizacji.
 
-Gildia Zombiaków F7 znajduje się w katalogu jako test 0.1.0; ograniczenia poziomów i stanów pracy opisuje Gildia-Zombiakow.md.
+Gildia Zombiaków F7 znajduje się w katalogu jako test 0.1.1 (imię nadane przy wskrzeszeniu, z odczytem wymagającym sprawdzenia); ograniczenia poziomów i stanów pracy opisuje Gildia-Zombiakow.md.

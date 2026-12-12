@@ -24,7 +24,7 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(self.mods['global-stock-manager']['guid'],'pl.gk2.globalstockmanager')
         self.assertEqual(self.mods['itemsarea']['version'],'0.1.2')
         self.assertEqual(self.mods['itemsarea']['guid'],'pl.gk2.itemsarea')
-        self.assertEqual(self.mods['zombie-guild']['version'],'0.1.0')
+        self.assertEqual(self.mods['zombie-guild']['version'],'0.1.1')
         self.assertEqual(self.mods['zombie-guild']['guid'],'pl.gk2.zombieguild')
         self.assertEqual(self.mods['zombie-guild']['assembly'],'GK2.ZombieGuild')
 

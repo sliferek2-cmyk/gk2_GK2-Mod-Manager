@@ -12,7 +12,7 @@ using UnityEngine;
 namespace GK2.ZombieGuild
 {
     // Read-only dashboard. No Harmony hooks, no AI calls, no save changes.
-    [BepInPlugin("pl.gk2.zombieguild", "Gildia Zombiaków", "0.1.0")]
+    [BepInPlugin("pl.gk2.zombieguild", "Gildia Zombiaków", "0.1.1")]
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string ExpectedSha = "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4";
@@ -34,7 +34,7 @@ namespace GK2.ZombieGuild
         private enum Activity { Idle, Moving, Assigned, Working, Blocked, NotIdle, Unknown }
         private sealed class Row
         {
-            public string Id, Role, Location, Station, Level, NativeState, Reason;
+            public string Id, Name, NameSource, Role, Location, Station, Level, NativeState, Reason;
             public Activity Status;
         }
 
@@ -60,7 +60,7 @@ namespace GK2.ZombieGuild
                     FindMember(typeof(MainGame), "ZombieSystemData") == null)
                     throw new MissingMemberException("ZombieSystemData registry API");
                 ready = true;
-                Logger.LogInfo("Gildia Zombiaków 0.1.0 alpha: F7, read-only, registry validated.");
+                Logger.LogInfo("Gildia Zombiaków 0.1.1 alpha: F7, read-only, registry validated.");
             } catch (Exception ex) {
                 ready = false;
                 message = "Niezgodna wersja gry lub API rejestru. Sprawdź log.";
@@ -164,6 +164,69 @@ namespace GK2.ZombieGuild
             }
         }
 
+        private static readonly string[] GivenNameMembers = {
+            "ZombieName", "zombieName", "CustomZombieName", "customZombieName",
+            "ZombieCustomName", "zombieCustomName", "GivenName", "givenName",
+            "CustomName", "customName", "AssignedName", "assignedName",
+            "PersonalName", "personalName", "ResurrectionName", "resurrectionName"
+        };
+        private static readonly string[] ZombieDataMembers = {
+            "ZombieData", "zombieData", "ZombieInfo", "zombieInfo", "ZombieItem", "zombieItem",
+            "ZombieStats", "zombieStats", "ZombieProperties", "zombieProperties",
+            "CorpseData", "corpseData"
+        };
+
+        private static bool LooksLikePersonalName(string name, string id, string role, string defId)
+        {
+            if (String.IsNullOrWhiteSpace(name) || name.Length > 200 ||
+                String.Equals(name,id,StringComparison.OrdinalIgnoreCase) ||
+                String.Equals(name,role,StringComparison.OrdinalIgnoreCase) ||
+                String.Equals(name,defId,StringComparison.OrdinalIgnoreCase)) return false;
+            switch (name.ToLowerInvariant()) {
+                case "zombie": case "zombiak": case "zombies": case "zombiewgodata": return false;
+            }
+            foreach (char c in name) if (Char.IsControl(c)) return false;
+            return true;
+        }
+
+        private string CandidateName(object target, string member, string id, string role, string defId)
+        {
+            string value = Optional(target,member) as string;
+            return LooksLikePersonalName(value,id,role,defId) ? value.Trim() : null;
+        }
+
+        private string NameOf(object zombie, string id, string role, out string source)
+        {
+            string defId = Text(Optional(zombie,"id"));
+            foreach (string member in GivenNameMembers) {
+                string name = CandidateName(zombie,member,id,role,defId);
+                if (name != null) { source = member; return name; }
+            }
+            foreach (string path in ZombieDataMembers) {
+                object data = Optional(zombie,path);
+                if (data == null || data is string || Object.ReferenceEquals(data,zombie)) continue;
+                foreach (string member in GivenNameMembers) {
+                    string name = CandidateName(data,member,id,role,defId);
+                    if (name != null) { source = path+"."+member; return name; }
+                }
+                // Bare Name is only a candidate in a dedicated zombie record.
+                // Do not display a generic corpse/item/WGO definition name.
+                if (data.GetType().Name.IndexOf("Zombie",StringComparison.OrdinalIgnoreCase)>=0) {
+                    foreach (string member in new[] {"Name","name"}) {
+                        string name = CandidateName(data,member,id,role,defId);
+                        if (name != null) { source = path+"."+member; return name; }
+                    }
+                }
+            }
+            foreach (string member in new[] {"Name","name"}) {
+                MemberInfo m = FindMember(zombie.GetType(),member);
+                if (m == null || m.DeclaringType.Name.IndexOf("Zombie",StringComparison.OrdinalIgnoreCase)<0) continue;
+                string name = CandidateName(zombie,member,id,role,defId);
+                if (name != null) { source = member; return name; }
+            }
+            source = ""; return null;
+        }
+
         private string LevelOf(object zombie)
         {
             // Explicit level members only. Efficiency, quality and item count
@@ -233,12 +296,23 @@ namespace GK2.ZombieGuild
                     string n = m.Name.ToLowerInvariant();
                     if (n.Contains("level") || n.Contains("state") || n.Contains("idle") ||
                         n.Contains("work") || n.Contains("zombie") || n.Contains("quality") ||
-                        n.Contains("efficien") || n.Contains("order"))
+                        n.Contains("efficien") || n.Contains("order") || n.Contains("name"))
                         names.Add(t.Name + "." + m.Name);
                 }
             }
+            foreach (string path in ZombieDataMembers) {
+                object data = Optional(z,path);
+                if (data == null || data is string || Object.ReferenceEquals(data,z)) continue;
+                for (Type t = data.GetType(); t != null && t != typeof(object); t = t.BaseType)
+                    foreach (MemberInfo m in t.GetMembers(Members))
+                        if ((m is FieldInfo || m is PropertyInfo) &&
+                            m.Name.IndexOf("name",StringComparison.OrdinalIgnoreCase)>=0)
+                            names.Add(path+"."+t.Name+"."+m.Name);
+            }
             Logger.LogInfo("ZombieGuild diagnostic role=" + role + "; level=" + row.Level +
-                "; state=" + row.NativeState + "; members=" + String.Join(", ", names.ToArray()));
+                "; state=" + row.NativeState + "; nameSource=" +
+                (String.IsNullOrEmpty(row.NameSource) ? "unresolved" : row.NameSource) +
+                "; members=" + String.Join(", ", names.ToArray()));
         }
 
         private Row Describe(object zombie, string id, string playerScene)
@@ -260,7 +334,9 @@ namespace GK2.ZombieGuild
             string state = RoleState(zombie, role);
             string reason;
             Activity activity = ActivityOf(zombie, role, state, out reason);
-            var row = new Row { Id = id, Role = RoleName(role), Location = location,
+            string nameSource;
+            string name = NameOf(zombie,id,role,out nameSource);
+            var row = new Row { Id = id, Name = name, NameSource = nameSource, Role = RoleName(role), Location = location,
                 Station = String.IsNullOrEmpty(stationId) ? "—" : Friendly(stationId),
                 Level = LevelOf(zombie), NativeState = state, Status = activity, Reason = reason };
             Diagnose(zombie, role, row);
@@ -296,6 +372,8 @@ namespace GK2.ZombieGuild
                 int cmp = (a.Status == Activity.Idle ? 0 : 1).CompareTo(b.Status == Activity.Idle ? 0 : 1);
                 if (cmp != 0) return cmp;
                 cmp = StringComparer.CurrentCultureIgnoreCase.Compare(a.Location,b.Location);
+                if (cmp != 0) return cmp;
+                cmp = StringComparer.CurrentCultureIgnoreCase.Compare(a.Name,b.Name);
                 return cmp != 0 ? cmp : StringComparer.Ordinal.Compare(a.Id,b.Id);
             });
             rows.AddRange(result);
@@ -359,7 +437,7 @@ namespace GK2.ZombieGuild
                 if (w < 440f || h < 220f) return;
                 windowWidth = w;
                 GUI.Window(0x474B5A, new Rect((Screen.width-w)/2f,(Screen.height-h)/2f,w,h),
-                    DrawWindow, "Gildia Zombiaków | F7 | 0.1.0 alpha");
+                    DrawWindow, "Gildia Zombiaków | F7 | 0.1.1 alpha");
             } catch (Exception ex) {
                 open = false;
                 WarnOnce("gui:" + ex.Message, "ZombieGuild GUI: " + ex);
@@ -381,23 +459,25 @@ namespace GK2.ZombieGuild
                 GUILayout.Label(message);
                 GUILayout.EndVertical(); return;
             }
-            int idle = 0, unknown = 0, blocked = 0, missingLevel = 0;
+            int idle = 0, unknown = 0, blocked = 0, missingLevel = 0, missingName = 0;
             foreach (Row r in rows) {
                 if (r.Status == Activity.Idle) idle++;
                 if (r.Status == Activity.Unknown) unknown++;
                 if (r.Status == Activity.Blocked) blocked++;
                 if (r.Level == "—") missingLevel++;
+                if (String.IsNullOrEmpty(r.Name)) missingName++;
             }
             GUILayout.Label("W rejestrze na scenach: " + rows.Count + "  |  Bezczynne: " + idle +
                 "  |  Wstrzymane: " + blocked + "  |  Stan nieustalony: " + unknown);
             if (missingLevel > 0) GUILayout.Label("Brak odczytu poziomu: " + missingLevel + "  (— = brak danych)");
+            if (missingName > 0) GUILayout.Label("Nie odczytano imienia przy wskrzeszeniu: " + missingName);
             if (unresolved > 0) GUILayout.Label("Nieodczytane wpisy rejestru: " + unresolved);
             if (rows.Count == 0) GUILayout.Label("Brak zombiaków w rejestrze na scenach.");
             var wrap = new GUIStyle(GUI.skin.label); wrap.wordWrap = true;
             float roleWidth = windowWidth * .17f, placeWidth = windowWidth * .36f,
                 levelWidth = windowWidth * .10f, statusWidth = windowWidth * .22f;
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Zombiak / rola", GUILayout.Width(roleWidth));
+            GUILayout.Label("Imię / rola", GUILayout.Width(roleWidth));
             GUILayout.Label("Położenie / przydział", GUILayout.Width(placeWidth));
             GUILayout.Label("Poziom", GUILayout.Width(levelWidth));
             GUILayout.Label("Status", GUILayout.Width(statusWidth));
@@ -409,13 +489,14 @@ namespace GK2.ZombieGuild
                 visible++;
                 GUILayout.BeginVertical(GUI.skin.box);
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(r.Role + "\n#" + r.Id.Substring(0, Math.Min(8,r.Id.Length)), wrap, GUILayout.Width(roleWidth));
+                GUILayout.Label((r.Name ?? "Imię nieustalone") + "\n" + r.Role + "\n#" + r.Id.Substring(0, Math.Min(8,r.Id.Length)), wrap, GUILayout.Width(roleWidth));
                 GUILayout.Label(r.Location + "\nPrzydział: " + r.Station, wrap, GUILayout.Width(placeWidth));
                 GUILayout.Label(r.Level, wrap, GUILayout.Width(levelWidth));
                 GUILayout.Label(StatusName(r.Status), wrap, GUILayout.Width(statusWidth));
                 GUILayout.EndHorizontal();
                 if (details) GUILayout.Label("ID: " + r.Id + " | Stan: " +
-                    (String.IsNullOrEmpty(r.NativeState) ? "—" : r.NativeState) + " | " + r.Reason, wrap);
+                    (String.IsNullOrEmpty(r.NativeState) ? "—" : r.NativeState) + " | " + r.Reason +
+                    " | Źródło imienia: " + (String.IsNullOrEmpty(r.NameSource) ? "—" : r.NameSource), wrap);
                 GUILayout.EndVertical();
             }
             if (idleOnly && visible == 0) GUILayout.Label("Brak potwierdzonych bezczynnych zombiaków.");
