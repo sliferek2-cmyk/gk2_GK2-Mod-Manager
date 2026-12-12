@@ -27,6 +27,13 @@
       "version": "0.1.3",
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "City Shop Markers"
+    },
+    "pl.gk2.globalstockmanager": {
+      "name": "Global Stock Manager",
+      "version": "0.1.0",
+      "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
+      "group": "Global Stock Manager",
+      "config_key": "Enabled"
     }
   },
   "groups": {
@@ -87,6 +94,22 @@
       "TownBuildingWgoComponent::get_TierIndex",
       "TownBuildingWgoComponent::get_TownBuildingDef",
       "WgoData::get_Position"
+    ],
+    "Global Stock Manager": [
+      "CraftComponent::GetStartCraftStatus",
+      "CraftComponent::PreFinishUpdate",
+      "PlantOrder::CanBeTakenBy",
+      "GatherOrder::CanBeTakenBy",
+      "ZombieHPActivity::UseTool",
+      "ZombieWgoData::FisherFinishFishing",
+      "CraftElementBase::UpdateActualOutputBeforeFinish",
+      "CraftElementBase::BindCraftable",
+      "CraftElementBase::get_PreOutputItems",
+      "CraftElementBase::get_PreToWgoOnFinishItems",
+      "CraftComponent::get_CurrentCraftElement",
+      "CraftComponent::IsWorkPausedByMove",
+      "Inventory::get_Data",
+      "Item::get_Count"
     ]
   },
   "candidate_patterns": {
@@ -94,13 +117,15 @@
     "Smart Porters": "^(ZombieWgoData|WorldZoneData|VendorSystem)::.*(porter|order|delivery|palette|demand)",
     "QuickSave F5": "(^|::)(quick.?save|manual.?save|save.?hotkey|save.?game)|^SaveSystem::.*(save|hotkey)",
     "Water Fix": "^(PlatformFeatureEntry|PlatformFeatures)::.*(water|material|shader)",
-    "City Shop Markers": "^(MapPageWidget|TownBuildingWgoComponent|TownSystem)::"
+    "City Shop Markers": "^(MapPageWidget|TownBuildingWgoComponent|TownSystem)::",
+    "Global Stock Manager": "^(CraftComponent|CraftElementBase)::.*(start|finish|output|craftable|worker|pause)|^(PlantOrder|GatherOrder)::|^ZombieHPActivity::.*(tool|wgo)|^ZombieWgoData::.*(fisher|gardener.*(gather|plant))"
   },
   "notes_patterns": {
     "Smart Stock": "restock|replenish|caretaker|firewood|fuel|log storage|wood storage|uzupeln|uzupełn|opalu|opału|kłod|klod",
     "Smart Porters": "porter|town order|delivery order|tragarz|zamówien|zamowien",
     "QuickSave F5": "quick.?save|manual.?save|save anytime|\\bF5\\b|szybki zapis|zapis bez snu",
     "Water Fix": "purple water|pink water|water shader|water material|waterfall|fioletow|wodospad",
-    "City Shop Markers": "map|mapa|shop|sklep|vendor|town building"
+    "City Shop Markers": "map|mapa|shop|sklep|vendor|town building",
+    "Global Stock Manager": "global stock|stock limit|production cap|production limit|limit produkcji|zapas|zbior|zbiór|dyni|\\bF6\\b"
   }
 }

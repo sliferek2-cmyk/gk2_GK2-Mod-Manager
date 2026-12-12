@@ -2,6 +2,30 @@
   "schema": 1,
   "sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
   "methods": {
+    "CraftComponent::GetStartCraftStatus": [
+      "ce7af75448b0e4bded38ca03c343bd475f85b81c5f78c6c6e5567ff1f0baee6c"
+    ],
+    "CraftComponent::IsWorkPausedByMove": [
+      "0cb54623191b094be43036ed9c8542d46d0593d7cd55599d916213437a37a366"
+    ],
+    "CraftComponent::PreFinishUpdate": [
+      "63258b0043e56b57114c64a56b10e131b441d7ac919f0e52d01d2893125cca16"
+    ],
+    "CraftComponent::get_CurrentCraftElement": [
+      "1d63f572445706ea10e7bea258e38f50e2d7c9386349927254f5d66d21cb1ac2"
+    ],
+    "CraftElementBase::BindCraftable": [
+      "548a45823b5067320501961058833ad38e480a59fd459b98768b36ca30f3e782"
+    ],
+    "CraftElementBase::UpdateActualOutputBeforeFinish": [
+      "680059c799d3ea34bd735485f0c812751efca1c65582f67746e504f8db462c67"
+    ],
+    "CraftElementBase::get_PreOutputItems": [
+      "906d092db07d51430916273a9848235c98d2badc2591fe23c7c1a49ef9d90795"
+    ],
+    "CraftElementBase::get_PreToWgoOnFinishItems": [
+      "9896a1988993b92de87b4f3f94c5257149b0b72d8942f245abd90a60b87f84cf"
+    ],
     "DeliveryOrder::CanBeTakenBy": [
       "9421cfc51c939cb2cc0da9da5c2896e519bca51dee8a3d18b3436a1a44d730fd"
     ],
@@ -11,12 +35,18 @@
     "DeliveryOrder::IsStaleWorkbenchDelivery": [
       "b83636e98b5049a3a1aef6a872a632fd7ffb28fb8a63c7705e192756f9ed8cf3"
     ],
+    "GatherOrder::CanBeTakenBy": [
+      "aea59f79b34db815062cfb06e2e4802d6ed9472a29835b6f278c75d0cd8dc933"
+    ],
     "Inventory::AddItemToInventory": [
       "1bea67c08e6053809cf9d698124d987cab617947eecedca2265b2885f6f42d9b",
       "1d3d569a2c8e8f810651990023ab773d12c0f3d27c25f4f858c88a98d1a27577"
     ],
     "Inventory::RemoveItemById": [
       "6655618b2cebffa3b19a62cf48ffe2cfff508af7cb41ff808709834a374da91d"
+    ],
+    "Inventory::get_Data": [
+      "667ba84036c05da7150eaf333d0d90784fa0fd0546abb835159021a3d63ef024"
     ],
     "Item::CanAddItemCountToInventory": [
       "004551606a33ac40537466004c9df00473c7dbe3bd953bf0464b8eee83bed87b",
@@ -26,6 +56,9 @@
     "Item::GetTotalCountInInventory": [
       "27308dbed4c8b682b8d58d5d2f6d79ca88d672be0cb8042ccd5f613099de3169",
       "5ad28b912abdc8e779c0730711828e9eb65b7169357150361ce8823a8ab694a5"
+    ],
+    "Item::get_Count": [
+      "4ce72cd8f4915fd1d144f6e1c86600e70adffa2477e2f14cef8150fce5c924a5"
     ],
     "MainGame::Update": [
       "105743512a5632bb72043d44c3fb082a169364bcb0b827527d34428fe91f8670"
@@ -40,6 +73,9 @@
     ],
     "OrderBase::TryExecuteOrder": [
       "a6163e14875ce0e838e2d6ecb431cb4470c169cb5009b3b446fe621b62805010"
+    ],
+    "PlantOrder::CanBeTakenBy": [
+      "aea59f79b34db815062cfb06e2e4802d6ed9472a29835b6f278c75d0cd8dc933"
     ],
     "PlatformFeatureEntry::GetWaterMaterialType": [
       "e039dac92a92f20b2163d479fb57646f88d84ab0defd46f9353cf2ae2704d451"
@@ -72,6 +108,9 @@
     "WorldZoneData::GetOrderForCaretaker": [
       "6683bca652e02a682a4836479e7e58bf8815599a7903229bf5aea3749c8cffb4"
     ],
+    "ZombieHPActivity::UseTool": [
+      "9ae2170d7922da7d6c3fab2e1c0f10b7bb01e66c2f38aa4debb1fa6fad4c61d7"
+    ],
     "ZombieWgoData::CaretakerTryGetNewOrder": [
       "0194e96801470cf302c9015cefe60b05f34d7dbd0e529abaccd028816858f893"
     ],
@@ -86,6 +125,9 @@
     ],
     "ZombieWgoData::CaretakerTryStopOrderExecution": [
       "1eb11df9d43376af2b4340d9ff299df9273a9629d3c92688597acaa567a73741"
+    ],
+    "ZombieWgoData::FisherFinishFishing": [
+      "c51e769329b39d961b0d8b47839aa81147e059ea0f74213651609a5213183d7a"
     ],
     "ZombieWgoData::GetPorterRemainingRegularItemsWithStock": [
       "7656e6ddb5d7bfc3603409802fd339b978b632bde68b0bf7ad1da199a5cd078f"
@@ -372,6 +414,125 @@
       "PlatformFeatureEntry::GetWaterMaterialType",
       "PlatformFeatures::GetWaterMaterialType",
       "PlatformFeatures::RefreshWaterMaterials"
+    ],
+    "Global Stock Manager": [
+      "CraftComponent::AddCraftNoStart",
+      "CraftComponent::AddPreFinishHold",
+      "CraftComponent::ClearPreFinishUpdate",
+      "CraftComponent::Finish",
+      "CraftComponent::GetStartCraftStatus",
+      "CraftComponent::GetStartCraftStatusFor",
+      "CraftComponent::HandleOutput",
+      "CraftComponent::HandleOutputConveyor",
+      "CraftComponent::IsPreFinishStillRunning",
+      "CraftComponent::IsWorkPausedByMove",
+      "CraftComponent::NotifyCraftFinishedByPlayer",
+      "CraftComponent::PreFinishUpdate",
+      "CraftComponent::ReleasePreFinishHold",
+      "CraftComponent::RemoveCurNotStartedCraft",
+      "CraftComponent::Start",
+      "CraftComponent::TryClearStalePreFinishUpdate",
+      "CraftComponent::TryFinishCurCraft",
+      "CraftComponent::TryRecoverInterruptedFinish",
+      "CraftComponent::TryRestoreWaitingForWorkerPickUpStatus",
+      "CraftComponent::TrySetPreFinishState",
+      "CraftComponent::TryStartCraft",
+      "CraftComponent::TryStartCurCraft",
+      "CraftComponent::add_OnCraftFinish",
+      "CraftComponent::add_OnCraftStart",
+      "CraftComponent::add_OnPreFinishHoldReleased",
+      "CraftComponent::get_CraftableObject",
+      "CraftComponent::get_HasPreFinishUpdate",
+      "CraftComponent::get_IsAutoCraftable",
+      "CraftComponent::get_IsFinishDelayed",
+      "CraftComponent::get_IsManualActualCraftable",
+      "CraftComponent::get_IsPreFinishHeld",
+      "CraftComponent::get_IsStarted",
+      "CraftComponent::get_LastStartedCraftWithRequirements",
+      "CraftComponent::get_NeedsZombieOperatorToStartCraft",
+      "CraftComponent::remove_OnCraftFinish",
+      "CraftComponent::remove_OnCraftStart",
+      "CraftComponent::remove_OnPreFinishHoldReleased",
+      "CraftComponent::set_LastStartedCraftWithRequirements",
+      "CraftElementBase::BindCraftable",
+      "CraftElementBase::CanFinishCraft",
+      "CraftElementBase::CanStartCraft",
+      "CraftElementBase::CheckWorkerDependentValues",
+      "CraftElementBase::DoBeforeStartCalculations",
+      "CraftElementBase::Finish",
+      "CraftElementBase::MakeOutput",
+      "CraftElementBase::SetCustomOutputItems",
+      "CraftElementBase::Start",
+      "CraftElementBase::UpdateActualOutputBeforeFinish",
+      "CraftElementBase::UpdateCountOnFinish",
+      "CraftElementBase::get_CaBeFinished",
+      "CraftElementBase::get_CustomCraftOutputItemId",
+      "CraftElementBase::get_HasCustomCraftOutput",
+      "CraftElementBase::get_IsFinished",
+      "CraftElementBase::get_IsPreFinishUpdated",
+      "CraftElementBase::get_IsStarted",
+      "CraftElementBase::get_PreOutputItems",
+      "CraftElementBase::get_PreToWgoOnFinishItems",
+      "CraftElementBase::get_PreToWgoOnStartItems",
+      "CraftElementBase::set_IsPreFinishUpdated",
+      "GatherOrder::.ctor",
+      "GatherOrder::CanBeTakenBy",
+      "GatherOrder::CanOrderBeExecuted",
+      "GatherOrder::ExecuteOrder",
+      "GatherOrder::GetInteractionHint",
+      "GatherOrder::GetStatusIcon",
+      "PlantOrder::.ctor",
+      "PlantOrder::CanBeTakenBy",
+      "PlantOrder::CanOrderBeExecuted",
+      "PlantOrder::ExecuteOrder",
+      "PlantOrder::GetInteractionHint",
+      "PlantOrder::GetPriority",
+      "PlantOrder::GetStatusIcon",
+      "ZombieHPActivity::CanUseTool",
+      "ZombieHPActivity::UseTool",
+      "ZombieHPActivity::get_WgoData",
+      "ZombieHPActivity::get_WgoUniqueId",
+      "ZombieWgoData::FisherArriveHome",
+      "ZombieWgoData::FisherBeginCatch",
+      "ZombieWgoData::FisherCanTakeBaitFrom",
+      "ZombieWgoData::FisherCargoHasBait",
+      "ZombieWgoData::FisherCargoHasFish",
+      "ZombieWgoData::FisherCast",
+      "ZombieWgoData::FisherChestCanTakeCargo",
+      "ZombieWgoData::FisherClearSession",
+      "ZombieWgoData::FisherDropCargo",
+      "ZombieWgoData::FisherDropItem",
+      "ZombieWgoData::FisherFinishFishing",
+      "ZombieWgoData::FisherGetBestBaitId",
+      "ZombieWgoData::FisherGetChest",
+      "ZombieWgoData::FisherGetFishingAnim",
+      "ZombieWgoData::FisherGetHomeDock",
+      "ZombieWgoData::FisherGoToChest",
+      "ZombieWgoData::FisherHasFishingRod",
+      "ZombieWgoData::FisherIsCatch",
+      "ZombieWgoData::FisherLogMissingChest",
+      "ZombieWgoData::FisherOnPathSuccess",
+      "ZombieWgoData::FisherOnToolChanged",
+      "ZombieWgoData::FisherReturnToStation",
+      "ZombieWgoData::FisherRollDef",
+      "ZombieWgoData::FisherSetAnim",
+      "ZombieWgoData::FisherSpendBait",
+      "ZombieWgoData::FisherStartCycle",
+      "ZombieWgoData::FisherStoreCatch",
+      "ZombieWgoData::FisherTryDepositCargoToChest",
+      "ZombieWgoData::FisherTryMoveToCurrentTarget",
+      "ZombieWgoData::FisherTryTakeBaitFromChest",
+      "ZombieWgoData::FisherUpdateBehaviour",
+      "ZombieWgoData::GardenerTryExecuteGatherOrder",
+      "ZombieWgoData::GardenerTryExecutePlantOrder",
+      "ZombieWgoData::GardenerTryStartGathering",
+      "ZombieWgoData::GardenerTryStartPlanting",
+      "ZombieWgoData::MoveFisherCargoTo",
+      "ZombieWgoData::get_FisherCargo",
+      "ZombieWgoData::get_FisherCurrentTarget",
+      "ZombieWgoData::get_FisherState",
+      "ZombieWgoData::get_GardenerRefusesGatherOrders",
+      "ZombieWgoData::set_FisherState"
     ]
   },
   "quicksave_marker": true

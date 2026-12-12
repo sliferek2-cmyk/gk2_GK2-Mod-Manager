@@ -43,6 +43,7 @@ Graveyard Keeper 2/
 |---|---|---|
 | Smart Stock 0.1.4 | Opał, zbieranie kłód i uzupełnianie składów z fabryki | BepInEx |
 | Smart Porters 0.1.0 | Dostawy paczek zgodne z zamówieniami miasta | BepInEx |
+| Global Stock Manager F6 0.1.0 (alpha) | Globalne limity zapasów, kontrola produkcji zombie, panel F6 | BepInEx |
 | City Shop Markers 0.1.3 (test) | Małe kolorowe ikony sklepów bez tła, osobne symbole budowniczego i browaru | BepInEx |
 | Water Fix | Usunięcie problemu fioletowej wody | Patch DLL |
 | QuickSave F5 v2 | Zapis bez konieczności snu | Patch DLL |
@@ -140,3 +141,8 @@ Wersja 0.1.2 działała na komputerze użytkownika: 11 znaczników i brak błęd
 Menedżer rozpoznaje zatwierdzone starsze wersje 0.1.0, 0.1.1 i 0.1.2 z pojedynczym GUID-em `pl.mapshops.gk2` w kanonicznym folderze `BepInEx/plugins/GK2.CityShopMarkers`. Po wybraniu pozycji i potwierdzeniu **Aktualizuj wybrany mod** (przy zamkniętej grze i GOG Galaxy) pobiera i sprawdza nowy pakiet, sprawdza ponownie stan gry, a następnie przenosi stary folder do `mody/_kopie_pluginow/GK2.CSM012-<unikalny identyfikator>` (numer zależny od starej wersji). Nie wystarczy zmienić nazwy folderu wewnątrz `BepInEx/plugins`, ponieważ BepInEx skanuje podkatalogi. Konfiguracja i zapisy pozostają bez zmian. Poprzedni folder nie trafia do kosza, nie jest nadpisywany ani automatycznie usuwany.
 
 Jeśli instalator nie powiedzie się lub weryfikacja nowego DLL nie potwierdzi instalacji, menedżer próbuje przywrócić starą wersję; ewentualny nieudany nowy folder przenosi do katalogu roboczego. Gdy przywrócenie nie jest możliwe (np. uruchomiono grę, pojawił się nieznany plik lub dostęp do folderu jest zablokowany), wyświetla lokalizację kopii i ostrzeżenie. Zachowano wszystkie blokady SHA, duplikatów, nieznanych wersji i dowiązań; folder zawierający dodatkowe pliki nie jest przenoszony automatycznie. Mechanizm dotyczy tylko City Shop Markers, nie innych modów. Przy publikacji kolejnej wersji należy świadomie uzupełnić `upgrade_from` w `packages.json` o zatwierdzoną starszą wersję. Nie zmieniono samego pluginu 0.1.3. Testy automatyczne aktualizacji obejmują kopię, przywracanie, blokady i pozostawienie konfiguracji; rzeczywisty test na Windows pozostaje konieczny.
+
+
+### Global Stock Manager F6 0.1.0 (alpha)
+
+Dodano [Global Stock Manager](https://github.com/sliferek2-cmyk/gk2_Global-Stock-Manager), przypięty do commitu `9fdee90e775c4b5ad403acb6d8c240d6c791a91e`. Po zamknięciu gry i GOG Galaxy wybierz **Global Stock Manager F6 (test)** w menu lub GUI, potwierdź instalację, a po wczytaniu zapisu jednoosobowego naciśnij **F6**. Kompilacja następuje lokalnie. Instalator nie podmienia DLL gry i odmawia instalacji na niezgodnym SHA. Poprzednią instalację z samodzielnego ZIP-a trzeba przenieść poza BepInEx przed instalacją z menedżera, zachowując konfigurację. Rozpoznawany GUID: `pl.gk2.globalstockmanager`; przełącznik konfiguracji: `General.Enabled`. Dodano obserwowane metody produkcji, zbierania i wędkarstwa do katalogu i wzorca. Kod źródłowy pochodzi z wcześniej przygotowanej paczki; nie przeprowadzono kompilacji C# ani testu rozgrywki. Testuj na kopii zapisu.

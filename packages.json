@@ -312,6 +312,44 @@
         "0.1.1",
         "0.1.2"
       ]
+    },
+    {
+      "id": "global-stock-manager",
+      "repo": "gk2_Global-Stock-Manager",
+      "commit": "9fdee90e775c4b5ad403acb6d8c240d6c791a91e",
+      "name": "Global Stock Manager F6 (test)",
+      "version": "0.1.0",
+      "description": "Panel F6: globalne limity produkcji zombie, wspólne limity jakości, automatyczne wstrzymywanie i wznawianie pracy. Alpha — wymaga testu w grze.",
+      "kind": "bepinex",
+      "files": [
+        {
+          "path": "Install.ps1",
+          "blob": "f939abaf93e1ea3a38a742d6a076bad5cbe36fb4",
+          "size": 8098
+        },
+        {
+          "path": "README.md",
+          "blob": "2eb2da3c1fba57a556264f1398429190f3cf01c7",
+          "size": 1920
+        },
+        {
+          "path": "TESTY.md",
+          "blob": "1aa1aa73adc8d5918c93b2ed5666b06510d21b91",
+          "size": 1616
+        },
+        {
+          "path": "Zbuduj-i-zainstaluj.cmd",
+          "blob": "d6e7ae2d0530f9ffa94e9d9f5e419c3829c7924e",
+          "size": 325
+        },
+        {
+          "path": "src/GlobalStockManager.cs",
+          "blob": "d1f3c59595a90105a53c74405114073ffce5e1f1",
+          "size": 34434
+        }
+      ],
+      "guid": "pl.gk2.globalstockmanager",
+      "assembly": "GK2.GlobalStockManager"
     }
   ]
 }

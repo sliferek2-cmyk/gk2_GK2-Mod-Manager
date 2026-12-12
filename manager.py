@@ -128,7 +128,146 @@ def config_enabled(game,guid):
     p=game/'BepInEx/config'/f'{guid}.cfg'
     if not p.is_file(): return 'brak konfiguracji'
     try:
-        matches=re.findall(r'^\s*Wlaczony\s*=\s*(true|false)\s*(?:[#;].*)?$',read_text(p,65536),re.M|re.I)
+        key=CAT['plugins'].get(guid,{}).get('config_key','Wlaczony')
+        matches=re.findall(r'^\s*'+re.escape(key)+r'\s*=\s*(true|false)\s*(?:[#;].*)?
+        return matches[-1].lower() if matches else 'brak opcji '+key
+    except OSError: return 'nie mozna odczytac'
+
+
+def log_report(game):
+    path=game/'BepInEx/LogOutput.log'
+    if not path.is_file(): return {'present':False}
+    try:
+        text=read_text(path)
+        # Do not publish raw log text, save GUIDs, or absolute paths.
+        lines=text.splitlines()
+        levels=collections.Counter(); sources=collections.Counter()
+        for line in lines:
+            m=re.match(r'^\[(Warning|Error|Fatal)\s*:\s*([^\]]+)\]',line,re.I)
+            if m:
+                levels[m[1].lower()]+=1; sources[m[2].strip()]+=1
+        states={}
+        for name in ('Smart Stock','Smart Porters'):
+            loading=re.findall(r'Loading \[GK2 '+re.escape(name)+r' ([^\]]+)\]',text)
+            active=bool(re.search(re.escape(name)+r' [\d.]+: aktywny; zgodny SHA256',text))
+            blocked=bool(re.search(re.escape(name)+r' NIEAKTYWNY',text,re.I))
+            states[name]={'loading_versions':loading,'active_marker':active,'blocked_marker':blocked}
+        return {'present':True,'timestamp':datetime.fromtimestamp(path.stat().st_mtime).isoformat(timespec='seconds'),
+                'tail_only':path.stat().st_size>8*1024*1024,'levels':dict(levels),'sources':dict(sources),'startup_markers':states}
+    except OSError as exc: return {'present':True,'error':type(exc).__name__}
+
+
+def notes_report(path):
+    if not path or not path.is_file(): return {}
+    text=read_text(path,1024*1024)
+    return {g:[line.strip()[:300] for line in text.splitlines() if re.search(p,line,re.I)][:15] for g,p in CAT['notes_patterns'].items()}
+
+
+def inspect_game(game,ref,notes=None):
+    dll=game/REL_DLL
+    current_sha=hash_file(dll)
+    snap=None; parse_error=None; diff={}
+    try:
+        snap=snapshot(dll)
+        if snap['sha256']!=current_sha: raise ValueError('DLL changed during scan')
+        diff=compare_methods(ref,snap)
+    except Exception as exc:
+        parse_error=type(exc).__name__+': '+str(exc)[:180]
+        snap=None
+    records,errors=plugin_inventory(game)
+    dup=duplicates(records)
+    statuses={}
+    for guid,info in CAT['plugins'].items():
+        found=[(r,p) for r in records if r['role']=='plugins' for p in r['plugins'] if p['guid'].lower()==guid]
+        if not found: status='NIE WYKRYTO ID (sprawdz nieodczytane DLL)'
+        elif len(found)>1: status='KONFLIKT: zduplikowany GUID'
+        elif found[0][1]['version']!=info['version']: status='WYMAGA ANALIZY: inna wersja moda'
+        elif current_sha!=info['game_sha256']: status='NIEZGODNA ZNANA WERSJA: bramka SHA powinna zablokowac mod'
+        else: status='ZGODNY SHA I WERSJA; nie jest to dowod poprawnego dzialania'
+        statuses[info['name']]={'status':status,'versions':[p['version'] for r,p in found],
+                                  'paths':[r['path'] for r,p in found],'config':config_enabled(game,guid)}
+    variant=CAT['variants'].get(current_sha,'NIEZNANA WERSJA / MODYFIKACJA DLL')
+    return {'schema':1,'manager':'0.2.0','created':datetime.now().astimezone().isoformat(timespec='seconds'),
+            'game_sha256':current_sha,'game_variant':variant,'known_game':current_sha in CAT['variants'],
+            'reference_sha256':ref.get('sha256'),'snapshot':snap,'method_error':parse_error,'method_changes':diff,
+            'plugins':records,'scan_errors':errors,'duplicates':dup,'known_plugins':statuses,
+            'legacy_quicksave_marker':snap.get('quicksave_marker') if snap else None,
+            'native_review_required':current_sha not in CAT['variants'],
+            'notes_hints':notes_report(notes),'log':log_report(game)}
+
+
+def render(report):
+    lines=['GK2 MOD MANAGER 0.2.0', 'Raport: '+report['created'], '',
+           'Assembly-CSharp.dll SHA-256: '+report['game_sha256'],
+           'Wariant: '+report['game_variant'], 'Wzorzec: '+str(report['reference_sha256']), '']
+    if not report['known_game']: lines+=['UWAGA: nowa lub nieznana biblioteka. Nie instaluj starych patchy DLL.','']
+    lines+=['MODS BepInEx:']
+    for name,p in report['known_plugins'].items():
+        lines+=['- '+name+': '+p['status'], '  wersje: '+', '.join(p['versions'])+' | Wlaczony: '+p['config']]
+    lines+=['','STARSZE PATCHOWANIE DLL:']
+    if report['known_game']:
+        lines+=['- Zidentyfikowany wariant: '+report['game_variant'], '- Nie instaluj kilku niezaleznych bibliotek Assembly-CSharp.dll kolejno.']
+    else: lines+=['- Nie mozna potwierdzic obecnosci ani braku funkcji F5/wody w nowej grze.']
+    if report['legacy_quicksave_marker']: lines+=['- Wykryto typ GK2QuickSaveDiagnostics (slad starego patcha F5, nie dowod dzialania).']
+    if all(report['known_plugins'].get(name,{}).get('paths') for name in ('Smart Stock','Smart Porters')):
+        lines+=['- Smart Stock i Smart Porters modyfikuja trzy wspolne metody Porter. Znane wersje maja rozne zakresy; po aktualizacji zweryfikuj oba.']
+    lines+=['','DUPLIKATY:']
+    found=False
+    for category,items in report['duplicates'].items():
+        for k,paths in items.items():
+            found=True; lines+=['- '+category+': '+k]+['  '+p for p in paths]
+    if not found: lines+=['Brak wykrytych duplikatow w odczytanych DLL.']
+    lines+=['','INWENTARZ DLL (tylko standardowe katalogi BepInEx):']
+    for r in report['plugins']:
+        attrs=', '.join(p['guid']+' '+p['version'] for p in r['plugins'])
+        lines+=['- '+r['path']+' | '+(attrs or r.get('assembly') or r['status'])]
+    if report['scan_errors']: lines+=report['scan_errors']
+    lines+=['','METODY GRY:']
+    if report['method_error']: lines+=['Analiza niepelna: '+report['method_error']]
+    for group,d in report['method_changes'].items():
+        lines+=['- '+group+': zmienione '+str(len(d['changed']))+', brak '+str(len(d['missing']))+', nowe '+str(len(d['added']))+', zgodne '+str(len(d['same']))+', nieustalone '+str(len(d['unknown']))]
+        for label in ('changed','missing','added','unknown','new_candidate_names'):
+            lines += ['  '+label+': '+k for k in d[label]]
+    lines+=['','NATYWNE FUNKCJE: zmiana metody lub nazwy to tylko wskazowka, nie potwierdzenie funkcji.',
+            'Domyslny wzorzec jest zmodyfikowany (QuickSave v2 + Water Fix); roznice F5/wody moga wynikac z usuniecia patcha.',
+            'Sprawdz informacje o aktualizacji i test bez modow na kopii zapisu. Backup ZIP nie jest modem DLL.']
+    for group,items in report['notes_hints'].items():
+        if items: lines+=['  Informacje o aktualizacji - '+group]+['    '+x for x in items]
+    log=report['log']; lines+=['','LOG BEPINEX:']
+    if not log.get('present'): lines+=['Brak LogOutput.log.']
+    elif log.get('error'): lines+=['Nie mozna odczytac logu.']
+    else:
+        lines+=['Czas logu: '+log['timestamp']+' (moze dotyczyc poprzedniego uruchomienia).', 'Ostrzezenia/bledy: '+json.dumps(log['levels'],ensure_ascii=False)]
+        for name,state in log['startup_markers'].items(): lines+=['  '+name+': '+json.dumps(state,ensure_ascii=False)]
+    lines+=['','Raport tylko do odczytu. Nie usunieto, nie wylaczono ani nie zmieniono plikow gry.','']
+    return '\n'.join(lines)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('game',nargs='?',type=Path,help='Opcjonalny katalog gry')
+    p.add_argument('--reference',type=Path,default=ROOT/'reference.json',help='Wczesniejszy DLL lub JSON raportu/wzorca')
+    p.add_argument('--notes',type=Path,default=ROOT/'Informacje-o-aktualizacji.txt',help='Opcjonalny plik tekstowy changelogu')
+    p.add_argument('--output',type=Path,default=ROOT/'raporty',help='Katalog raportow')
+    args=p.parse_args()
+    try:
+        game=find_game(args.game)
+        ref=read_reference(args.reference)
+        report=inspect_game(game,ref,args.notes)
+        args.output.mkdir(parents=True,exist_ok=True)
+        stamp=datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+        txt=args.output/('GK2-'+stamp+'.txt'); js=txt.with_suffix('.json')
+        result=render(report)
+        with txt.open('x',encoding='utf-8') as f: f.write(result)
+        with js.open('x',encoding='utf-8') as f: json.dump(report,f,ensure_ascii=False,indent=2)
+        print(result); print('Raport tekstowy:',txt); print('Raport JSON:',js)
+        return 0
+    except Exception as exc:
+        print('BLAD:',exc,file=sys.stderr); return 1
+
+
+if __name__=='__main__': sys.exit(main())
+,read_text(p,65536),re.M|re.I)
         return matches[-1].lower() if matches else 'brak opcji Wlaczony'
     except OSError: return 'nie mozna odczytac'
 
