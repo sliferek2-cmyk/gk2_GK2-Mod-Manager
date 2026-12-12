@@ -411,20 +411,20 @@
     {
       "id": "zombie-guild",
       "repo": "gk2_GK2-Mod-Manager",
-      "commit": "415dd8250e145383319fd0f0c2cb2b8488d0e3b2",
+      "commit": "2c22e580cbf00826fec9f4c87f5d177ecbe72ca1",
       "name": "Gildia Zombiaków F7 (test)",
-      "version": "0.1.1",
-      "description": "F7: imię nadane przy wskrzeszeniu (jeśli odczytane), lokalizacja, przydział, poziom i status pracy, filtr bezczynnych. Poprawiony instalator UTF-8 (CS2007). Alpha — odczyty imion, poziomów i stanów wymagają testu w grze.",
+      "version": "0.1.2",
+      "description": "F7: imię nadane przy wskrzeszeniu (jeśli odczytane), lokalizacja, przydział, poziom i status pracy, filtr bezczynnych. Poprawki kompilacji CS0104 i CS0108; instalator UTF-8. Alpha — odczyty wymagają testu w grze.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Gildia-Zombiakow.md",
-          "blob": "8937b033a900e6fabd6ba1629c91dea95f47981f",
-          "size": 5076
+          "blob": "b19e34abc65d21904a790d3f954f4c0614f3c4f8",
+          "size": 5522
         },
         {
           "path": "Install.ps1",
-          "blob": "2fe6d8a79dcb2880191229b5bac93a8e36cac9ec",
+          "blob": "333f2aa1c61cc0589715d1561d77c926f68e9cb8",
           "size": 7974
         },
         {
@@ -434,14 +434,15 @@
         },
         {
           "path": "src/ZombieGuild.cs",
-          "blob": "181b8f246742a6fd60ead2ab7b006cb959b7da86",
-          "size": 26728
+          "blob": "297508617f9482b9c18c386000f7abbd159d8922",
+          "size": 26757
         }
       ],
       "guid": "pl.gk2.zombieguild",
       "assembly": "GK2.ZombieGuild",
       "upgrade_from": [
-        "0.1.0"
+        "0.1.0",
+        "0.1.1"
       ]
     }
   ]
