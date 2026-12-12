@@ -2,13 +2,13 @@
   "schema": 1,
   "owner": "sliferek2-cmyk",
   "repo": "gk2_GK2-Mod-Manager",
-  "version": "0.3.2",
-  "commit": "4b75defa10dc239e345e96d7daeabb9a6cda8c8c",
-  "notes": "Aktualizacje samego Managera z GitHuba, niezależnie od Live Sync modów. Weryfikacja plików, kopia poprzedniej wersji i ponowne uruchomienie. Domyślna grafika SaveIcon.png z lokalnych plików gry.",
+  "version": "0.3.3",
+  "commit": "1ed0848f9ed8addd019bbc7101cee4e0bd41b263",
+  "notes": "Zombie Engineer F9 0.1.3 alpha: osobny pakiet, zatwierdzone aktualizacje 0.1.0–0.1.2, archiwizacja i rollback DLL.",
   "files": [
     {
       "path": "manager_version.py",
-      "blob": "8ad8769bf3ea37049ed2bd49fe829d88959213e0",
+      "blob": "80c2f0fdc0f6ab6f38857eedf6fdf17702519ec1",
       "size": 95
     },
     {
@@ -58,8 +58,8 @@
     },
     {
       "path": "stock_upgrade.py",
-      "blob": "d6c64906afd07f37cd876a46204cb45de286afca",
-      "size": 6531
+      "blob": "5f5e8a522b8cbeb305579efe816918179b44f18f",
+      "size": 6916
     },
     {
       "path": "save_icon.py",
@@ -68,13 +68,13 @@
     },
     {
       "path": "catalog.json",
-      "blob": "b3aacc4f55bc0f8c4d30c7356e48608157b36f87",
-      "size": 9498
+      "blob": "f725f9f633051c6449c182d35d9918d6f7a73e02",
+      "size": 10539
     },
     {
       "path": "packages.json",
-      "blob": "e09ef20212cabccb5d45bed18b40dd4a8a71247a",
-      "size": 13378
+      "blob": "b3dbf4102b6cd337fed11a731627e1154476f98c",
+      "size": 14750
     },
     {
       "path": "reference.json",
@@ -103,8 +103,8 @@
     },
     {
       "path": "README.md",
-      "blob": "57764856d74657ef34bbeb80efb723543ae2e2b6",
-      "size": 36175
+      "blob": "cfb3892f6cc546bce72e3a661bc1abc491c3cc52",
+      "size": 38413
     }
   ]
 }
