@@ -20,7 +20,7 @@ class StockMenuTests(unittest.TestCase):
         self.game = Path(temp.name)
         self.package = dict(id='global-stock-manager', kind='bepinex',
                             guid=stock_upgrade.GUID, assembly=stock_upgrade.ASSEMBLY,
-                            version='0.1.4', upgrade_from=['0.1.0', '0.1.1', '0.1.2', '0.1.3'],
+                            version='0.1.5', upgrade_from=['0.1.0', '0.1.1', '0.1.2', '0.1.3', '0.1.4'],
                             name='Global Stock Manager F6', description='test',
                             repo='gk2_Global-Stock-Manager', commit='a'*40,
                             files=[dict(path='Zbuduj-i-zainstaluj.cmd', size=0, blob='a'*40)])
@@ -47,12 +47,12 @@ class StockMenuTests(unittest.TestCase):
         dll = self.game / 'BepInEx/plugins/GlobalStockManager/GlobalStockManager.dll' if legacy else self.target
         dll.parent.mkdir(parents=True, exist_ok=True)
         dll.write_bytes(b'old dll')
-        return dll, self.record(dll, '0.1.1' if legacy else '0.1.3', 'GlobalStockManager' if legacy else None)
+        return dll, self.record(dll, '0.1.1' if legacy else '0.1.4', 'GlobalStockManager' if legacy else None)
 
     def test_status_allows_approved_old_and_rejects_duplicate_or_wrong_sha(self):
         _, old = self.create_old(legacy=True)
         self.assertEqual(menu.status(self.game, self.package, self.sha, [old], []),
-                         ('AKTUALIZACJA 0.1.1 -> 0.1.4', True))
+                         ('AKTUALIZACJA 0.1.1 -> 0.1.5', True))
         self.assertFalse(menu.status(self.game, self.package, 'unknown', [old], [])[1])
         self.assertFalse(menu.status(self.game, self.package, self.sha, [old, dict(old, path='BepInEx/plugins/copy.dll')], [])[1])
         self.assertFalse(menu.status(self.game, self.package, self.sha, [old], ['scan error'])[1])
@@ -62,7 +62,7 @@ class StockMenuTests(unittest.TestCase):
         data = dict(schema=1, owner=menu.OWNER, packages=[self.package])
         catalog.write_text(json.dumps(data))
         self.assertEqual(menu.load_packages(catalog), [self.package])
-        for versions in (['0.1.4'], ['0.1.5'], ['bad'], ['0.1.1','0.1.1']):
+        for versions in (['0.1.5'], ['0.1.6'], ['bad'], ['0.1.1','0.1.1']):
             with self.subTest(versions=versions):
                 self.package['upgrade_from'] = versions
                 catalog.write_text(json.dumps(data))
@@ -94,7 +94,7 @@ class StockMenuTests(unittest.TestCase):
             self.assertEqual(sidecar.read_bytes(), b'sidecar')
             self.target.parent.mkdir(parents=True, exist_ok=True)
             self.target.write_bytes(b'new dll')
-            current[:] = [self.record(self.target, '0.1.4' if valid else '0.1.3')]
+            current[:] = [self.record(self.target, '0.1.5' if valid else '0.1.4')]
             return SimpleNamespace(returncode=result_code)
         win = SimpleNamespace(name='nt', environ={'SystemRoot': str(self.game)})
         with contextlib.redirect_stdout(io.StringIO()), patch.object(menu, 'os', win), \

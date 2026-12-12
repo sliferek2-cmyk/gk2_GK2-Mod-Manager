@@ -20,7 +20,7 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(self.mods['smart-stock']['version'],'0.1.4')
         self.assertEqual(self.mods['smart-porters']['version'],'0.1.0')
         self.assertEqual(self.mods['city-shop-markers']['version'],'0.1.3')
-        self.assertEqual(self.mods['global-stock-manager']['version'],'0.1.4')
+        self.assertEqual(self.mods['global-stock-manager']['version'],'0.1.5')
         self.assertEqual(self.mods['global-stock-manager']['guid'],'pl.gk2.globalstockmanager')
 
     def test_global_stock_manager_status(self):

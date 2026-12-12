@@ -14,7 +14,7 @@ class StockUpgradeTests(unittest.TestCase):
         self.game = Path(temp.name)
         self.package = dict(id='global-stock-manager', kind='bepinex',
                             guid=upgrade.GUID, assembly=upgrade.ASSEMBLY,
-                            version='0.1.4', upgrade_from=['0.1.0', '0.1.1', '0.1.2', '0.1.3'])
+                            version='0.1.5', upgrade_from=['0.1.0', '0.1.1', '0.1.2', '0.1.3', '0.1.4'])
         self.target = self.game / 'BepInEx/plugins/GK2.GlobalStockManager/GK2.GlobalStockManager.dll'
         self.work = self.game / 'mody/_manager_uruchomienia/test'
         self.work.mkdir(parents=True)
@@ -22,7 +22,7 @@ class StockUpgradeTests(unittest.TestCase):
         self.config.parent.mkdir(parents=True)
         self.config.write_bytes(b'carrot\t50\n')
 
-    def old_dll(self, path=None, assembly=None, version='0.1.3'):
+    def old_dll(self, path=None, assembly=None, version='0.1.4'):
         dll = self.target if path is None else self.game / path
         dll.parent.mkdir(parents=True, exist_ok=True)
         dll.write_bytes(b'old dll')
@@ -85,7 +85,7 @@ class StockUpgradeTests(unittest.TestCase):
 
     def test_reject_unapproved_versions_and_identity(self):
         dll, record = self.old_dll()
-        for version in ('0.0.9', '0.1.4', '0.1.5', 'malformed'):
+        for version in ('0.0.9', '0.1.5', '0.1.6', 'malformed'):
             self.assertIsNone(upgrade.old_version(self.package, dict(record, plugins=[dict(guid=upgrade.GUID, version=version)])))
         for update in (dict(assembly='Unrelated'), dict(role='patchers'),
                        dict(plugins=[dict(guid='other', version='0.1.1')]),
