@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $version = '3.14.11'
 $target = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python314'
 $python = Join-Path $target 'python.exe'
-$probe = 'import sys, argparse, csv, hashlib, json, pathlib, struct; sys.exit(0 if sys.version_info.major == 3 and sys.version_info[:2] >= (3,8) and sys.version_info.releaselevel == 'final' else 1)'
+$probe = "import sys, argparse, csv, hashlib, json, pathlib, struct; sys.exit(0 if sys.version_info.major == 3 and sys.version_info[:2] >= (3,8) and sys.version_info.releaselevel == 'final' else 1)"
 $temp = $null
 
 function Test-LocalPython {
