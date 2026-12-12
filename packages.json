@@ -407,6 +407,39 @@
         "0.1.0",
         "0.1.1"
       ]
+    },
+    {
+      "id": "zombie-guild",
+      "repo": "gk2_GK2-Mod-Manager",
+      "commit": "287dc26dcbc67d88c2b74e4ee2144bc41c91dfcd",
+      "name": "Gildia Zombiaków F7 (test)",
+      "version": "0.1.0",
+      "description": "F7: lista zombie w rejestrze scen, lokalizacja, przydział, odczyt poziomu i status pracy, filtr bezczynnych. Alpha — poziomy, kompletność rejestru i stany wymagają testu w grze.",
+      "kind": "bepinex",
+      "files": [
+        {
+          "path": "Gildia-Zombiakow.md",
+          "blob": "8ca9f44fd8399f81028099ccb6e7639c8139d271",
+          "size": 3866
+        },
+        {
+          "path": "Install.ps1",
+          "blob": "53b0a27538fe01be3067a7e2d2f43bd8ec8741c0",
+          "size": 7871
+        },
+        {
+          "path": "Zbuduj-i-zainstaluj.cmd",
+          "blob": "d6e7ae2d0530f9ffa94e9d9f5e419c3829c7924e",
+          "size": 325
+        },
+        {
+          "path": "src/ZombieGuild.cs",
+          "blob": "3db96e42542ef818399d7b534932ae1ac95ba736",
+          "size": 21890
+        }
+      ],
+      "guid": "pl.gk2.zombieguild",
+      "assembly": "GK2.ZombieGuild"
     }
   ]
 }

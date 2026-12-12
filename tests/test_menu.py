@@ -15,8 +15,8 @@ class MenuTests(unittest.TestCase):
         self.mods={p['id']:p for p in self.packages}
 
     def test_catalog(self):
-        self.assertEqual(len(self.packages),9)
-        self.assertEqual(len(self.mods),9)
+        self.assertEqual(len(self.packages),10)
+        self.assertEqual(len(self.mods),10)
         self.assertEqual(self.mods['smart-stock']['version'],'0.1.5')
         self.assertEqual(self.mods['smart-porters']['version'],'0.1.0')
         self.assertEqual(self.mods['city-shop-markers']['version'],'0.1.3')
@@ -24,6 +24,9 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(self.mods['global-stock-manager']['guid'],'pl.gk2.globalstockmanager')
         self.assertEqual(self.mods['itemsarea']['version'],'0.1.2')
         self.assertEqual(self.mods['itemsarea']['guid'],'pl.gk2.itemsarea')
+        self.assertEqual(self.mods['zombie-guild']['version'],'0.1.0')
+        self.assertEqual(self.mods['zombie-guild']['guid'],'pl.gk2.zombieguild')
+        self.assertEqual(self.mods['zombie-guild']['assembly'],'GK2.ZombieGuild')
 
     def test_itemsarea_status(self):
         p=self.mods['itemsarea'];sha=menu.VERSIONS['c2']

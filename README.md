@@ -196,3 +196,8 @@ Pakiet przypięty do commitu `ae17fb2f08782c21bb705ecd452baa184a2cf8fa`. Zmienio
 ### Smart Stock 0.1.5 — szopa na węgiel
 
 Pakiet przypięty do commitu `2cfc554ac9072651c1900049ff0973c2b1f889de`. Dodano węgiel do istniejących lokalnych zleceń dostaw opału; ten sam natywny DeliveryOrder i wspólna funkcja rozładunku. 1 coal -> 20 fire po sprawdzeniu rzeczywistej receptury szopy w danych gry. Źródła: lokalne dostępne skrzynie i opcjonalnie fizyczny dostęp `_TOP` do składu fabryki, tylko gdy natywne powiązanie i korzeń ekwipunku zostaną potwierdzone. Nie dodano hooków ani tras między strefami. Dotychczasowe moduły kłód i ograniczeń Porter bez zmian. Opcja Wegiel domyślnie true. Aktualizacja 0.1.4 -> 0.1.5 archiwizuje kanoniczny stary DLL w mody/_kopie_pluginow/GK2.SmartStock-0.1.4-<id> i zachowuje konfigurację. Rozszerzono wyłącznie jawnie zatwierdzoną politykę archiwizacji. 6/6 testów lokalnych modułu archiwizacji na sztucznych DLL, w tym przywracanie i zachowanie innych polityk. Dodano test statusu i odciski pięciu metod balansu/receptur z dostarczonego DLL; pełne testy menedżera, kompilacja C# i dostawa w grze pozostają do wykonania. Nie potwierdzono obecności dostępu TOP do węgla w konkretnym zapisie gry.
+
+
+### Gildia Zombiaków F7 (0.1.0 alpha)
+
+Niezależny panel odczytu zombie, bez zmian AI i zapisów. Zobacz [instrukcję, ograniczenia i testy](Gildia-Zombiakow.md). Poziom i kompletność stanów wymagają testu w grze.
