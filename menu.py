@@ -19,6 +19,7 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 import manager
 import stock_upgrade
 import game_launch
+import live_sync
 
 ROOT = Path(__file__).resolve().parent
 OWNER = 'sliferek2-cmyk'
@@ -52,12 +53,17 @@ def version_key(value):
     return tuple(map(int, value.split('.')))
 
 
-def load_packages(path=CATALOG):
-    data = json.loads(path.read_text(encoding='utf-8'))
+def validate_packages(data, catalog):
+    if not isinstance(data, dict) or not isinstance(data.get('packages'), list) or len(data['packages']) > 500:
+        raise Refuse('Niepoprawny katalog pakietow.')
     if data['schema'] != 1 or data['owner'] != OWNER:
         raise Refuse('Nieobslugiwany katalog pakietow.')
-    seen = set()
+    seen = set(); guids = set(); assemblies = set()
     for p in data['packages']:
+        if not isinstance(p, dict) or not all(isinstance(p.get(k), str) for k in ('id','repo','commit','kind','name','version','description')):
+            raise Refuse('Niepoprawne metadane pakietu.')
+        if len(p['id'])>150 or len(p['repo'])>100 or len(p['name'])>200 or len(p['description'])>4000:
+            raise Refuse('Metadane pakietu przekraczaja limit.')
         if p['id'] in seen or not re.fullmatch(r'[a-z0-9_-]+', p['id']):
             raise Refuse('Powtorzony lub niepoprawny identyfikator pakietu.')
         seen.add(p['id'])
@@ -66,7 +72,10 @@ def load_packages(path=CATALOG):
         if p['kind'] not in ('bepinex', 'legacy', 'tool'):
             raise Refuse('Nieobslugiwany typ pakietu.')
         if p['kind'] == 'bepinex':
-            meta = manager.CAT['plugins'].get(p['guid'])
+            if not isinstance(p.get('guid'), str) or not isinstance(p.get('assembly'), str) or p['guid'] in guids or p['assembly'].lower() in assemblies:
+                raise Refuse('Powtorzony lub niepoprawny GUID/assembly.')
+            guids.add(p['guid']); assemblies.add(p['assembly'].lower())
+            meta = catalog['plugins'].get(p['guid'])
             if not meta or p['version'] != meta['version'] or not re.fullmatch(r'GK2\.[A-Za-z0-9]+', p['assembly']):
                 raise Refuse('Katalog pluginow i zgodnosci wymagaja synchronizacji.')
         elif p['kind'] == 'legacy' and p['mode'] not in ('water', 'quicksave', 'combined'):
@@ -97,6 +106,107 @@ def load_packages(path=CATALOG):
         if entry not in names or (p['kind'] == 'legacy' and 'build.py' not in names):
             raise Refuse('Brak punktu wejscia pakietu.')
     return data['packages']
+
+
+def validate_catalog(catalog, data):
+    if not isinstance(catalog, dict) or catalog.get('schema') != 1:
+        raise Refuse('Nieobslugiwany katalog zgodnosci.')
+    # Legacy variant transitions are implemented in code. Never learn a new
+    # binary patch policy from JSON on an older manager.
+    if catalog.get('game_build') != manager.LOCAL_CAT['game_build'] or catalog.get('variants') != manager.LOCAL_CAT['variants']:
+        raise Refuse('Nowy build/nowe warianty gry wymagaja aktualizacji Managera.')
+    for key in ('plugins','groups','candidate_patterns','notes_patterns'):
+        if not isinstance(catalog.get(key), dict) or len(catalog[key]) > 500:
+            raise Refuse('Nieprawidlowy katalog: ' + key)
+    for guid, meta in catalog['plugins'].items():
+        if not re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,149}',guid) or not isinstance(meta,dict):
+            raise Refuse('Nieprawidlowy GUID.')
+        if (not isinstance(meta.get('name'),str) or version_key(meta.get('version')) is None
+                or meta.get('game_sha256') not in VERSIONS.values()
+                or not isinstance(meta.get('group'),str) or meta['group'] not in catalog['groups']):
+            raise Refuse('Nieprawidlowe metadane pluginu.')
+        if 'config_key' in meta and (not isinstance(meta['config_key'],str) or len(meta['config_key'])>100):
+            raise Refuse('Nieprawidlowy klucz konfiguracji.')
+    for group, methods in catalog['groups'].items():
+        if not isinstance(methods,list) or len(methods)>1000 or any(not isinstance(m,str) or len(m)>300 for m in methods):
+            raise Refuse('Nieprawidlowa grupa metod.')
+    for key in ('candidate_patterns','notes_patterns'):
+        for group, pattern in catalog[key].items():
+            if group not in catalog['groups'] or not isinstance(pattern,str) or len(pattern)>4000:
+                raise Refuse('Nieprawidlowy wzorzec diagnostyczny.')
+            re.compile(pattern)
+    return validate_packages(data,catalog)
+
+
+def apply_snapshot(snapshot):
+    manager.CAT = snapshot['catalog']
+    return snapshot['packages']['packages'] + live_sync.discovered(snapshot)
+
+
+def load_packages(path=None):
+    # Explicit paths are for local manifests/tests only. The GUI and its
+    # child installer use the same validated snapshot; no network here.
+    if path is not None:
+        return validate_packages(json.loads(path.read_text(encoding='utf-8')), manager.LOCAL_CAT)
+    snapshot = live_sync.read_cache(validate_catalog)
+    if snapshot is not None:
+        return apply_snapshot(snapshot)
+    manager.CAT = manager.LOCAL_CAT
+    return validate_packages(json.loads(CATALOG.read_text(encoding='utf-8')), manager.CAT)
+
+
+def sync_catalog():
+    try:
+        snapshot = live_sync.refresh(validate_catalog)
+        packages = apply_snapshot(snapshot)
+        return packages, 'Live Sync: GitHub ' + snapshot['commit'][:12] + ' | pakiety: ' + str(len(snapshot['packages']['packages'])) + ' | nowe repo: ' + str(len(live_sync.discovered(snapshot)))
+    except Exception as exc:
+        packages = load_packages()
+        return packages, 'Live Sync: tryb offline / katalog lokalny. ' + str(exc)[:250]
+
+
+def selection_token(package):
+    raw = json.dumps([package, manager.CAT], sort_keys=True, ensure_ascii=True,
+                     separators=(',',':')).encode('ascii')
+    return hashlib.sha256(raw).hexdigest()
+
+
+def checked_selection(packages, chosen):
+    by_id = {p['id']:p for p in packages}
+    if not isinstance(chosen, list) or not chosen or len(chosen)>500:
+        raise Refuse('Nieprawidlowa lista zatwierdzonych operacji.')
+    result=[]; seen=set()
+    for item in chosen:
+        if not isinstance(item,list) or len(item)!=2 or not all(isinstance(x,str) for x in item):
+            raise Refuse('Nieprawidlowe zatwierdzenie pakietu.')
+        key, token = item
+        p = by_id.get(key)
+        if key in seen or p is None or p['kind']=='discovery' or selection_token(p)!=token:
+            raise Refuse('Katalog zmienil sie od zatwierdzenia. Odswiez i wybierz ponownie.')
+        seen.add(key); result.append(p)
+    return result
+
+
+def available_upgrades(game, packages):
+    sha, records, errors = inventory(game)
+    result=[]
+    for p in packages:
+        label, allowed = status(game,p,sha,records,errors)
+        if allowed and label.startswith(UPGRADE_PREFIX):
+            result.append(p)
+    return result
+
+
+def run_upgrade_all(game, packages):
+    # Only existing, explicitly supported upgrades; no fresh installations.
+    current = {p['id'] for p in available_upgrades(game,packages)}
+    if not packages or current != {p['id'] for p in packages}:
+        raise Refuse('Lista aktualizacji zmienila sie. Odswiez Managera.')
+    for p in packages:
+        if not run_action(game,p,approved=True,upgrade_only=True):
+            print('Przerwano kolejne aktualizacje po niepowodzeniu: '+p['name'])
+            return False
+    return True
 
 
 def blob_id(data):
@@ -325,6 +435,8 @@ def restore_csm(game, backup, work):
 
 def status(game, p, sha, records, errors):
     """Return display status and whether a selected action is safe to offer."""
+    if p['kind'] == 'discovery':
+        return 'NOWE REPO - BRAK MANIFESTU', False
     if p['kind'] == 'tool':
         return ('PAKIET LOKALNY' if cache_path(game, p).is_dir() else 'DO POBRANIA'), True
     if errors:
@@ -386,13 +498,13 @@ def ensure_closed():
         raise Refuse('Zamknij gre i GOG Galaxy (takze w zasobniku).')
 
 
-def run_action(game, package, approved=False):
+def run_action(game, package, approved=False, upgrade_only=False):
     if os.name != 'nt':
         raise Refuse('Instalacja jest przeznaczona dla Windows.')
     ensure_closed()
     sha, records, errors = inventory(game)
     label, allowed = status(game, package, sha, records, errors)
-    if not allowed:
+    if not allowed or (upgrade_only and not label.startswith(UPGRADE_PREFIX)):
         raise Refuse(label)
     print('\nWybrano:', package['name'], package['version'])
     print(package['description'])
@@ -501,11 +613,12 @@ def main():
     args = parser.parse_args()
     try:
         game = manager.find_game(args.game)
-        packages = load_packages()
+        packages, sync_message = sync_catalog()
+        print(sync_message)
         while True:
             sha, records, errors = inventory(game)
             print('\n' + '=' * 62)
-            print('GK2 MOD MANAGER 0.2.1 | ' + manager.CAT['variants'].get(sha, 'NIEZNANA WERSJA DLL'))
+            print('GK2 MOD MANAGER 0.3.0 | ' + manager.CAT['variants'].get(sha, 'NIEZNANA WERSJA DLL'))
             print('Gra:', game)
             print('SHA-256:', sha)
             dup = manager.duplicates(records)
@@ -519,6 +632,8 @@ def main():
                 print('   ' + p['description'])
             launch_number = len(packages) + 2
             print('{}. Uruchom gre'.format(launch_number))
+            print('{}. Live Sync - sprawdz GitHub'.format(launch_number+1))
+            print('{}. Aktualizuj wszystkie zatwierdzone mody'.format(launch_number+2))
             print('0. Zakoncz')
             choice = input('\nWybierz numer: ').strip()
             if choice == '0':
@@ -529,6 +644,17 @@ def main():
                 elif choice == str(launch_number):
                     process = game_launch.launch(game)
                     print('Uruchomiono proces gry (PID {}). Zamknij gre przed instalacja modow.'.format(process.pid))
+                elif choice == str(launch_number+1):
+                    packages, sync_message = sync_catalog(); print(sync_message)
+                elif choice == str(launch_number+2):
+                    selected = available_upgrades(game, packages)
+                    if not selected:
+                        print('Brak zatwierdzonych aktualizacji.')
+                    else:
+                        for p in selected: print(p['name'], p['version'], p['commit'][:12])
+                        print('Zamknij gre i GOG Galaxy. Zrob backup gry i zapisow.')
+                        if input('Aktualizowac wszystkie wymienione? Wpisz TAK: ').strip().upper() == 'TAK':
+                            run_upgrade_all(game,selected)
                 elif choice.isdigit() and 2 <= int(choice) < len(packages) + 2:
                     run_action(game, packages[int(choice)-2])
                 else:

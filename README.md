@@ -69,7 +69,7 @@ Okno przedstawia wykryty wariant `Assembly-CSharp.dll`, liczbę grup duplikatów
 
 ### Dodawanie kolejnych modów
 
-Nowy zatwierdzony projekt dodajemy do `packages.json` (identyfikator, opis, wersja, repozytorium, commit, rodzaj i manifest plików). W przypadku pluginu BepInEx dodajemy również GUID, wersję, wspierany SHA-256 i obserwowane metody w `catalog.json`. Menu tekstowe i GUI odczytują ten sam katalog; nie trzeba dopisywać nowych przycisków. Nowy typ instalatora lub inna strategia zgodności wymaga osobnego przeglądu kodu. Aktualizacja katalogu jest świadomą zmianą repozytorium menedżera, a nie automatycznym zatwierdzaniem najnowszego kodu. Nie pobieramy niezweryfikowanych commitów.
+Nowy zatwierdzony projekt dodajemy do `packages.json` (identyfikator, opis, wersja, repozytorium, commit, rodzaj i manifest plików). W przypadku pluginu BepInEx dodajemy również GUID, wersję, wspierany SHA-256 i obserwowane metody w `catalog.json`. Menu tekstowe i GUI odczytują ten sam katalog; nie trzeba dopisywać nowych przycisków. Nowy typ instalatora lub inna strategia zgodności wymaga osobnego przeglądu kodu. Aktualizacja katalogu jest świadomą zmianą repozytorium menedżera, a nie automatycznym zatwierdzaniem najnowszego kodu. Od 0.3.0 Live Sync automatycznie pobiera zatwierdzony katalog z main; nadal nie uruchamiamy niezweryfikowanych commitów.
 
 ## Python — automatyczne przygotowanie środowiska
 
@@ -201,3 +201,14 @@ Pakiet przypięty do commitu `2cfc554ac9072651c1900049ff0973c2b1f889de`. Dodano 
 ### Gildia Zombiaków F7 (0.1.0 alpha)
 
 Niezależny panel odczytu zombie, bez zmian AI i zapisów. Zobacz [instrukcję, ograniczenia i testy](Gildia-Zombiakow.md). Poziom i kompletność stanów wymagają testu w grze.
+
+
+## Live Sync — 0.3.0
+
+Jednorazowo pobierz nową wersję Managera (ZIP main). Przy każdym starcie GUI i menu tekstowego Live Sync sprawdza aktualny commit main tego repozytorium, pobiera z niego spójne packages.json i catalog.json oraz listę publicznych, niearchiwalnych repozytoriów właściciela sliferek2-cmyk o nazwach gk2_. Przycisk **Live Sync • GitHub** pozwala ponowić sprawdzenie bez zamykania Managera. Zwykłe Odśwież ponownie sprawdza stan lokalnej gry. Nowe repo bez zatwierdzonego manifestu jest widoczne na liście, ale instalacja jest zablokowana. Publikacja nowego zatwierdzonego moda wymaga dodania go do obu katalogów na GitHubie; użytkownik nie pobiera ponownie Managera.
+
+Cache live-sync-cache.json jest aktualizowany atomowo dopiero po walidacji obu katalogów oraz listy repozytoriów. Przy awarii sieci, limicie API lub błędnym katalogu używany jest ostatni poprawny cache, a bez niego katalog wbudowany. Nie nadpisujemy lokalnych plików katalogu ani kodu Managera. Wszystkie instalowane pakiety pozostają przypięte do konkretnego commitu i sprawdzanych blobów; samo odświeżanie niczego nie instaluje. Zatwierdzony w GUI wybór ma dodatkowy skrót wiążący go z pakietem i katalogiem: zmiana pomiędzy kliknięciem a uruchomieniem instalatora blokuje operację.
+
+**Aktualizuj wszystkie zatwierdzone** dotyczy tylko zainstalowanych pluginów, dla których istnieje bezpieczna, wcześniej zdefiniowana polityka upgrade_from. Lista i wersje wymagają jednego potwierdzenia; operacje są sekwencyjne i zatrzymują się na pierwszym błędzie, z istniejącymi kopiami i rollbackiem. Nowych modów nie instaluje zbiorczo. Prywatne repozytoria nie są automatycznie wykrywane; Live Sync nie przechowuje tokenów. Katalog dla innego builda gry lub nowych wariantów DLL, nowy typ instalatora czy nowa strategia aktualizacji nadal wymagają osobnej aktualizacji kodu Managera. Żadne zmiany plików gry podczas synchronizacji.
+
+Gildia Zombiaków F7 znajduje się w katalogu jako test 0.1.0; ograniczenia poziomów i stanów pracy opisuje Gildia-Zombiakow.md.

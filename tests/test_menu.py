@@ -11,7 +11,7 @@ import menu
 
 class MenuTests(unittest.TestCase):
     def setUp(self):
-        self.packages=menu.load_packages()
+        self.packages=menu.load_packages(menu.CATALOG)
         self.mods={p['id']:p for p in self.packages}
 
     def test_catalog(self):

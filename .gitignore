@@ -9,3 +9,6 @@ __pycache__/
 *.7z
 raporty/
 Informacje-o-aktualizacji.txt
+
+live-sync-cache.json
+.live-sync-*.tmp

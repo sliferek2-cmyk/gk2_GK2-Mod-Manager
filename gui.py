@@ -1,5 +1,6 @@
 """Native Tk interface for the GK2 catalog. All writes require user action."""
 import argparse
+import json
 import os
 from pathlib import Path
 import queue
@@ -65,7 +66,7 @@ class Window:
         self.root,self.game,self.packages=root,game,packages
         self.events=queue.Queue(); self.busy=False; self.loading_image=False; self.online_images_approved=False; self.index=0
         self.states={}; self.selected=None; self.image=None; self.closed=False
-        root.title('GK2 Mod Manager • 0.2.1'); root.configure(bg=BG)
+        root.title('GK2 Mod Manager • 0.3.0 | Live Sync'); root.configure(bg=BG)
         root.geometry('1190x850'); root.minsize(1000,740)
         root.columnconfigure(0,weight=1); root.rowconfigure(2,weight=1)
         root.protocol('WM_DELETE_WINDOW',self.close)
@@ -84,6 +85,7 @@ class Window:
         self.dup=self.label(bar,'',MUTED,10,False,PANEL);self.dup.pack(side='left',padx=12)
         self.launch_btn=self.button(bar,'Uruchom grę',self.launch_game,primary=True);self.launch_btn.pack(side='right',padx=12,pady=8)
         self.refresh_btn=self.button(bar,'Odśwież',self.refresh);self.refresh_btn.pack(side='right',padx=(0,2),pady=8)
+        self.sync_btn=self.button(bar,'Live Sync • GitHub',lambda:self.refresh(sync=True));self.sync_btn.pack(side='right',padx=(0,2),pady=8)
         body=tk.Frame(root,bg=BG);body.grid(row=2,column=0,sticky='nsew',padx=24)
         body.columnconfigure(0,weight=5,minsize=510);body.columnconfigure(1,weight=4,minsize=405);body.rowconfigure(0,weight=1)
         left=tk.Frame(body,bg=PANEL);left.grid(row=0,column=0,sticky='nsew',padx=(0,12))
@@ -100,6 +102,7 @@ class Window:
         controls=tk.Frame(left,bg=PANEL);controls.pack(fill='x',padx=12,pady=(0,13))
         self.install_btn=self.button(controls,'Zainstaluj wybrany mod',self.install,primary=True);self.install_btn.pack(side='left',fill='x',expand=True)
         self.repo_btn=self.button(controls,'Repozytorium',self.open_repo);self.repo_btn.pack(side='right',padx=(8,0))
+        self.upgrade_all_btn=self.button(left,'Aktualizuj wszystkie zatwierdzone',self.upgrade_all);self.upgrade_all_btn.pack(fill='x',padx=12,pady=(0,10))
         right=tk.Frame(body,bg=PANEL);right.grid(row=0,column=1,sticky='nsew')
         self.label(right,'ŚWIAT GRAVEYARD KEEPER 2',GOLD,11,True,PANEL).pack(anchor='w',padx=14,pady=12)
         self.gallery=tk.Label(right,text='SCREENY Z GRY\n\nPokaż oficjalne zrzuty ekranu\nbez pobierania dodatkowych pakietów.',font=('Segoe UI',12),fg=MUTED,bg='#111814',height=5,wraplength=365,justify='center')
@@ -123,7 +126,7 @@ class Window:
         scrollbar.pack(side='right',fill='y');self.log.pack(side='left',fill='both',expand=True,padx=8,pady=8)
         self.root.after(70,self.poll)
         self.write('Gotowy. Wybierz modyfikację lub wykonaj pełną weryfikację.\n')
-        self.refresh()
+        self.refresh(sync=True)
 
     def label(self,parent,text,color=TEXT,size=11,bold=False,bg=BG,wrap=0):
         return self.tk.Label(parent,text=text,fg=color,bg=bg,font=('Segoe UI',size,'bold' if bold else 'normal'),anchor='w',justify='left',wraplength=wrap)
@@ -140,7 +143,7 @@ class Window:
 
     def set_busy(self,yes):
         self.busy=yes
-        for b in (self.refresh_btn,self.report_btn,self.launch_btn):b.configure(state='disabled' if yes else 'normal')
+        for b in (self.refresh_btn,self.sync_btn,self.report_btn,self.launch_btn):b.configure(state='disabled' if yes else 'normal')
         if yes:self.progress.start(12)
         else:self.progress.stop();self.progress.configure(value=0)
         self.select()
@@ -157,15 +160,21 @@ class Window:
             finally:self.events.put(('done',False))
         threading.Thread(target=work,daemon=True).start()
 
-    def refresh(self):
+    def refresh(self,sync=False):
         if self.busy:return
         self.set_busy(True)
+        if sync:self.write('\n--- Live Sync: sprawdzanie GitHuba ---\n')
         def work():
             try:
+                if sync:
+                    packages,message=menu.sync_catalog()
+                    self.events.put(('log',message+'\n'))
+                else:
+                    packages=menu.load_packages()
                 sha,records,errors=menu.inventory(self.game)
-                states={p['id']:menu.status(self.game,p,sha,records,errors) for p in self.packages}
+                states={p['id']:menu.status(self.game,p,sha,records,errors) for p in packages}
                 dup=sum(len(v) for v in manager.duplicates(records).values())
-                self.events.put(('inventory',(sha,states,dup,len(errors))))
+                self.events.put(('inventory',(packages,sha,states,dup,len(errors))))
             except Exception as exc:self.events.put(('error',str(exc)))
             finally:self.events.put(('done',False))
         threading.Thread(target=work,daemon=True).start()
@@ -173,10 +182,12 @@ class Window:
     def select(self,event=None):
         ids=self.tree.selection(); self.selected=next((p for p in self.packages if ids and p['id']==ids[0]),None)
         p=self.selected
+        upgradeable=any(allowed and label.startswith(menu.UPGRADE_PREFIX) for label,allowed in self.states.values())
+        self.upgrade_all_btn.configure(state='normal' if upgradeable and not self.busy else 'disabled')
         if p:
             label,allowed=self.states.get(p['id'],('Odczyt…',False))
             self.description.configure(text=p['description'])
-            self.detail.configure(text=label+'  |  commit '+p['commit'][:12])
+            self.detail.configure(text=label+('  |  commit '+p['commit'][:12] if p['commit'] else ''))
             action_text = 'Uruchom backup ZIP' if p['kind']=='tool' else ('Aktualizuj wybrany mod' if label.startswith(menu.UPGRADE_PREFIX) else 'Zainstaluj wybrany mod')
             self.install_btn.configure(text=action_text,state='normal' if allowed and not self.busy else 'disabled')
             self.repo_btn.configure(state='normal')
@@ -203,7 +214,17 @@ class Window:
         if menu.is_csm(p):
             prompt += '\n\nJeśli wykryto zatwierdzoną starszą wersję, jej folder zostanie przeniesiony do mody/_kopie_pluginow/GK2.CSM... poza BepInEx. Konfiguracja pozostanie. Przy błędzie menedżer spróbuje przywrócić poprzedni mod.'
         if not self.dialogs.askyesno('Potwierdź wybraną operację',prompt,parent=self.root):return
-        self.run_child([str(ROOT/'entry.py'),'--action',p['id'],str(self.game),'--approved'],True)
+        self.run_child([str(ROOT/'entry.py'),'--action',p['id'],str(self.game),'--approved','--selection-token',menu.selection_token(p)],True)
+
+    def upgrade_all(self):
+        if self.busy:return
+        selected=[p for p in self.packages if self.states.get(p['id'],('',False))[1] and self.states[p['id']][0].startswith(menu.UPGRADE_PREFIX)]
+        if not selected:return
+        text='\n'.join(p['name']+' — '+self.states[p['id']][0]+' ('+p['commit'][:12]+')' for p in selected)
+        prompt='Zamknij grę i GOG Galaxy oraz wykonaj backup. Zaktualizować poniższe mody?\n\n'+text+'\n\nStare DLL zostaną zarchiwizowane zgodnie z polityką każdego moda. Po błędzie kolejne aktualizacje zostaną zatrzymane.'
+        if not self.dialogs.askyesno('Aktualizuj wszystkie',prompt,parent=self.root):return
+        chosen=[[p['id'],menu.selection_token(p)] for p in selected]
+        self.run_child([str(ROOT/'entry.py'),'--upgrade-all',str(self.game),'--selection',json.dumps(chosen),'--approved'],True)
 
     def report(self):
         if not self.busy:self.run_child([str(ROOT/'manager.py'),str(self.game)],False)
@@ -253,7 +274,7 @@ class Window:
             try:typ,data=self.events.get_nowait()
             except queue.Empty:break
             if typ=='inventory':
-                sha,self.states,dup,errors=data
+                self.packages,sha,self.states,dup,errors=data
                 self.variant.configure(text=manager.CAT['variants'].get(sha,'NIEZNANA WERSJA DLL'),fg=GOLD if sha in manager.CAT['variants'] else RED)
                 self.dup.configure(text='Duplikaty: '+str(dup)+'  |  Błędy skanu: '+str(errors),fg=RED if dup or errors else GREEN)
                 previous=self.tree.selection();self.tree.delete(*self.tree.get_children())

@@ -14,7 +14,8 @@ from climeta import Metadata
 
 ROOT = Path(__file__).resolve().parent
 REL_DLL = Path('GraveyardKeeper2_Data/Managed/Assembly-CSharp.dll')
-CAT = json.loads((ROOT/'catalog.json').read_text(encoding='utf-8'))
+LOCAL_CAT = json.loads((ROOT/'catalog.json').read_text(encoding='utf-8'))
+CAT = LOCAL_CAT
 LIMIT = 256 * 1024 * 1024
 
 
@@ -244,6 +245,7 @@ def render(report):
 
 
 def main():
+    global CAT
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('game',nargs='?',type=Path,help='Opcjonalny katalog gry')
     p.add_argument('--reference',type=Path,default=ROOT/'reference.json',help='Wczesniejszy DLL lub JSON raportu/wzorca')
@@ -251,6 +253,9 @@ def main():
     p.add_argument('--output',type=Path,default=ROOT/'raporty',help='Katalog raportow')
     args=p.parse_args()
     try:
+        import menu
+        menu.load_packages()  # validated cached snapshot, no network
+        CAT=menu.manager.CAT
         game=find_game(args.game)
         ref=read_reference(args.reference)
         report=inspect_game(game,ref,args.notes)
