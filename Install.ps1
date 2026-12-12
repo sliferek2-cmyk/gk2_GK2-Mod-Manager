@@ -47,7 +47,7 @@ function Assert-Compatible([string]$assembly) {
     if ($hash -ne $expected) { throw 'Niezgodna wersja DLL. Instalacja przerwana; pliki gry nie zostaly zmienione.' }
 }
 try {
-    Set-Content -LiteralPath $log -Value 'Gildia Zombiakow 0.1.1 alpha - instalator UTF-8' -Encoding UTF8
+    Set-Content -LiteralPath $log -Value 'Gildia Zombiakow 0.1.2 alpha - instalator UTF-8' -Encoding UTF8
     Say 'Kompilacja lokalna. Instalator niczego nie pobiera i nie podmienia plikow gry.'
     if (![string]::IsNullOrWhiteSpace($GamePath)) {
         $game = Find-Game $GamePath

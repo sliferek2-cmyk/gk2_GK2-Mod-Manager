@@ -12,13 +12,13 @@ using UnityEngine;
 namespace GK2.ZombieGuild
 {
     // Read-only dashboard. No Harmony hooks, no AI calls, no save changes.
-    [BepInPlugin("pl.gk2.zombieguild", "Gildia Zombiaków", "0.1.1")]
+    [BepInPlugin("pl.gk2.zombieguild", "Gildia Zombiaków", "0.1.2")]
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string ExpectedSha = "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4";
         private const BindingFlags Members = BindingFlags.Public | BindingFlags.NonPublic |
             BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
-        private ConfigEntry<bool> enabled;
+        private ConfigEntry<bool> guildEnabled;
         private ConfigEntry<KeyCode> hotkey;
         private bool ready, open, oldInput = true, idleOnly, details;
         private float nextRefresh, windowWidth;
@@ -40,7 +40,7 @@ namespace GK2.ZombieGuild
 
         private void Awake()
         {
-            enabled = Config.Bind("General", "Enabled", true, "Enable the read-only F7 dashboard.");
+            guildEnabled = Config.Bind("General", "Enabled", true, "Enable the read-only F7 dashboard.");
             hotkey = Config.Bind("General", "OpenKey", KeyCode.F7, "Open/close Zombie Guild.");
             try {
                 string dll = Path.Combine(Application.dataPath, "Managed", "Assembly-CSharp.dll");
@@ -60,7 +60,7 @@ namespace GK2.ZombieGuild
                     FindMember(typeof(MainGame), "ZombieSystemData") == null)
                     throw new MissingMemberException("ZombieSystemData registry API");
                 ready = true;
-                Logger.LogInfo("Gildia Zombiaków 0.1.1 alpha: F7, read-only, registry validated.");
+                Logger.LogInfo("Gildia Zombiaków 0.1.2 alpha: F7, read-only, registry validated.");
             } catch (Exception ex) {
                 ready = false;
                 message = "Niezgodna wersja gry lub API rejestru. Sprawdź log.";
@@ -204,7 +204,7 @@ namespace GK2.ZombieGuild
             }
             foreach (string path in ZombieDataMembers) {
                 object data = Optional(zombie,path);
-                if (data == null || data is string || Object.ReferenceEquals(data,zombie)) continue;
+                if (data == null || data is string || System.Object.ReferenceEquals(data,zombie)) continue;
                 foreach (string member in GivenNameMembers) {
                     string name = CandidateName(data,member,id,role,defId);
                     if (name != null) { source = path+"."+member; return name; }
@@ -302,7 +302,7 @@ namespace GK2.ZombieGuild
             }
             foreach (string path in ZombieDataMembers) {
                 object data = Optional(z,path);
-                if (data == null || data is string || Object.ReferenceEquals(data,z)) continue;
+                if (data == null || data is string || System.Object.ReferenceEquals(data,z)) continue;
                 for (Type t = data.GetType(); t != null && t != typeof(object); t = t.BaseType)
                     foreach (MemberInfo m in t.GetMembers(Members))
                         if ((m is FieldInfo || m is PropertyInfo) &&
@@ -399,7 +399,7 @@ namespace GK2.ZombieGuild
 
         private void Update()
         {
-            if (!enabled.Value) { open = false; rows.Clear(); displayWorld = null; return; }
+            if (!guildEnabled.Value) { open = false; rows.Clear(); displayWorld = null; return; }
             if (HotkeyPressed()) { open = !open; nextRefresh = 0f; scroll = Vector2.zero; }
             if (!open) return;
             try {
@@ -437,7 +437,7 @@ namespace GK2.ZombieGuild
                 if (w < 440f || h < 220f) return;
                 windowWidth = w;
                 GUI.Window(0x474B5A, new Rect((Screen.width-w)/2f,(Screen.height-h)/2f,w,h),
-                    DrawWindow, "Gildia Zombiaków | F7 | 0.1.1 alpha");
+                    DrawWindow, "Gildia Zombiaków | F7 | 0.1.2 alpha");
             } catch (Exception ex) {
                 open = false;
                 WarnOnce("gui:" + ex.Message, "ZombieGuild GUI: " + ex);

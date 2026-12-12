@@ -211,8 +211,12 @@ Cache live-sync-cache.json jest aktualizowany atomowo dopiero po walidacji obu k
 
 **Aktualizuj wszystkie zatwierdzone** dotyczy tylko zainstalowanych pluginów, dla których istnieje bezpieczna, wcześniej zdefiniowana polityka upgrade_from. Lista i wersje wymagają jednego potwierdzenia; operacje są sekwencyjne i zatrzymują się na pierwszym błędzie, z istniejącymi kopiami i rollbackiem. Nowych modów nie instaluje zbiorczo. Prywatne repozytoria nie są automatycznie wykrywane; Live Sync nie przechowuje tokenów. Katalog dla innego builda gry lub nowych wariantów DLL, nowy typ instalatora czy nowa strategia aktualizacji nadal wymagają osobnej aktualizacji kodu Managera. Żadne zmiany plików gry podczas synchronizacji.
 
-Gildia Zombiaków F7 znajduje się w katalogu jako test 0.1.1 (imię nadane przy wskrzeszeniu, z odczytem wymagającym sprawdzenia); ograniczenia poziomów i stanów pracy opisuje Gildia-Zombiakow.md.
+Gildia Zombiaków F7 znajduje się w katalogu jako test 0.1.2 (imię nadane przy wskrzeszeniu, z odczytem wymagającym sprawdzenia); ograniczenia poziomów i stanów pracy opisuje Gildia-Zombiakow.md.
 
 ### Gildia Zombiaków 0.1.1 — poprawka instalatora
 
 Po zgłoszeniu CS2007 przy instalacji na Windows zmieniono kodowanie pliku odpowiedzi CSC i logu z UTF-7 na UTF-8. Wersja pluginu bez zmian; nowy manifest wskazuje poprawiony commit, dzięki czemu Live Sync pobiera nową paczkę. Nie trzeba aktualizować samego Managera 0.3.0. Kompilację na Windows należy ponowić.
+
+### Gildia Zombiaków 0.1.2 — poprawki kompilacji
+
+Log z poprawionego instalatora potwierdził dotarcie CSC do kodu C#. Poprawiono dwa CS0104 (System.Object.ReferenceEquals) i CS0108 (guildEnabled). Zachowano UTF-8, konfigurację, funkcje i dotychczasowe UI; stylizowane UI z makiety nie zostało jeszcze wdrożone. Manager archiwizuje zatwierdzone 0.1.0/0.1.1. Ponowna kompilacja na Windows i weryfikacja odczytów w grze pozostają konieczne.

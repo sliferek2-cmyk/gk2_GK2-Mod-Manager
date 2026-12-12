@@ -1,4 +1,4 @@
-# Gildia Zombiaków — F7, 0.1.1 alpha
+# Gildia Zombiaków — F7, 0.1.2 alpha
 
 Samodzielny plugin BepInEx dla Graveyard Keeper 2, build 1.013.6.4038afd58a, z GK2 Fixes (QuickSave v2 + Water Fix). SHA-256 Assembly-CSharp.dll: `7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4`.
 
@@ -15,7 +15,7 @@ Samodzielny plugin BepInEx dla Graveyard Keeper 2, build 1.013.6.4038afd58a, z G
 
 Źródło: natywny rejestr `ZombieSystemData.zombieOnSceneWgoIds` oraz `GetZombie(SGuid)`, używany także przez Smart Porters. Wszystkie wpisy rejestru, nie tylko bieżąca scena gracza; deduplikacja po SGuid.Id. Pomijane są obiekty tymczasowe. Zombie w przedmiotach/poza tym rejestrem nie są liczone. Nie zakładamy, że rejestr obejmuje wszystkie niezaładowane sceny; to trzeba sprawdzić w grze.
 
-Imię: próba odczytu jawnie nazwanych pól imienia i dedykowanych danych zombie. Dokładne pole imienia przy wskrzeszeniu nie zostało potwierdzone w rzeczywistym DLL; test na dwóch zombie o różnych własnych imionach jest konieczny. Brak nazwy to „Imię nieustalone”, a log wskazuje nazwy dostępnych członków i źródło odczytu, bez logowania samych imion. Po instalacji 0.1.0 przez wcześniejszy ZIP aktualizacja z Managera archiwizuje stary kanoniczny DLL.
+Imię: próba odczytu jawnie nazwanych pól imienia i dedykowanych danych zombie. Dokładne pole imienia przy wskrzeszeniu nie zostało potwierdzone w rzeczywistym DLL; test na dwóch zombie o różnych własnych imionach jest konieczny. Brak nazwy to „Imię nieustalone”, a log wskazuje nazwy dostępnych członków i źródło odczytu, bez logowania samych imion. Po instalacji 0.1.0 lub 0.1.1 przez wcześniejszy ZIP aktualizacja z Managera archiwizuje stary kanoniczny DLL.
 
 Poziom: próba odczytu wyłącznie pól/właściwości o nazwie ZombieLevel/zombieLevel/Level/level, liczba całkowita lub enum. Dokładne pole i semantyka poziomu **nie zostały potwierdzone** w DLL; kreska oznacza brak danych, nie poziom 0. Nie zastępujemy poziomu wydajnością, jakością ani liczbą przedmiotów.
 
@@ -38,3 +38,7 @@ W razie problemu prześlij Install.log oraz BepInEx/LogOutput.log, najlepiej z k
 ## Poprawka instalatora (0.1.1)
 
 Plik odpowiedzi kompilatora `compile.rsp` i `Install.log` są zapisywane w UTF-8. Usuwa to zgłoszony błąd CS2007 (`/nostdlib+-`) spowodowany kodowaniem UTF-7. Kod i wersja samego pluginu nie zmieniły się. W Managerze 0.3.0 wybierz Live Sync, a potem ponów instalację z nowego przypiętego commitu. Nie uruchamiaj starego katalogu roboczego z nieudanej instalacji.
+
+## 0.1.2 — poprawki kompilacji
+
+Na podstawie logu Windows (instalator UTF-8 już działa): usunięto oba błędy CS0104 przez jawne System.Object.ReferenceEquals i ostrzeżenie CS0108 przez zmianę nazwy pola enabled na guildEnabled. Klucz konfiguracji General.Enabled, GUID, obsługa F7, odczyt imion, logika i wygląd bez zmian. Zatwierdzona aktualizacja z 0.1.0 i 0.1.1 przez Managera. Ponowna kompilacja i test w grze konieczne.
