@@ -20,6 +20,9 @@
     "BuildManager::TryEnable": [
       "a112fb6bae0c996d7209031f7ad12b0853aef9f460ada164418bf29a99045e14"
     ],
+    "BuildingDef::GetBuildingsInBuilder": [
+      "86bd8b17524ca41add38c5749bdf9bc1173608144859e8aa179f20d1fcb5215a"
+    ],
     "CraftComponent::GetStartCraftStatus": [
       "ce7af75448b0e4bded38ca03c343bd475f85b81c5f78c6c6e5567ff1f0baee6c"
     ],
@@ -152,6 +155,15 @@
     ],
     "WgoData::get_Worker": [
       "a3655e8ce1cf337af53e186b24a36e842c578cebd91920d0903198badc5da981"
+    ],
+    "WgoDataExtensions::IsBuilderForWorldZone": [
+      "740dc15de5c4d1cc9f1962fdc8437fc121313baf41106f20f1a85974ac816d15"
+    ],
+    "WgoDataExtensions::TryGetNearestBuilderWorldZone": [
+      "b5a1b439fdcff5cc19e908d3d4ed5b5071948b90cc0585921b05e0c787564600"
+    ],
+    "WgoExtensions::IsBuilderForWorldZone": [
+      "cee46b54eddb550e7a172400010c048b31cabcc45f4fe9214b64009d2794499a"
     ],
     "WorldData::GetGameSceneDataById": [
       "05f4e84954d8fb253d362251aebf24486593b115957df4a9683605fd58c0f0be"
@@ -618,6 +630,7 @@
       "BuildManager::EnableBuildMode",
       "BuildManager::OpenBuildingWindow",
       "BuildManager::TryEnable",
+      "BuildingDef::GetBuildingsInBuilder",
       "CraftComponent::get_IsAutoCraftable",
       "CraftElementBase::RemoveCraftRequirements",
       "CraftInteractionHandler::Interact",
@@ -630,6 +643,9 @@
       "WgoData::GetCraftableMultiInventory",
       "WgoData::get_Inventory",
       "WgoData::get_Worker",
+      "WgoDataExtensions::IsBuilderForWorldZone",
+      "WgoDataExtensions::TryGetNearestBuilderWorldZone",
+      "WgoExtensions::IsBuilderForWorldZone",
       "WorldData::GetGameSceneDataById",
       "WorldZoneData::SetMultiInventorySuspended",
       "WorldZoneData::get_MultiInventoryWgoDatas"

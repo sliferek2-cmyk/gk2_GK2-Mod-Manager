@@ -361,26 +361,26 @@
     {
       "id": "itemsarea",
       "repo": "gk2_itemsarea",
-      "commit": "cf18c27e3e642a957665365e48a2d24c60c6d632",
+      "commit": "710b913c468e76ddc41bf49aee5e1e0e69e33c95",
       "name": "gk2_itemsarea",
-      "version": "0.1.0",
-      "description": "F8: wspólne materiały z zaznaczonych stref tej samej mapy, budowa i ręczne stanowiska gracza. Natywne magazyny, bez kopiowania przedmiotów. Alpha — test w grze wymagany.",
+      "version": "0.1.1",
+      "description": "F8: czytelna lista stref budowy grabarza, polskie nazwy, opcjonalne pozostałe magazyny i techniczne ID. Zachowany mechanizm współdzielenia materiałów.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "3da47ca3b714abbfdfe808048d9ca0e64b166540",
+          "blob": "04c46b59c61868661da28c2b394aa25d5e72cb1b",
           "size": 7858
         },
         {
           "path": "README.md",
-          "blob": "05bb6b8c481fa75f9a8507135d2a97bfb4501310",
-          "size": 2864
+          "blob": "e531e08782c3becfdb443dd6b362bbee11034d4a",
+          "size": 3953
         },
         {
           "path": "TESTY.md",
-          "blob": "5b4ad56ea2834b9f0e4953c1fd900e66331872d7",
-          "size": 1809
+          "blob": "7dc5eccbef71a61ffcdabefe3b6d353e5e41c26f",
+          "size": 2463
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -389,12 +389,15 @@
         },
         {
           "path": "src/ItemsArea.cs",
-          "blob": "da124b6a1073247de448fd8fc694599098a62313",
-          "size": 17581
+          "blob": "f15d7781814f390728207f6d340b031e489b2688",
+          "size": 23779
         }
       ],
       "guid": "pl.gk2.itemsarea",
-      "assembly": "GK2.ItemsArea"
+      "assembly": "GK2.ItemsArea",
+      "upgrade_from": [
+        "0.1.0"
+      ]
     }
   ]
 }

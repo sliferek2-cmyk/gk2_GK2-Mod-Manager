@@ -1,4 +1,4 @@
-"""Safe, opt-in archive and rollback of approved Global Stock Manager DLLs."""
+"""Safe, opt-in archive and rollback of explicitly approved plugin DLLs."""
 import hashlib
 from pathlib import Path
 import re
@@ -20,6 +20,15 @@ def is_gsm(p):
         'global-stock-manager', 'bepinex', GUID, ASSEMBLY)
 
 
+def is_itemsarea(p):
+    return (p.get('id'), p.get('kind'), p.get('guid'), p.get('assembly')) == (
+        'itemsarea', 'bepinex', 'pl.gk2.itemsarea', 'GK2.ItemsArea')
+
+
+def is_file_upgrade(p):
+    return is_gsm(p) or is_itemsarea(p)
+
+
 def _version(v):
     if not isinstance(v, str) or not re.fullmatch(r'[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}', v):
         return None
@@ -28,11 +37,12 @@ def _version(v):
 
 def old_version(package, record):
     """Recognize a single approved old plugin, including the original ZIP layout."""
-    if not is_gsm(package) or record.get('role') != 'plugins':
+    if not is_file_upgrade(package) or record.get('role') != 'plugins':
         return None
     path = record.get('path', '')
     assembly = record.get('assembly', '').lower()
-    if not isinstance(path, str) or assembly not in NAMES:
+    names = NAMES if is_gsm(package) else (package['assembly'].lower(),)
+    if not isinstance(path, str) or assembly not in names:
         return None
     parts = path.split('/')
     if (len(parts) < 3 or [v.lower() for v in parts[:2]] != ['bepinex', 'plugins']
@@ -40,8 +50,10 @@ def old_version(package, record):
             or any(not v or v in ('.', '..') or v.endswith(('.', ' '))
                    or re.search(r'[\\:\x00-\x1f<>|?*"]', v) for v in parts)):
         return None
+    if is_itemsarea(package) and path.lower() != 'bepinex/plugins/gk2.itemsarea/gk2.itemsarea.dll':
+        return None
     plugins = record.get('plugins', [])
-    if len(plugins) != 1 or plugins[0].get('guid', '').lower() != GUID:
+    if len(plugins) != 1 or plugins[0].get('guid', '').lower() != package['guid']:
         return None
     value = plugins[0].get('version')
     before, after = _version(value), _version(package.get('version'))
@@ -78,9 +90,10 @@ def _hash(path):
 
 def _paths(game, package, record):
     if old_version(package, record) is None:
-        raise ArchiveError('Niezatwierdzona wersja lub sciezka Global Stock Manager.')
+        raise ArchiveError('Niezatwierdzona wersja lub sciezka pluginu.')
     source = game.joinpath(*record['path'].split('/'))
-    target = game / 'BepInEx' / 'plugins' / ASSEMBLY / (ASSEMBLY + '.dll')
+    assembly = package['assembly']
+    target = game / 'BepInEx' / 'plugins' / assembly / (assembly + '.dll')
     for path in (source, target):
         _check_path(game, path)
     return source, target
@@ -106,7 +119,7 @@ def archive(game, package, record):
         _check_path(game, folder)
         folder.mkdir(exist_ok=True)
         _check_path(game, folder)
-    backup = root / (ASSEMBLY + '-' + version + '-' + uuid.uuid4().hex[:12])
+    backup = root / (package['assembly'] + '-' + version + '-' + uuid.uuid4().hex[:12])
     backup.mkdir()  # exclusive new directory; never overwrite a previous backup
     try:
         _check_path(game, backup)
@@ -127,7 +140,7 @@ def restore(game, package, record, backup, work):
     """Restore the original DLL location; keep a failed new DLL for diagnosis."""
     source, target = _paths(game, package, record)
     root = game / 'mody' / '_kopie_pluginow'
-    if backup.parent != root or not backup.name.startswith(ASSEMBLY + '-'):
+    if backup.parent != root or not backup.name.startswith(package['assembly'] + '-'):
         raise ArchiveError('Nieprawidlowa lokalizacja kopii pluginu.')
     archived = backup / source.name
     for path in (archived, work):

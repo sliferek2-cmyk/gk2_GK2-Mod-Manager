@@ -37,7 +37,7 @@
     },
     "pl.gk2.itemsarea": {
       "name": "gk2_itemsarea",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "gk2_itemsarea",
       "config_key": "Enabled"
@@ -144,7 +144,11 @@
       "AutoCrafterOrderPlacer::IsOperatedByZombie",
       "CraftComponent::get_IsAutoCraftable",
       "UIBuildingWindow::Redraw",
-      "BuildController::EnableBuildMode"
+      "BuildController::EnableBuildMode",
+      "WgoDataExtensions::TryGetNearestBuilderWorldZone",
+      "WgoDataExtensions::IsBuilderForWorldZone",
+      "WgoExtensions::IsBuilderForWorldZone",
+      "BuildingDef::GetBuildingsInBuilder"
     ]
   },
   "candidate_patterns": {
@@ -154,7 +158,7 @@
     "Water Fix": "^(PlatformFeatureEntry|PlatformFeatures)::.*(water|material|shader)",
     "City Shop Markers": "^(MapPageWidget|TownBuildingWgoComponent|TownSystem)::",
     "Global Stock Manager": "^(CraftComponent|CraftElementBase)::.*(start|finish|output|craftable|worker|pause)|^(PlantOrder|GatherOrder)::|^ZombieHPActivity::.*(tool|wgo)|^ZombieWgoData::.*(fisher|gardener.*(gather|plant))|^WorldData::GetWgoDataList$|^Inventory::(NotifyItemsAdded|NotifyItemsRemoved|get_Data)$|^WgoData::get_Inventory$|^Item::get_(Inventory|Count)$",
-    "gk2_itemsarea": "^(?:BuildManager::OpenBuildingWindow|BuildManager::EnableBuildMode|BuildManager::Disable|BuildManager::TryEnable|WgoData::GetCraftableMultiInventory|WorldZoneData::get_MultiInventoryWgoDatas|WorldZoneData::SetMultiInventorySuspended|WorldData::GetGameSceneDataById|MultiInventory::\\.ctor|MultiInventory::HasItemsById|MultiInventory::RemoveItems|MultiInventory::Add|WgoData::get_Inventory|Inventory::get_Data|CraftElementBase::RemoveCraftRequirements|CraftInteractionHandler::Interact|WgoData::get_Worker|AutoCrafterOrderPlacer::IsOperatedByZombie|CraftComponent::get_IsAutoCraftable|UIBuildingWindow::Redraw|BuildController::EnableBuildMode)$"
+    "gk2_itemsarea": "^(?:BuildManager::OpenBuildingWindow|BuildManager::EnableBuildMode|BuildManager::Disable|BuildManager::TryEnable|WgoData::GetCraftableMultiInventory|WorldZoneData::get_MultiInventoryWgoDatas|WorldZoneData::SetMultiInventorySuspended|WorldData::GetGameSceneDataById|MultiInventory::\\.ctor|MultiInventory::HasItemsById|MultiInventory::RemoveItems|MultiInventory::Add|WgoData::get_Inventory|Inventory::get_Data|CraftElementBase::RemoveCraftRequirements|CraftInteractionHandler::Interact|WgoData::get_Worker|AutoCrafterOrderPlacer::IsOperatedByZombie|CraftComponent::get_IsAutoCraftable|UIBuildingWindow::Redraw|BuildController::EnableBuildMode|WgoDataExtensions::TryGetNearestBuilderWorldZone|WgoDataExtensions::IsBuilderForWorldZone|WgoExtensions::IsBuilderForWorldZone|BuildingDef::GetBuildingsInBuilder)$"
   },
   "notes_patterns": {
     "Smart Stock": "restock|replenish|caretaker|firewood|fuel|log storage|wood storage|uzupeln|uzupełn|opalu|opału|kłod|klod",

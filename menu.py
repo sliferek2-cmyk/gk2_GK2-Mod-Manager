@@ -73,7 +73,7 @@ def load_packages(path=CATALOG):
         if 'upgrade_from' in p:
             old = p['upgrade_from']
             target = version_key(p['version'])
-            if (not (is_csm(p) or stock_upgrade.is_gsm(p)) or target is None or not isinstance(old, list)
+            if (not (is_csm(p) or stock_upgrade.is_file_upgrade(p)) or target is None or not isinstance(old, list)
                     or any(version_key(v) is None or version_key(v) >= target for v in old)
                     or len(set(old)) != len(old)):
                 raise Refuse('Niepoprawna lista zatwierdzonych aktualizacji.')
@@ -349,7 +349,7 @@ def status(game, p, sha, records, errors):
         r = found[0]
         exact = [v for v in r['plugins'] if v['guid'].lower() == p['guid'] and v['version'] == p['version']]
         if r['path'].lower() != canonical or len(exact) != 1 or r['role'] != 'plugins':
-            old_version = stock_upgrade.old_version(p, r) if stock_upgrade.is_gsm(p) else csm_upgrade_version(p, r)
+            old_version = stock_upgrade.old_version(p, r) if stock_upgrade.is_file_upgrade(p) else csm_upgrade_version(p, r)
             if old_version is None:
                 return 'INNA LUB NIEROZPOZNANA KOPIA - sprawdz raport', False
             if sha != info['game_sha256']:
@@ -357,7 +357,7 @@ def status(game, p, sha, records, errors):
             if not all((game / 'BepInEx' / 'core' / name).is_file() for name in ('BepInEx.dll', '0Harmony.dll')):
                 return 'BRAK BEPINEX 5 / HARMONY', False
             try:
-                if stock_upgrade.is_gsm(p):
+                if stock_upgrade.is_file_upgrade(p):
                     stock_upgrade.check_source(game, p, r)
                 else:
                     csm_folder(game)
@@ -405,8 +405,8 @@ def run_action(game, package, approved=False):
     upgrading = label.startswith(UPGRADE_PREFIX)
     if upgrading:
         print(label)
-        if stock_upgrade.is_gsm(package):
-            print('Stary DLL Global Stock Manager trafi do mody/_kopie_pluginow/GK2.GlobalStockManager-<wersja>-<id>; konfiguracja zostaje.')
+        if stock_upgrade.is_file_upgrade(package):
+            print('Stary DLL trafi do mody/_kopie_pluginow/' + package['assembly'] + '-<wersja>-<id>; konfiguracja zostaje.')
         else:
             print('Poprzedni folder CSM zostanie przeniesiony do mody/_kopie_pluginow/GK2.CSM...; konfiguracja zostaje.')
         print('Przy nieudanej instalacji menedzer sprobuje przywrocic poprzednia wersje.')
@@ -421,14 +421,14 @@ def run_action(game, package, approved=False):
         ensure_closed()
         new_sha, new_records, new_errors = inventory(game)
         new_label, allowed = status(game, package, new_sha, new_records, new_errors)
-        if new_sha != sha or not allowed or ((is_csm(package) or stock_upgrade.is_gsm(package)) and new_label != label):
+        if new_sha != sha or not allowed or ((is_csm(package) or stock_upgrade.is_file_upgrade(package)) and new_label != label):
             raise Refuse('Stan gry zmienil sie podczas przygotowania: ' + new_label)
         if upgrading:
             before, current = matching_plugin(package, records), matching_plugin(package, new_records)
             if len(before) != 1 or len(current) != 1 or before[0] != current[0]:
                 raise Refuse('Wykryto zmiane starego pluginu.')
             backup_record = current[0]
-            if stock_upgrade.is_gsm(package):
+            if stock_upgrade.is_file_upgrade(package):
                 backup = stock_upgrade.archive(game, package, backup_record)
             else:
                 backup = backup_csm(game, package, backup_record)
@@ -471,10 +471,10 @@ def run_action(game, package, approved=False):
     finally:
         if backup is not None and not success:
             try:
-                if stock_upgrade.is_gsm(package):
+                if stock_upgrade.is_file_upgrade(package):
                     ensure_closed()
                     stock_upgrade.restore(game, package, backup_record, backup, work)
-                    print('Przywrocono poprzedni plugin Global Stock Manager.')
+                    print('Przywrocono poprzedni plugin ' + package['assembly'] + '.')
                 else:
                     restore_csm(game, backup, work)
                     print('Przywrocono poprzedni plugin City Shop Markers.')
