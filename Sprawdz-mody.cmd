@@ -2,6 +2,8 @@
 setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0"
 echo GK2 Mod Manager 0.2.0 - katalog i weryfikacja zgodnosci
+set "GUI_MODE="
+if /i "%~1"=="--gui" set "GUI_MODE=1"
 set "INSTALL_ONLY="
 if /i "%~1"=="--install-python" set "INSTALL_ONLY=1"
 set "INSTALL_TRIED="
@@ -64,5 +66,7 @@ echo BLAD: Nie znaleziono sprawnego Pythona 3.8+ ani nie udalo sie go przygotowa
 echo Sprawdz, czy wypakowano caly ZIP, i komunikaty instalatora.
 set "RESULT=1"
 :finish
+rem A successful GUI launch is independent; do not keep the CMD open.
+if defined GUI_MODE if "%RESULT%"=="0" exit /b 0
 pause
 exit /b %RESULT%

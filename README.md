@@ -10,7 +10,9 @@ Centralny katalog, instalator i narzędzie diagnostyczne do Graveyard Keeper 2 n
 4. Wybierz pozycję z listy, przeczytaj opis i sprawdź status. Kliknij instalację, jeśli jest dostępna, lub **Pełna weryfikacja gry i duplikatów**. Przed instalacją wykonaj pełny backup i zamknij grę.
 5. Raport tekstowy i JSON znajdziesz w podfolderze `raporty`. Nie nadpisujemy poprzednich raportów. Prześlij najnowszy raport do analizy po aktualizacji.
 
-Tryb konsolowy: `Sprawdz-mody.cmd --menu`. Bezpośredni raport: `Sprawdz-mody.cmd` (dotychczasowe argumenty pozostają zgodne). Jeżeli Python nie ma Tcl/Tk, okno nie otworzy się i program przejdzie do menu konsolowego.
+Po uruchomieniu `GK2-Mod-Manager.cmd` terminal jest potrzebny tylko do sprawdzenia Pythona i ewentualnej instalacji. Po wystartowaniu niezależnego procesu GUI terminal zamyka się automatycznie, a zamknięcie menedżera nie zostawia oczekującej konsoli. Błędy startu zapisują się w `raporty/uruchomienie-gui.log`. Jeżeli Tcl/Tk jest niedostępne, pojawi się komunikat z poleceniem uruchomienia trybu konsolowego.
+
+Tryb konsolowy: `Sprawdz-mody.cmd --menu`. Bezpośredni raport: `Sprawdz-mody.cmd` (dotychczasowe argumenty pozostają zgodne). W tych trybach terminal nadal pozostaje dostępny do odczytu wyników. Terminal uruchomiony ręcznie przez użytkownika nie jest przymusowo zamykany.
 
 ```text
 Graveyard Keeper 2/
@@ -24,6 +26,7 @@ Graveyard Keeper 2/
         ├── Zainstaluj-Pythona.cmd
         ├── Zainstaluj-Pythona.ps1
         ├── entry.py
+        ├── launcher.py
         ├── gui.py
         ├── menu.py
         ├── packages.json
@@ -114,3 +117,7 @@ Sprawdzono parser i wzorzec na dostarczonym `Assembly-CSharp.dll` z dokładnym S
 ### Testy v0.2.0
 
 13 testów jednostkowych zaliczonych (dotychczasowy skaner, katalog sześciu pakietów, zgodność wariantów DLL, odrzucanie zmienionych plików, cache, izolowany katalog roboczy, blokady duplikatów, brak BepInEx, ścieżki pakietów). Uruchomiono również graficzne okno Tk na sztucznym układzie katalogów z wcześniej dostarczonym DLL; wykryto wariant połączony i prawidłowo zablokowano powtórną instalację QuickSave/Water Fix. Nie testowano jeszcze uruchomienia instalatorów i pobierania screenów na Windows. Nie wykonano instalacji ani podmiany plików prawdziwej gry w środowisku testowym.
+
+### Poprawka uruchamiania okna GUI
+
+Dodano niezależny proces GUI bez konsoli (`CREATE_NO_WINDOW`) i pominięcie `pause` po udanym uruchomieniu graficznym. Zachowano tryby raportu, menu i instalacji Pythona. 17 testów jednostkowych zaliczonych (w tym 4 testy nowego mechanizmu startu z symulacją Windows API). Nie zmieniono wyglądu okna, katalogu pakietów ani mechanizmu zgodności. Faktyczne zamykanie konsoli w Windows wymaga potwierdzenia na komputerze gracza.

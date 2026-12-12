@@ -1,5 +1,6 @@
 """One bootstrap, three interfaces and the unchanged report arguments."""
 import argparse
+import os
 from pathlib import Path
 import sys
 
@@ -7,8 +8,15 @@ import sys
 def main():
     if sys.argv[1:2] == ['--gui']:
         del sys.argv[1]
+        if os.name == 'nt' and not any(a in ('-h', '--help') for a in sys.argv[1:]):
+            from launcher import start_gui
+            return start_gui(sys.argv[1:])
         from gui import main as launch
         return launch()
+    if sys.argv[1:2] == ['--gui-window']:
+        del sys.argv[1]
+        from launcher import run_window
+        return run_window()
     if sys.argv[1:2] == ['--menu']:
         del sys.argv[1]
         from menu import main as launch

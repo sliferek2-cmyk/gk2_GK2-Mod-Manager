@@ -262,15 +262,15 @@ class Window:
         self.closed=True;self.root.destroy()
 
 
-def main():
+def main(console_fallback=True):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('game',nargs='?',type=Path);args=p.parse_args()
     try:
         import tkinter as tk
         from tkinter import ttk,messagebox
         root=tk.Tk()
-    except (ImportError,RuntimeError) as exc:
-        print('Brak interfejsu Tk:',exc);return menu.main()
     except Exception as exc:
+        if not console_fallback:
+            raise RuntimeError('Nie można otworzyć interfejsu Tk: ' + str(exc)) from exc
         print('Nie mozna otworzyc okna:',exc);return menu.main()
     try:
         game=manager.find_game(args.game);packages=menu.load_packages()
