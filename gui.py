@@ -163,7 +163,8 @@ class Window:
             label,allowed=self.states.get(p['id'],('Odczyt…',False))
             self.description.configure(text=p['description'])
             self.detail.configure(text=label+'  |  commit '+p['commit'][:12])
-            self.install_btn.configure(text='Uruchom backup ZIP' if p['kind']=='tool' else 'Zainstaluj wybrany mod',state='normal' if allowed and not self.busy else 'disabled')
+            action_text = 'Uruchom backup ZIP' if p['kind']=='tool' else ('Aktualizuj wybrany mod' if label.startswith(menu.UPGRADE_PREFIX) else 'Zainstaluj wybrany mod')
+            self.install_btn.configure(text=action_text,state='normal' if allowed and not self.busy else 'disabled')
             self.repo_btn.configure(state='normal')
         else:
             self.install_btn.configure(state='disabled');self.repo_btn.configure(state='disabled')
@@ -183,6 +184,8 @@ class Window:
             prompt='Zamknąłeś grę i GOG Galaxy? Backup zostanie zapisany poza katalogiem gry (domyślnie D:\\GK2_Backups). Uruchomić narzędzie?'
         else:
             prompt='Zamknąłeś grę i GOG Galaxy oraz wykonałeś pełny backup gry i zapisów?\n\nInstalować '+p['name']+' '+p['version']+' z przypiętego commitu '+p['commit'][:12]+'?'
+        if menu.is_csm(p):
+            prompt += '\n\nJeśli wykryto zatwierdzoną starszą wersję, jej folder zostanie przeniesiony do mody/_kopie_pluginow/GK2.CSM... poza BepInEx. Konfiguracja pozostanie. Przy błędzie menedżer spróbuje przywrócić poprzedni mod.'
         if not self.dialogs.askyesno('Potwierdź wybraną operację',prompt,parent=self.root):return
         self.run_child([str(ROOT/'entry.py'),'--action',p['id'],str(self.game),'--approved'],True)
 

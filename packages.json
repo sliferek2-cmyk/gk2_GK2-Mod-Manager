@@ -306,7 +306,12 @@
         }
       ],
       "guid": "pl.mapshops.gk2",
-      "assembly": "GK2.CityShopMarkers"
+      "assembly": "GK2.CityShopMarkers",
+      "upgrade_from": [
+        "0.1.0",
+        "0.1.1",
+        "0.1.2"
+      ]
     }
   ]
 }

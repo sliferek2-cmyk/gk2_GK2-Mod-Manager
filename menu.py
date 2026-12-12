@@ -12,6 +12,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import uuid
 from urllib.parse import quote
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
@@ -31,10 +32,22 @@ VERSIONS = {
 BY_HASH = {v: k for k, v in VERSIONS.items()}
 MAX_FILE = 2 * 1024 * 1024
 MAX_TOTAL = 8 * 1024 * 1024
+UPGRADE_PREFIX = 'AKTUALIZACJA '
 
 
 class Refuse(Exception):
     pass
+
+
+def is_csm(p):
+    return (p.get('id'), p.get('kind'), p.get('guid'), p.get('assembly')) == (
+        'city-shop-markers', 'bepinex', 'pl.mapshops.gk2', 'GK2.CityShopMarkers')
+
+
+def version_key(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}', value):
+        return None
+    return tuple(map(int, value.split('.')))
 
 
 def load_packages(path=CATALOG):
@@ -56,6 +69,13 @@ def load_packages(path=CATALOG):
                 raise Refuse('Katalog pluginow i zgodnosci wymagaja synchronizacji.')
         elif p['kind'] == 'legacy' and p['mode'] not in ('water', 'quicksave', 'combined'):
             raise Refuse('Nieobslugiwany wariant patcha.')
+        if 'upgrade_from' in p:
+            old = p['upgrade_from']
+            target = version_key(p['version'])
+            if (not is_csm(p) or target is None or not isinstance(old, list)
+                    or any(version_key(v) is None or version_key(v) >= target for v in old)
+                    or len(set(old)) != len(old)):
+                raise Refuse('Niepoprawna lista zatwierdzonych aktualizacji.')
         files = p['files']
         if not isinstance(files, list) or not files or len(files) > 200:
             raise Refuse('Niepoprawna lista plikow.')
@@ -228,6 +248,79 @@ def matching_plugin(p, records):
             any(v['guid'].lower() == guid for v in r['plugins'])]
 
 
+def csm_upgrade_version(p, record):
+    """Only a single, canonical, explicitly approved older CSM version."""
+    if not is_csm(p) or record.get('role') != 'plugins':
+        return None
+    canonical = 'BepInEx/plugins/GK2.CityShopMarkers/GK2.CityShopMarkers.dll'
+    if (record.get('path', '').lower() != canonical.lower()
+            or record.get('assembly', '').lower() != p['assembly'].lower()):
+        return None
+    plugins = record.get('plugins', [])
+    if len(plugins) != 1 or plugins[0].get('guid', '').lower() != p['guid']:
+        return None
+    version = plugins[0].get('version')
+    old, target = version_key(version), version_key(p['version'])
+    if old is not None and target is not None and old < target and version in p.get('upgrade_from', []):
+        return version
+    return None
+
+
+def csm_folder(game, allow_empty=False):
+    """Never move other mods, unknown sidecars, links or reparse points."""
+    folder = game / 'BepInEx' / 'plugins' / 'GK2.CityShopMarkers'
+    for path in (game / 'BepInEx', folder.parent, folder):
+        no_link(path)
+    if not folder.is_dir():
+        raise Refuse('Nie znaleziono kanonicznego folderu City Shop Markers.')
+    children = list(folder.iterdir())
+    if not children and allow_empty:
+        return folder
+    if len(children) != 1 or children[0].name.lower() != 'gk2.cityshopmarkers.dll':
+        raise Refuse('Folder CSM zawiera dodatkowe pliki; wykonaj aktualizacje recznie.')
+    no_link(children[0])
+    if not children[0].is_file():
+        raise Refuse('Nieprawidlowy plik DLL City Shop Markers.')
+    return folder
+
+
+def backup_csm(game, package, record):
+    version = csm_upgrade_version(package, record)
+    if version is None:
+        raise Refuse('Niezatwierdzona wersja CSM do aktualizacji.')
+    folder = csm_folder(game)
+    dll = next(folder.iterdir())
+    if not record.get('sha256') or manager.hash_file(dll) != record['sha256']:
+        raise Refuse('DLL CSM zmienil sie podczas przygotowania aktualizacji.')
+    root = safe_dir(game / 'mody' / '_kopie_pluginow', game)
+    backup = root / ('GK2.CSM' + version.replace('.', '') + '-' + uuid.uuid4().hex[:12])
+    no_link(backup)
+    if backup.exists():
+        raise Refuse('Nazwa kopii zapasowej juz istnieje.')
+    folder.rename(backup)  # same game volume; do not copy then delete
+    return backup
+
+
+def restore_csm(game, backup, work):
+    """Restore the old folder without destroying any failed new DLL."""
+    ensure_closed()
+    for path in (game / 'mody', backup.parent, backup, game / 'BepInEx',
+                 game / 'BepInEx' / 'plugins', work.parent, work):
+        no_link(path)
+    if not backup.is_dir():
+        raise Refuse('Brak kopii poprzedniej wersji CSM.')
+    folder = game / 'BepInEx' / 'plugins' / 'GK2.CityShopMarkers'
+    no_link(folder)
+    if folder.exists():
+        csm_folder(game, allow_empty=True)
+        failed = work / 'nieudana_instalacja'
+        no_link(failed)
+        if failed.exists():
+            raise Refuse('Katalog diagnostyczny juz istnieje.')
+        folder.rename(failed)
+    backup.rename(folder)
+
+
 def status(game, p, sha, records, errors):
     """Return display status and whether a selected action is safe to offer."""
     if p['kind'] == 'tool':
@@ -255,7 +348,18 @@ def status(game, p, sha, records, errors):
         r = found[0]
         exact = [v for v in r['plugins'] if v['guid'].lower() == p['guid'] and v['version'] == p['version']]
         if r['path'].lower() != canonical or len(exact) != 1 or r['role'] != 'plugins':
-            return 'INNA LUB NIEROZPOZNANA KOPIA - sprawdz raport', False
+            old_version = csm_upgrade_version(p, r)
+            if old_version is None:
+                return 'INNA LUB NIEROZPOZNANA KOPIA - sprawdz raport', False
+            if sha != info['game_sha256']:
+                return 'NIEZGODNA WERSJA GRY', False
+            if not all((game / 'BepInEx' / 'core' / name).is_file() for name in ('BepInEx.dll', '0Harmony.dll')):
+                return 'BRAK BEPINEX 5 / HARMONY', False
+            try:
+                csm_folder(game)
+            except (OSError, Refuse):
+                return 'NIEBEZPIECZNY LUB NIESTANDARDOWY FOLDER CSM', False
+            return UPGRADE_PREFIX + old_version + ' -> ' + p['version'], True
         if sha != info['game_sha256']:
             return 'ZAINSTALOWANY, NIEZGODNY SHA GRY', False
         enabled = manager.config_enabled(game, p['guid'])
@@ -294,17 +398,29 @@ def run_action(game, package, approved=False):
     print('Backup ZIP tworzy archiwum; inne pozycje uruchamiaja instalator danego moda.')
     if package['kind'] != 'tool':
         print('Przed instalacja zrob pelny backup gry i zapisow.')
+    upgrading = label.startswith(UPGRADE_PREFIX)
+    if upgrading:
+        print(label)
+        print('Poprzedni folder CSM zostanie przeniesiony do mody/_kopie_pluginow/GK2.CSM...; konfiguracja zostaje.')
+        print('Przy nieudanej instalacji menedzer sprobuje przywrocic poprzednia wersje.')
     if not approved and input('Kontynuowac? Wpisz TAK: ').strip().upper() != 'TAK':
         print('Anulowano.'); return False
     cache = ensure_package(game, package)
     work = stage_package(game, package, cache)
     success = False
+    backup = None
     try:
         ensure_closed()
         new_sha, new_records, new_errors = inventory(game)
         new_label, allowed = status(game, package, new_sha, new_records, new_errors)
-        if new_sha != sha or not allowed:
+        if new_sha != sha or not allowed or new_label != label:
             raise Refuse('Stan gry zmienil sie podczas przygotowania: ' + new_label)
+        if upgrading:
+            before, current = matching_plugin(package, records), matching_plugin(package, new_records)
+            if len(before) != 1 or len(current) != 1 or before[0] != current[0]:
+                raise Refuse('Wykryto zmiane starego pluginu CSM.')
+            backup = backup_csm(game, package, current[0])
+            print('Kopia poprzedniej wersji:', backup)
         if package['kind'] == 'bepinex':
             for path in (game/'BepInEx', game/'BepInEx/plugins', game/'BepInEx/plugins'/package['assembly']):
                 no_link(path)
@@ -341,6 +457,13 @@ def run_action(game, package, approved=False):
         success = True
         return True
     finally:
+        if backup is not None and not success:
+            try:
+                restore_csm(game, backup, work)
+                print('Przywrocono poprzedni plugin City Shop Markers.')
+            except (OSError, Refuse, subprocess.SubprocessError) as exc:
+                print('UWAGA: automatyczne przywrocenie nie powiodlo sie:', exc)
+                print('Nie uruchamiaj gry do czasu sprawdzenia. Kopia poprzedniego pluginu:', backup)
         if success:
             try:
                 shutil.rmtree(work)

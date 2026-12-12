@@ -72,6 +72,58 @@ class MenuTests(unittest.TestCase):
             self.assertFalse(menu.status(game,self.mods['quicksave'],menu.VERSIONS['original'],[rec],[])[1])
             self.assertTrue(menu.status(game,self.mods['gk2-fixes'],menu.VERSIONS['original'],[rec],[])[1])
 
+    def test_csm_upgrade_status_backup_and_restore(self):
+        p=self.mods['city-shop-markers']; sha=menu.VERSIONS['c2']
+        with tempfile.TemporaryDirectory() as td:
+            game=Path(td)
+            core=game/'BepInEx/core';core.mkdir(parents=True)
+            for name in ('BepInEx.dll','0Harmony.dll'):(core/name).touch()
+            folder=game/'BepInEx/plugins/GK2.CityShopMarkers';folder.mkdir(parents=True)
+            dll=folder/'GK2.CityShopMarkers.dll';dll.write_bytes(b'old dll')
+            config=game/'BepInEx/config';config.mkdir()
+            cfg=config/'pl.mapshops.gk2.cfg';cfg.write_text('Wlaczony = true')
+            record=dict(role='plugins',path=dll.relative_to(game).as_posix(),assembly=p['assembly'],
+                        plugins=[dict(guid=p['guid'],version='0.1.2')],sha256=manager.hash_file(dll))
+            self.assertEqual(menu.status(game,p,sha,[record],[]),('AKTUALIZACJA 0.1.2 -> 0.1.3',True))
+            for version in ('0.0.1','0.1.3','0.1.4','bad'):
+                other=dict(record,plugins=[dict(guid=p['guid'],version=version)])
+                self.assertFalse(menu.status(game,p,sha,[other],[])[1])
+            self.assertFalse(menu.status(game,p,'unknown',[record],[])[1])
+            self.assertFalse(menu.status(game,p,sha,[record,dict(record,path='BepInEx/plugins/copy.dll')],[])[1])
+            other=dict(record,path='BepInEx/plugins/other.dll')
+            self.assertFalse(menu.status(game,p,sha,[other],[])[1])
+            extra=folder/'another.txt';extra.touch()
+            self.assertFalse(menu.status(game,p,sha,[record],[])[1])
+            extra.unlink()
+            with self.assertRaises(menu.Refuse):menu.backup_csm(game,p,dict(record,sha256='bad'))
+            backup=menu.backup_csm(game,p,record)
+            self.assertTrue(backup.name.startswith('GK2.CSM012-'))
+            self.assertEqual(backup.parent,game/'mody/_kopie_pluginow')
+            self.assertEqual((backup/dll.name).read_bytes(),b'old dll')
+            self.assertFalse(folder.exists())
+            self.assertEqual(cfg.read_text(),'Wlaczony = true')
+            work=game/'mody/_manager_uruchomienia/test';work.mkdir(parents=True)
+            folder.mkdir();dll.write_bytes(b'failed new dll')
+            with patch.object(menu,'ensure_closed'):
+                menu.restore_csm(game,backup,work)
+            self.assertEqual(dll.read_bytes(),b'old dll')
+            self.assertEqual((work/'nieudana_instalacja'/dll.name).read_bytes(),b'failed new dll')
+            self.assertFalse(backup.exists())
+            self.assertEqual(cfg.read_text(),'Wlaczony = true')
+
+    def test_csm_upgrade_catalog_rejects_future_or_other_package(self):
+        data=json.loads(menu.CATALOG.read_text())
+        pkg=next(p for p in data['packages'] if p['id']=='city-shop-markers')
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/'packages.json'
+            pkg['upgrade_from']=['0.1.4']
+            path.write_text(json.dumps(data))
+            with self.assertRaises(menu.Refuse):menu.load_packages(path)
+            pkg['upgrade_from']=['0.1.2']
+            data['packages'][0]['upgrade_from']=['0.1.0']
+            path.write_text(json.dumps(data))
+            with self.assertRaises(menu.Refuse):menu.load_packages(path)
+
     def test_traversal_catalog(self):
         data=json.loads(menu.CATALOG.read_text())
         data['packages'][0]['files'][0]['path']='../danger.py'
