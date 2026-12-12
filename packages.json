@@ -411,20 +411,20 @@
     {
       "id": "zombie-guild",
       "repo": "gk2_GK2-Mod-Manager",
-      "commit": "06616defd4822efa7b8577a2b566a15fe8f22f8a",
+      "commit": "266046e9be801d7f6cb8423f63da64987e2c965b",
       "name": "Gildia Zombiaków F7 (test)",
-      "version": "0.1.3",
-      "description": "F7: stylizowany panel z ilustracjami ról i kolorowymi statusami, odczyt imion przez lokalizację gry, położenie, przydział i poziom. Alpha — test kompilacji, wyglądu i odczytów w grze konieczny.",
+      "version": "0.1.4",
+      "description": "F7: ozdobny panel, wyszukiwanie imion i dokładnej liczby czerwonych czaszek, sortowanie po imieniu i czaszkach w obu kierunkach, doprecyzowane statusy. Alpha — odczyt czerwonych czaszek i kompilacja wymagają potwierdzenia w grze.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Gildia-Zombiakow.md",
-          "blob": "9ad1a8e5294183e89c362a1ab8b75fc5a91a3d98",
-          "size": 6320
+          "blob": "9589e5d6f3b42f4a8a972fef86ad44d72cd4e8e0",
+          "size": 8246
         },
         {
           "path": "Install.ps1",
-          "blob": "a2826dffec333a47bd3029cf8e6f03fcebaf4ac3",
+          "blob": "3a245dbea1e34a8950286dcfdd0643c2d6512a67",
           "size": 7974
         },
         {
@@ -434,8 +434,8 @@
         },
         {
           "path": "src/ZombieGuild.cs",
-          "blob": "3e51200669507d194aab09811eebf190ab213752",
-          "size": 44319
+          "blob": "3cc4069710fd5116c8ff59d36001a7295be993cf",
+          "size": 59054
         }
       ],
       "guid": "pl.gk2.zombieguild",
@@ -443,7 +443,8 @@
       "upgrade_from": [
         "0.1.0",
         "0.1.1",
-        "0.1.2"
+        "0.1.2",
+        "0.1.3"
       ]
     }
   ]
