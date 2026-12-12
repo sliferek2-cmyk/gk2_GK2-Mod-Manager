@@ -6,7 +6,7 @@ $work = $null
 $expected = '7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4'
 function Say([string]$message) {
     Write-Host $message
-    Add-Content -LiteralPath $log -Value $message -Encoding UTF7
+    Add-Content -LiteralPath $log -Value $message -Encoding UTF8
 }
 function Find-Game([string]$path) {
     if ([string]::IsNullOrWhiteSpace($path)) { return $null }
@@ -47,7 +47,7 @@ function Assert-Compatible([string]$assembly) {
     if ($hash -ne $expected) { throw 'Niezgodna wersja DLL. Instalacja przerwana; pliki gry nie zostaly zmienione.' }
 }
 try {
-    Set-Content -LiteralPath $log -Value 'Gildia Zombiakow 0.1.1 alpha' -Encoding UTF7
+    Set-Content -LiteralPath $log -Value 'Gildia Zombiakow 0.1.1 alpha - instalator UTF-8' -Encoding UTF8
     Say 'Kompilacja lokalna. Instalator niczego nie pobiera i nie podmienia plikow gry.'
     if (![string]::IsNullOrWhiteSpace($GamePath)) {
         $game = Find-Game $GamePath
@@ -100,7 +100,8 @@ try {
     foreach ($r in $refs) { $compilerArgs += ('/reference:"'+$r+'"') }
     $compilerArgs += ('"'+$source+'"')
     $rsp = Join-Path $work 'compile.rsp'
-    [System.IO.File]::WriteAllLines($rsp,[string[]]$compilerArgs,[System.Text.Encoding]::UTF7)
+    # CSC response files must use UTF-8, never UTF-7 (which escapes '+' and paths).
+    [System.IO.File]::WriteAllLines($rsp,[string[]]$compilerArgs,[System.Text.Encoding]::UTF8)
     $ok = $false
     if ($csc) {
         Say ('Kompilator Windows: '+$csc)
@@ -138,7 +139,7 @@ try {
 } catch {
     $message = 'BLAD: '+$_.Exception.Message
     Write-Host $message -ForegroundColor Red
-    try { Add-Content -LiteralPath $log -Value $message -Encoding UTF7 } catch {}
+    try { Add-Content -LiteralPath $log -Value $message -Encoding UTF8 } catch {}
     exit 1
 } finally {
     if ($work -and (Test-Path -LiteralPath $work)) { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }

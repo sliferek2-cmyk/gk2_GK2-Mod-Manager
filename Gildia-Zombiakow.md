@@ -34,3 +34,7 @@ Mod nie ma patchy Harmony, nie zapisuje stanu gry, nie przydziela zadań, nie pr
 7. Zweryfikuj, że po usunięciu DLL zapis działa jak przed instalacją.
 
 W razie problemu prześlij Install.log oraz BepInEx/LogOutput.log, najlepiej z krótkim opisem i ekranem F7.
+
+## Poprawka instalatora (0.1.1)
+
+Plik odpowiedzi kompilatora `compile.rsp` i `Install.log` są zapisywane w UTF-8. Usuwa to zgłoszony błąd CS2007 (`/nostdlib+-`) spowodowany kodowaniem UTF-7. Kod i wersja samego pluginu nie zmieniły się. W Managerze 0.3.0 wybierz Live Sync, a potem ponów instalację z nowego przypiętego commitu. Nie uruchamiaj starego katalogu roboczego z nieudanej instalacji.
