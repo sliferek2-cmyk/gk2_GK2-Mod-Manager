@@ -451,26 +451,26 @@
     {
       "id": "zombie-engineer",
       "repo": "gk2_zombiinzyn",
-      "commit": "b4319b70e018429ebe9e3d53a85413af29a31234",
+      "commit": "c01d8f869df1b44cd842df50ae93ff0954938eae",
       "name": "Zombie Engineer F9 (alpha)",
-      "version": "0.4.0",
-      "description": "F9 • Nadwyżki liści na węgiel, torf i czysty papier. Wybierz własny zapas liści lub limit z F6, proporcje i limity produktów. Przetwarzanie włączasz sam w F9 → Nadwyżki. Dostawcy lokalni i tragarze między strefami pozostają dostępni. Tylko gra jednoosobowa. Wersja alpha, zalecana kopia zapisu.",
+      "version": "0.4.1",
+      "description": "F9 • Imiona z gry, zawody i miejsca pracy. Wybierz inżyniera po imieniu, strefie lub stanowisku. Wyszukiwarka przyjmuje też fragment ID. Zachowuje dotychczasowy wybór, ustawienia dostaw i przetwarzania liści. Gra jednoosobowa, wersja alpha. Zalecana kopia zapisu.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "db9cab59088c2b82abc50d59618ab053130e5144",
-          "size": 9456
+          "blob": "cff47197d494feeb87bc7dc7f314d8db82b85fca",
+          "size": 9497
         },
         {
           "path": "README.md",
-          "blob": "a458113ee99db05119e64b4d10207a85c28759ce",
-          "size": 17590
+          "blob": "a854c23dc82f6132b1a766ef489a1dce3d6c9b98",
+          "size": 18928
         },
         {
           "path": "TESTY.md",
-          "blob": "ea5629c5e31f4a5502e8c0fe98b31703d4562336",
-          "size": 10083
+          "blob": "fa1dad4d6e4e8f8e6fa506ff7ee93091e50da529",
+          "size": 11378
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -481,6 +481,11 @@
           "path": "src/Deliveries.cs",
           "blob": "43f0e9c7be1628f89eb3d8e9cf09a6d30cbb63f1",
           "size": 29907
+        },
+        {
+          "path": "src/EngineerList.cs",
+          "blob": "826bc9b343fe43c19c590541e63e3a5ccf187a56",
+          "size": 11307
         },
         {
           "path": "src/Leaves.cs",
@@ -494,8 +499,8 @@
         },
         {
           "path": "src/ZombieEngineer.cs",
-          "blob": "b958bf680693ce5a3316d5b140430e34483442fb",
-          "size": 90626
+          "blob": "fbb9a5493658aaf9688b36a29e60d42c120e14ee",
+          "size": 87740
         }
       ],
       "guid": "pl.gk2.zombieengineer",
@@ -506,7 +511,8 @@
         "0.1.2",
         "0.1.3",
         "0.2.0",
-        "0.3.0"
+        "0.3.0",
+        "0.4.0"
       ]
     }
   ]

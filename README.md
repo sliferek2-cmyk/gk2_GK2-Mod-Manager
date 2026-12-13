@@ -245,11 +245,13 @@ Rzemieślnik może pracować w miejscu. Mod odczytuje teraz przypisaną konkretn
 
 Nowy osobny mod [Zombie Engineer](https://github.com/sliferek2-cmyk/gk2_zombiinzyn): uproszczone rekomendacje, składniki bieżącej receptury, lokalny zapas i limity F6. Kod przypięty do commitu i sprawdzany przez hash blob oraz rozmiar. Nie zastępuje Gildii F7. Po aktualizacji samego Managera do 0.3.3 wykonaj Live Sync; starsze wersje Managera mogą odrzucić nowy katalog, ponieważ nie znają polityki aktualizacji F9. Aktualizacja F9 z 0.1.0–0.1.2 archiwizuje wyłącznie kanoniczny DLL i zachowuje konfigurację. Kompilacja i test w grze na Windows wymagane.
 
-## Live Sync • Zombie Engineer F9 0.4.0 alpha
+## Live Sync • Zombie Engineer F9 0.4.1 alpha
 
-Zrób kopię zapisu, zamknij grę i GOG Galaxy. W Managerze 0.3.3 lub nowszym kliknij **Live Sync • GitHub**, wybierz **Zombie Engineer F9 (alpha)** i kliknij **Aktualizuj wybrany mod**. Obsługiwane są wersje 0.1.0–0.1.3, 0.2.0 i 0.3.0. Manager zachowuje konfigurację i przenosi poprzedni DLL do `mody/_kopie_pluginow/`.
+Zrób kopię zapisu, zamknij grę i GOG Galaxy. W Managerze 0.3.3 lub nowszym kliknij **Live Sync • GitHub**, wybierz **Zombie Engineer F9 (alpha)** i kliknij **Aktualizuj wybrany mod**. Obsługiwane są wersje 0.1.0–0.1.3, 0.2.0, 0.3.0 i 0.4.0. Manager zachowuje konfigurację i przenosi poprzedni DLL do `mody/_kopie_pluginow/`.
 
-[Wersja 0.4.0](https://github.com/sliferek2-cmyk/gk2_zombiinzyn/tree/b4319b70e018429ebe9e3d53a85413af29a31234) dodaje przetwarzanie nadwyżek liści. Ta funkcja jest domyślnie wyłączona. W grze jednoosobowej wyznacz inżyniera w **F9 → Wybór inżyniera**, następnie otwórz **F9 → Nadwyżki**, zaznacz **Przetwarzaj liście w tle** i kliknij **Zapisz ustawienia**.
+[Wersja 0.4.1](https://github.com/sliferek2-cmyk/gk2_zombiinzyn/tree/c01d8f869df1b44cd842df50ae93ff0954938eae) pokazuje w **F9 → Wybór inżyniera** imię z gry, zawód, strefę, stanowisko i stan każdego zombiaka. Wybrany inżynier jest pierwszy wśród wyników. Listę możesz sortować po imieniu, strefie lub zawodzie. Wyszukiwarka rozpoznaje kilka słów, np. `dom dostawca`, a także fragment identyfikatora. Opcja **Pokaż ID** przywraca szczegóły techniczne.
+
+Ustawienia dostaw i przetwarzania liści z 0.4.0 zostają zachowane. Przy pierwszej instalacji przetwarzanie jest wyłączone. W grze jednoosobowej wyznacz inżyniera w **F9 → Wybór inżyniera**, następnie otwórz **F9 → Nadwyżki**, zaznacz **Przetwarzaj liście w tle** i kliknij **Zapisz ustawienia**.
 
 - Wybierz zapas liści (domyślnie 500) lub próg z F6. Brak aktywnego dodatniego limitu liści wstrzymuje przetwarzanie w trybie F6.
 - Ustaw proporcje partii i limity dla węgla, torfu i czystego papieru. Gdy kolejna partia przekroczyłaby limit, inżynier przechodzi do pozostałych produktów. Aktywne limity F6 nadal obowiązują.
