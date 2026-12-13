@@ -2,13 +2,13 @@
   "schema": 1,
   "owner": "sliferek2-cmyk",
   "repo": "gk2_GK2-Mod-Manager",
-  "version": "0.3.7",
-  "commit": "4bd844381286ac7dbe4435712899c884b977fd58",
-  "notes": "Wbudowane logo inteligenty cmentarz — dostępne od razu po restarcie i offline. Usunięto podgląd SaveIcon.png z interfejsu bez zmian plików gry. Własny zapisany PNG nadal ma pierwszeństwo.",
+  "version": "0.3.8",
+  "commit": "cb7336b92ecaf9f8ef7a0e1476f6943ff87f0b45",
+  "notes": "Uproszczony panel logo — usunięto Pokaż screeny, strzałki, Przywróć logo, Galeria wydawcy oraz Własny PNG. Wbudowane logo pozostaje, wcześniej zapisany własny plik nie jest usuwany. Bez zmian katalogu modów, instalacji, gry i raportów.",
   "files": [
     {
       "path": "manager_version.py",
-      "blob": "8a16db0756eee258cddf45da4a7f71fa51d0e6ef",
+      "blob": "2930527aa817006aa28623e149cc93e8bc551370",
       "size": 95
     },
     {
@@ -23,8 +23,8 @@
     },
     {
       "path": "gui.py",
-      "blob": "61b600aaeea732b75a41cac27f507fdb0d10a549",
-      "size": 29159
+      "blob": "868eeb25aa363da27e7e7419cd5b480041d43471",
+      "size": 23215
     },
     {
       "path": "menu.py",
@@ -113,8 +113,8 @@
     },
     {
       "path": "README.md",
-      "blob": "ecf4b29ed6ebd68857cae4a96ec498063703b8e5",
-      "size": 44540
+      "blob": "c2266fa7d3c818991ad57845be0c5327b02fdacf",
+      "size": 44899
     }
   ]
 }
