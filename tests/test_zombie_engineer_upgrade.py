@@ -41,11 +41,11 @@ class EngineerUpgradeTests(unittest.TestCase):
             self.assertFalse(upgrade.is_zombie_engineer(dict(self.package, **{key: 'other'})))
 
     def test_versions_and_path(self):
-        """Permit only the four approved releases in the canonical path."""
-        self.assertEqual(self.package['upgrade_from'], ['0.1.0', '0.1.1', '0.1.2', '0.1.3'])
+        """Permit only the five approved releases in the canonical path."""
+        self.assertEqual(self.package['upgrade_from'], ['0.1.0', '0.1.1', '0.1.2', '0.1.3', '0.2.0'])
         for version in self.package['upgrade_from']:
             self.assertEqual(upgrade.old_version(self.package, self.record(version)), version)
-        for version in ('0.0.9', '0.1.4', '0.2.0', '0.2.1'):
+        for version in ('0.0.9', '0.1.4', '0.2.1', '0.3.0', '0.3.1'):
             self.assertIsNone(upgrade.old_version(self.package, self.record(version)))
         self.assertIsNone(upgrade.old_version(self.package, dict(self.record(), path='BepInEx/plugins/GK2.ZombieEngineer.dll')))
 
@@ -56,10 +56,11 @@ class EngineerUpgradeTests(unittest.TestCase):
         for name in ('BepInEx.dll', '0Harmony.dll'):
             (core / name).touch()
         sha = menu.VERSIONS['c2']
-        old = self.record('0.1.3')
-        self.assertEqual(menu.status(self.game, self.package, sha, [old], []),
-                         ('AKTUALIZACJA 0.1.3 -> 0.2.0', True))
-        self.assertEqual(menu.status(self.game, self.package, sha, [self.record('0.2.0')], []),
+        for version in ('0.1.3', '0.2.0'):
+            old = self.record(version)
+            self.assertEqual(menu.status(self.game, self.package, sha, [old], []),
+                             (f'AKTUALIZACJA {version} -> 0.3.0', True))
+        self.assertEqual(menu.status(self.game, self.package, sha, [self.record('0.3.0')], []),
                          ('ZAINSTALOWANY', False))
         self.assertFalse(menu.status(self.game, self.package, 'unknown', [old], [])[1])
         self.assertFalse(menu.status(self.game, self.package, sha, [old, old], [])[1])

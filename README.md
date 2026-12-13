@@ -245,8 +245,10 @@ Rzemieślnik może pracować w miejscu. Mod odczytuje teraz przypisaną konkretn
 
 Nowy osobny mod [Zombie Engineer](https://github.com/sliferek2-cmyk/gk2_zombiinzyn): uproszczone rekomendacje, składniki bieżącej receptury, lokalny zapas i limity F6. Kod przypięty do commitu i sprawdzany przez hash blob oraz rozmiar. Nie zastępuje Gildii F7. Po aktualizacji samego Managera do 0.3.3 wykonaj Live Sync; starsze wersje Managera mogą odrzucić nowy katalog, ponieważ nie znają polityki aktualizacji F9. Aktualizacja F9 z 0.1.0–0.1.2 archiwizuje wyłącznie kanoniczny DLL i zachowuje konfigurację. Kompilacja i test w grze na Windows wymagane.
 
-## Live Sync • Zombie Engineer F9 0.2.0 alpha
+## Live Sync • Zombie Engineer F9 0.3.0 alpha
 
-Zamknij grę i GOG Galaxy. W Managerze 0.3.3 kliknij **Live Sync • GitHub**, wybierz **Zombie Engineer F9 (alpha)** i kliknij **Aktualizuj wybrany mod**. Obsługiwane są wersje 0.1.0–0.1.3. Manager zachowuje konfigurację i przenosi poprzedni DLL do `mody/_kopie_pluginow/`. Jeśli używasz starszego Managera, najpierw zaktualizuj go do 0.3.3.
+Zrób kopię zapisu, zamknij grę i GOG Galaxy. W Managerze 0.3.3 kliknij **Live Sync • GitHub**, wybierz **Zombie Engineer F9 (alpha)** i kliknij **Aktualizuj wybrany mod**. Obsługiwane są wersje 0.1.0–0.1.3 oraz 0.2.0. Manager zachowuje konfigurację i przenosi poprzedni DLL do `mody/_kopie_pluginow/`.
 
-[Wersja 0.2.0](https://github.com/sliferek2-cmyk/gk2_zombiinzyn/tree/f51cf11f676642241cd21f500e99ae86f036c0fa) zawiera automatyczne dostawy brakujących składników jednej partii. Wyznacz inżyniera w F9 i obsadź zwykłą lub małą stację dostawcy w strefie produkcji. Gra ma pierwszeństwo przy przydzielaniu zadań. Opcja **F9 → Wybór inżyniera → Dostawy składników** jest domyślnie włączona także po aktualizacji. Zlecenia mogą trafiać do zapisu, więc przetestuj dostawy na kopii w grze jednoosobowej.
+[Wersja 0.3.0](https://github.com/sliferek2-cmyk/gk2_zombiinzyn/tree/992fd5de5a0591b1057901f4d9a18d6387a64dab) dodaje tragarzy do dostaw między strefami tej samej mapy. W grze jednoosobowej otwórz **F9 → Wybór inżyniera**, wyznacz inżyniera i sprawdź **Dostawy składników** oraz **Tragarze między strefami**. Obie opcje są domyślnie włączone. Zwykłe i małe stacje dostawców obsługują własną strefę.
+
+Gdy w Piwnicy winnicy są 4 z 6 winogron, wolny tragarz może zabrać 2 ze skrzyni winnicy. Zombie pokonuje trasę swojej stacji. Po dotarciu do końca trasy mod rozładowuje plecak do magazynu piwnicy. F9 pokazuje tragarza i przewożoną ilość. Zlecenia gry mają pierwszeństwo. Stacja fabryki od zamówień miasta pozostaje wyłączona z dodatkowych kursów.
