@@ -7,8 +7,6 @@ import queue
 import subprocess
 import sys
 import threading
-import tempfile
-from urllib.request import Request, build_opener
 import webbrowser
 
 import manager
@@ -19,13 +17,6 @@ import self_update
 from manager_version import VERSION
 
 ROOT = Path(__file__).resolve().parent
-SCREEN_SOURCE = 'https://store.playstation.com/concept/10018528'
-STEAM_SOURCE = 'https://store.steampowered.com/app/4358690/'
-SCREEN_URLS = (
-    'https://image.api.playstation.com/vulcan/ap/rnd/202604/0915/df663606be010f0aad41d0daded871f2bfd4fd977a372030.jpg',
-    'https://image.api.playstation.com/vulcan/ap/rnd/202604/0915/2b0695161ca7e0367bd177f2ec3a6f43cdb11b43c1202b2e.jpg',
-    'https://image.api.playstation.com/vulcan/ap/rnd/202604/0915/f3d9d83eed4f8bb9a65a9bc69e9846493275bd4a37d6d7a9.jpg',
-)
 BG = '#181e1c'; PANEL = '#252e29'; LINE = '#3e4c40'; TEXT = '#eef0e4'
 MUTED = '#b3bfae'; GOLD = '#d7b574'; GREEN = '#a8cf8d'; RED = '#edb09d'
 
@@ -38,36 +29,11 @@ def child_env():
     return env
 
 
-def get_screen(index):
-    """Fetch only fixed official store screenshots after the user opts in.
-
-    Use Windows System.Drawing to resize JPEG to PNG without pip or Pillow.
-    No remote code, no persistence, and no screenshot in the public repo.
-    """
-    if os.name != 'nt':
-        raise RuntimeError('Podgląd online jest dostępny na Windows. Otwórz oficjalną galerię.')
-    url = SCREEN_URLS[index]
-    with build_opener(menu.NoRedirect()).open(Request(url, headers={'User-Agent':'GK2-Mod-Manager/0.2.0'}), timeout=15) as response:
-        data = response.read(8 * 1024 * 1024 + 1)
-    if len(data) > 8 * 1024 * 1024 or not data.startswith(b'\xff\xd8'):
-        raise RuntimeError('Nieprawidłowy obraz ze sklepu.')
-    with tempfile.TemporaryDirectory(prefix='gk2-screen-') as td:
-        src = Path(td)/'source.jpg'; dst = Path(td)/'thumb.png'
-        src.write_bytes(data)
-        env = child_env(); env['GK2_IMAGE_INPUT'] = str(src); env['GK2_IMAGE_OUTPUT'] = str(dst)
-        script = """$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Drawing; $im=[Drawing.Image]::FromFile($env:GK2_IMAGE_INPUT); try { if ($im.Width -gt 8192 -or $im.Height -gt 8192) {throw 'Image too large'}; $w=[Math]::Min(460,$im.Width); $h=[Math]::Max(1,[int]($im.Height*$w/$im.Width)); $bm=[System.Drawing.Bitmap]::new($im,[System.Drawing.Size]::new($w,$h)); try {$bm.Save($env:GK2_IMAGE_OUTPUT,[Drawing.Imaging.ImageFormat]::Png)} finally {$bm.Dispose()} } finally {$im.Dispose()}"""
-        ps = str(Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe')
-        subprocess.run([ps,'-NoProfile','-NonInteractive','-Command',script],env=env,check=True,
-                       stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=30,
-                       creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-        return dst.read_bytes()
-
-
 class Window:
     def __init__(self, tk, ttk, dialogs, root, game, packages):
         self.tk,self.ttk,self.dialogs=tk,ttk,dialogs
         self.root,self.game,self.packages=root,game,packages
-        self.events=queue.Queue(); self.busy=False; self.loading_image=False; self.online_images_approved=False; self.index=0
+        self.events=queue.Queue(); self.busy=False
         self.states={}; self.selected=None; self.image=None; self.closed=False; self.manager_release=None
         root.title('GK2 Mod Manager • '+VERSION+' | Live Sync'); root.configure(bg=BG)
         root.geometry('1190x850'); root.minsize(1000,740)
@@ -133,19 +99,7 @@ class Window:
                 banner.pack(anchor='w',before=self.game_label)
         body.bind('<Configure>',fit_banner)
         right=tk.Frame(body,bg=PANEL);right.grid(row=0,column=1,sticky='nsew')
-        self.label(right,'ŚWIAT GRAVEYARD KEEPER 2',GOLD,11,True,PANEL).pack(anchor='w',padx=14,pady=12)
-        self.gallery=tk.Label(right,text='Wczytywanie logo…',font=('Segoe UI',12),fg=MUTED,bg='#111814',height=5,wraplength=365,justify='center')
-        self.gallery.pack(fill='both',expand=True,padx=14,pady=(0,8))
-        gbar=tk.Frame(right,bg=PANEL);gbar.pack(fill='x',padx=14)
-        self.button(gbar,'‹',lambda:self.show_image(-1)).pack(side='left')
-        self.button(gbar,'Pokaż screeny',lambda:self.show_image(0),primary=True).pack(side='left',fill='x',expand=True,padx=8)
-        self.button(gbar,'›',lambda:self.show_image(1)).pack(side='right')
-        self.gallery_caption=self.label(right,'Logo Managera • wbudowane',MUTED,9,False,PANEL,wrap=365)
-        self.gallery_caption.pack(anchor='w',padx=14,pady=(8,1))
-        self.button(right,'Przywróć logo',self.load_default_image,primary=True).pack(fill='x',padx=14,pady=(4,4))
-        gallery_links=tk.Frame(right,bg=PANEL);gallery_links.pack(fill='x',padx=14,pady=(4,10))
-        self.button(gallery_links,'Galeria wydawcy',lambda:webbrowser.open(SCREEN_SOURCE)).pack(side='left',fill='x',expand=True)
-        self.button(gallery_links,'Własny PNG',self.local_image).pack(side='right',padx=(8,0))
+        self.build_logo_panel(right)
         foot=tk.Frame(root,bg=BG);foot.grid(row=3,column=0,sticky='ew',padx=24,pady=(10,5))
         self.report_btn=self.button(foot,'Pełna weryfikacja gry i duplikatów',self.report,primary=True);self.report_btn.pack(side='left')
         self.button(foot,'Otwórz raporty',self.open_reports).pack(side='left',padx=8)
@@ -160,6 +114,15 @@ class Window:
         self.write('Gotowy. Wybierz modyfikację lub wykonaj pełną weryfikację.\n')
         self.load_default_image()
         self.refresh(sync=True)
+
+    def build_logo_panel(self, parent):
+        """Build the read-only branding panel with no gallery controls."""
+        self.label(parent, 'ŚWIAT GRAVEYARD KEEPER 2', GOLD, 11, True, PANEL).pack(anchor='w', padx=14, pady=12)
+        self.gallery = self.tk.Label(parent, text='Wczytywanie logo…', font=('Segoe UI', 12),
+                                     fg=MUTED, bg='#111814', height=5, wraplength=365, justify='center')
+        self.gallery_caption = self.label(parent, 'Logo Managera • wbudowane', MUTED, 9, False, PANEL, wrap=365)
+        self.gallery_caption.pack(side='bottom', anchor='w', padx=14, pady=(0, 10))
+        self.gallery.pack(fill='both', expand=True, padx=14, pady=(0, 8))
 
     def label(self,parent,text,color=TEXT,size=11,bold=False,bg=BG,wrap=0):
         return self.tk.Label(parent,text=text,fg=color,bg=bg,font=('Segoe UI',size,'bold' if bold else 'normal'),anchor='w',justify='left',wraplength=wrap)
@@ -321,10 +284,7 @@ class Window:
         self.gallery_caption.configure(text='Logo Managera • własny PNG' if custom else 'Logo Managera • wbudowane')
 
     def load_default_image(self):
-        """Restore the selected local logo or the bundled artwork without reading the game."""
-        if self.loading_image:
-            self.write('Najpierw zakończ wczytywanie podglądu.\n')
-            return
+        """Load the selected local logo or the bundled artwork without reading the game."""
         try:
             image, custom = manager_logo.load_default_preview(self.tk, ROOT)
             self.display_logo(image, custom)
@@ -334,40 +294,6 @@ class Window:
             self.gallery.configure(image='', text='Nie można wczytać logo Managera.', height=5)
             self.gallery_caption.configure(text='Logo niedostępne')
             self.write('Logo Managera: '+str(exc)+'\n')
-
-    def local_image(self):
-        """Show a temporary PNG/GIF or persist a PNG as the default after consent."""
-        if self.loading_image:return
-        from tkinter import filedialog
-        name=filedialog.askopenfilename(parent=self.root,title='Wybierz logo lub własny obraz',filetypes=[('Zrzut PNG','*.png'),('Obraz GIF','*.gif')])
-        if not name:return
-        try:
-            if Path(name).suffix.lower()=='.png' and self.dialogs.askyesno(
-                    'Domyślne logo', 'Ustawić ten PNG jako domyślne logo Managera także po restarcie?',
-                    parent=self.root):
-                self.display_logo(manager_logo.store_logo(self.tk, name, ROOT))
-                self.write('Zapisano logo Managera.\n')
-                return
-            if Path(name).stat().st_size>16*1024*1024:raise ValueError('Plik jest zbyt duży.')
-            image=self.tk.PhotoImage(file=name)
-            factor=max(1,(image.width()+459)//460,(image.height()+259)//260)
-            self.image=image.subsample(factor,factor)
-            self.gallery.configure(image=self.image,text='',height=0)
-            self.gallery_caption.configure(text='Własny obraz • '+Path(name).name)
-        except Exception as exc:self.dialogs.showerror('Nie można otworzyć obrazu',str(exc),parent=self.root)
-
-    def show_image(self,delta):
-        if self.loading_image:return
-        if not self.online_images_approved:
-            if not self.dialogs.askyesno('Oficjalne screeny','Pobrać zrzut ekranu z oficjalnego PlayStation Store? To opcjonalne połączenie internetowe.',parent=self.root):return
-            self.online_images_approved=True
-        self.index=(self.index+delta)%len(SCREEN_URLS);self.loading_image=True
-        self.gallery.configure(text='Pobieranie oficjalnego screena…',image='',height=5)
-        self.gallery_caption.configure(text='Oficjalne materiały: Lazy Bear Games / tinyBuild')
-        def work():
-            try:self.events.put(('image',get_screen(self.index)))
-            except Exception as exc:self.events.put(('image_error',str(exc)))
-        threading.Thread(target=work,daemon=True).start()
 
     def poll(self):
         if self.closed:return
@@ -407,13 +333,6 @@ class Window:
                     self.dialogs.showinfo('Uruchom ręcznie',str(exc)+'\nUruchom ponownie GK2-Mod-Manager.cmd.',parent=self.root)
                 self.closed=True;self.root.destroy();return
             elif typ=='done':self.set_busy(False);self.refresh() if data else None
-            elif typ=='image':
-                self.loading_image=False
-                try:
-                    self.image=self.tk.PhotoImage(data=data,format='png');self.gallery.configure(image=self.image,text='',height=0)
-                except Exception as exc:self.gallery.configure(text='Nie udało się wyświetlić screena. Otwórz galerię.',image='',height=5);self.write(str(exc)+'\n')
-            elif typ=='image_error':
-                self.loading_image=False;self.gallery.configure(text='Screen niedostępny.\nOtwórz oficjalną galerię poniżej.',image='',height=5);self.write('Podgląd: '+data+'\n')
         self.root.after(70,self.poll)
 
     def close(self):
