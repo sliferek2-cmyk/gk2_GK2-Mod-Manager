@@ -1,2 +1,2 @@
 """Version of the installed Manager code, independent of the mod catalog."""
-VERSION = "0.3.4"
+VERSION = "0.3.5"

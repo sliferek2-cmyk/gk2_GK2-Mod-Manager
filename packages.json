@@ -5,10 +5,10 @@
     {
       "id": "smart-stock",
       "repo": "gk2_smartstock",
-      "commit": "2cfc554ac9072651c1900049ff0973c2b1f889de",
+      "commit": "2322d1dd03dedcaf9d6ff5a30e92e0f659daf243",
       "name": "Smart Stock",
-      "version": "0.1.5",
-      "description": "Automatyczne dostawy opału, węgla do szopy na węgiel i kłód. Wspólna logika dostaw, zachowane źródła kłód z fabryki. Alpha — test w grze wymagany.",
+      "version": "0.1.6",
+      "description": "Lokalni dostawcy uzupełniają opał, węgiel i kłody od poniżej 50% pojemności do pełna. Najpierw ocena magazynu, potem wyszukiwanie źródeł; mniej skanów bez potrzeby dostawy. Zachowane trasy tartaku i fabryki. Alpha — test w grze wymagany.",
       "kind": "bepinex",
       "files": [
         {
@@ -18,23 +18,28 @@
         },
         {
           "path": "LocalLogs.cs",
-          "blob": "c993acc6534027ad0a6f9e2a79df6d56412b8ad0",
-          "size": 33221
+          "blob": "72d68d5e28ab5e35efcf81e4444ea723411dfeb5",
+          "size": 33418
         },
         {
           "path": "LocalStock.cs",
-          "blob": "d0765db6b0d15a1a30d15d42978e018b1a4ef222",
-          "size": 38261
+          "blob": "9d2a86b446df9ce4d71b2fe4fedd50bcf5d5ef99",
+          "size": 41797
         },
         {
           "path": "Plugin.cs",
-          "blob": "e31e20e11a094c2e3ca482b3722ea056113cb8c4",
-          "size": 10393
+          "blob": "29b3105292de3166c7779a9ab98e6442d51e0114",
+          "size": 10424
         },
         {
           "path": "README.md",
-          "blob": "52b10e6bbda80ca51897050fcf85596ea6cad1fd",
-          "size": 19633
+          "blob": "55e590938047d90c733a4d8445a0b83a4a2f9bff",
+          "size": 21308
+        },
+        {
+          "path": "RefillPolicy.cs",
+          "blob": "6b959c00d414ee514882fe00bbd55716897e382e",
+          "size": 1681
         },
         {
           "path": "SmartStock.cs",
@@ -43,14 +48,15 @@
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
-          "blob": "ebc9929a1806e5f5206011b24a56bf1dd9701c82",
-          "size": 3626
+          "blob": "914d6c874c7140d9495a962112135de65c0f3db4",
+          "size": 3649
         }
       ],
       "guid": "pl.smartstock.gk2",
       "assembly": "GK2.SmartStock",
       "upgrade_from": [
-        "0.1.4"
+        "0.1.4",
+        "0.1.5"
       ]
     },
     {
@@ -518,21 +524,21 @@
     {
       "id": "honey",
       "repo": "gk2_honey",
-      "commit": "5a9e802f86d57162775898aeb0e29f971ab4c2a1",
+      "commit": "a29d53abc68b80f0af0a38c85de9d54e85f8b52a",
       "name": "GK2 Honey (alpha)",
-      "version": "0.1.0",
-      "description": "Ogrodnik z winnicy zbiera miód i wosk, gdy nie ma zleceń przy uprawach. Plony trafiają do wspólnych skrzyń winnicy. Uwzględnia limity F6. Działa samodzielnie w grze jednoosobowej. Zalecana kopia zapisu.",
+      "version": "0.1.1",
+      "description": "Ogrodnik z winnicy zbiera miód i wosk na zapotrzebowanie. Wspólny cykl co 9 minut aktywnej rozgrywki, próg poniżej 50% limitu F6 lub własnego docelowego zapasu. Zachowane limity i kontrola miejsca. Alpha — test w grze wymagany.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "be524ec65cbcb2dfb113b121cc1bdef9d36f9233",
-          "size": 9140
+          "blob": "bd9cf9587f73af97df421435fbb5914e6adb1400",
+          "size": 9180
         },
         {
           "path": "README.md",
-          "blob": "601bb8d1c28ebc6edd189797e99806a9dcd36c69",
-          "size": 4353
+          "blob": "9aee3b8e65b749b11456fe7646985732bcbc839c",
+          "size": 5641
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -540,18 +546,26 @@
           "size": 242
         },
         {
+          "path": "src/DemandCycle.cs",
+          "blob": "871d4dda9db62d56b0c4f28c8f75c30154849cd7",
+          "size": 1370
+        },
+        {
           "path": "src/Harvest.cs",
-          "blob": "25ffcd79cfaf277f6e9d88e21c1763a1bd35e5bb",
-          "size": 6342
+          "blob": "714122132f911e8d6293cce5eb50dc24157fcaed",
+          "size": 12073
         },
         {
           "path": "src/Honey.cs",
-          "blob": "de0c714dd2e5506c03e2ad1ac0f20a91fe30be40",
-          "size": 14987
+          "blob": "802133898b96b4c1460ea296dda33137d6d7e34e",
+          "size": 17799
         }
       ],
       "guid": "pl.gk2.honey",
-      "assembly": "GK2.Honey"
+      "assembly": "GK2.Honey",
+      "upgrade_from": [
+        "0.1.0"
+      ]
     }
   ]
 }

@@ -12,7 +12,7 @@
   "plugins": {
     "pl.smartstock.gk2": {
       "name": "Smart Stock",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "Smart Stock"
     },
@@ -58,7 +58,7 @@
     },
     "pl.gk2.honey": {
       "name": "GK2 Honey",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "GK2 Honey",
       "config_key": "Enabled"

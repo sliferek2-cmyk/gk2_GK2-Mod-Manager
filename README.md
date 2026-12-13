@@ -1,4 +1,4 @@
-# GK2 Mod Manager v0.3.4
+# GK2 Mod Manager v0.3.5
 
 Centralny katalog, instalator i narzędzie diagnostyczne do Graveyard Keeper 2 na Windows. Nie jest modem BepInEx. Weryfikacja gry działa wyłącznie w trybie odczytu. Instalacje są uruchamiane tylko po wybraniu konkretnego pakietu i potwierdzeniu przez użytkownika. Nie wymaga dodatków do Pythona ani administratora. Internet jest potrzebny przy pobieraniu Pythona, zatwierdzonego pakietu lub opcjonalnych screenshotów. Nie uruchamiamy kodu z dowolnych repozytoriów ani nie pobieramy bibliotek gry.
 
@@ -48,7 +48,7 @@ Testy: 8/8 lokalnych testów jednostkowych nowego modułu uruchamiania na symulo
 
 | Projekt | Funkcja | Typ |
 |---|---|---|
-| Smart Stock 0.1.5 (alpha) | Opał, węgiel do szopy, kłody z ziemi i fabryki | BepInEx |
+| Smart Stock 0.1.6 (alpha) | Opał, węgiel i kłody: lokalne cykle uzupełniania od 50% do pełna | BepInEx |
 | Smart Porters 0.1.0 | Dostawy paczek zgodne z zamówieniami miasta | BepInEx |
 | Global Stock Manager F6 0.1.5 (alpha) | Sortowanie ilości i nazw, rzeczywisty zapas, skalowalne F6 | BepInEx |
 | City Shop Markers 0.1.3 (test) | Małe kolorowe ikony sklepów bez tła, osobne symbole budowniczego i browaru | BepInEx |
@@ -268,3 +268,10 @@ W wersji 0.3.3 zamknij dodatkowe okna Managera i kliknij **Live Sync • GitHub*
 [GK2 Honey](https://github.com/sliferek2-cmyk/gk2_honey) dodaje automatyczny zbiór miodu i wosku w winnicy. Ogrodnik z łopatą sprawdza ule, gdy jest na stanowisku i gra nie przydzieli mu pracy przy uprawach. Plony trafiają do wspólnych skrzyń winnicy. Mod działa samodzielnie w grze jednoosobowej i uwzględnia limity aktywnego Global Stock Managera F6.
 
 Zrób kopię zapisu, zamknij grę i GOG Galaxy. Wybierz **Live Sync • GitHub → GK2 Honey (alpha) → Zainstaluj wybrany mod**. Wymagane są BepInEx 5, HarmonyX oraz QuickSave v2 + Water Fix (GK2 Fixes). Zbiór jest domyślnie włączony. Ustawienia znajdziesz w pliku `BepInEx/config/pl.gk2.honey.cfg`.
+
+## Manager 0.3.5 — Live Sync: optymalizacja Honey i Smart Stock
+
+- **Honey 0.1.1 alpha:** wspólny cykl 9 minut aktywnej rozgrywki, próg poniżej 50% limitu F6 lub docelowego lokalnego zapasu (domyślnie po 100 sztuk miodu i wosku). Natywne zadania i walidacja zbioru pozostają. Pakiet zawiera nowy plik src/DemandCycle.cs. Aktualizacja z 0.1.0 korzysta z istniejącej polityki archiwizacji pojedynczego, kanonicznego DLL, z weryfikacją GUID/assembly/wersji i możliwością przywrócenia po błędzie.
+- **Smart Stock 0.1.6 alpha:** lokalne szopy i składy uzupełniane od poniżej 50% do pełna; przy braku pracy odstęp skanów 10 s na strefę, źródła opału wyszukiwane po sprawdzeniu zapotrzebowania. Pakiet zawiera RefillPolicy.cs. Zatwierdzono aktualizację z 0.1.4 i 0.1.5. Natywne dostawy z tartaku bez zmian.
+
+Najpierw w Managerze 0.3.4 kliknij **Aktualizacje Managera** i zainstaluj 0.3.5 (stary kod nie akceptuje nowej polityki aktualizacji Honey). Po restarcie kliknij **Live Sync • GitHub** i zaktualizuj oba mody przy zamkniętej grze i GOG Galaxy. Zachowaj kopię zapisu; przed zamknięciem gry pozwól dostawcom zakończyć rozpoczęte kursy. Konfiguracje i zapis nie są przenoszone przez Managera. Zmiany w źródłach i manifestach nie potwierdzają kompilacji DLL ani poprawnego działania w grze; oba mody pozostają alpha.

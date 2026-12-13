@@ -41,10 +41,16 @@ def is_zombie_engineer(p):
         'zombie-engineer', 'bepinex', 'pl.gk2.zombieengineer', 'GK2.ZombieEngineer')
 
 
+def is_honey(p):
+    """Match only the approved Honey GUID, assembly and package identity."""
+    return (p.get('id'), p.get('kind'), p.get('guid'), p.get('assembly')) == (
+        'honey', 'bepinex', 'pl.gk2.honey', 'GK2.Honey')
+
+
 def is_file_upgrade(p):
     """Recognize plugins covered by the DLL-only archive and rollback policy."""
     return (is_gsm(p) or is_itemsarea(p) or is_smart_stock(p)
-            or is_zombie_guild(p) or is_zombie_engineer(p))
+            or is_zombie_guild(p) or is_zombie_engineer(p) or is_honey(p))
 
 
 def _version(v):

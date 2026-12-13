@@ -17,7 +17,7 @@ class MenuTests(unittest.TestCase):
     def test_catalog(self):
         self.assertEqual(len(self.packages),12)
         self.assertEqual(len(self.mods),12)
-        self.assertEqual(self.mods['smart-stock']['version'],'0.1.5')
+        self.assertEqual(self.mods['smart-stock']['version'],'0.1.6')
         self.assertEqual(self.mods['smart-porters']['version'],'0.1.0')
         self.assertEqual(self.mods['city-shop-markers']['version'],'0.1.3')
         self.assertEqual(self.mods['global-stock-manager']['version'],'0.1.5')
@@ -39,9 +39,9 @@ class MenuTests(unittest.TestCase):
     def test_honey_live_sync_and_installation(self):
         p = self.mods['honey']
         self.assertEqual((p['repo'], p['version'], p['guid'], p['assembly']),
-                         ('gk2_honey', '0.1.0', 'pl.gk2.honey', 'GK2.Honey'))
+                         ('gk2_honey', '0.1.1', 'pl.gk2.honey', 'GK2.Honey'))
         self.assertEqual({f['path'] for f in p['files']},
-                         {'Install.ps1', 'README.md', 'Zbuduj-i-zainstaluj.cmd', 'src/Harvest.cs', 'src/Honey.cs'})
+                         {'Install.ps1', 'README.md', 'Zbuduj-i-zainstaluj.cmd', 'src/Harvest.cs', 'src/Honey.cs', 'src/DemandCycle.cs'})
         data = dict(catalog=manager.LOCAL_CAT, packages=dict(packages=self.packages), repos=['gk2_honey'])
         self.assertEqual(menu.live_sync.discovered(data), [])
         sha = menu.VERSIONS['c2']
@@ -121,6 +121,28 @@ class MenuTests(unittest.TestCase):
             (cache/'test.py').write_bytes(b'tampered')
             with self.assertRaises(menu.Refuse):menu.ensure_package(game,package)
 
+    def test_honey_and_smart_stock_latest_upgrade(self):
+        """Both current installed versions are offered as explicit safe upgrades."""
+        for mod, old in (('honey', '0.1.0'), ('smart-stock', '0.1.5')):
+            p = self.mods[mod]
+            self.assertIn(old, p['upgrade_from'])
+            with self.subTest(mod=mod), tempfile.TemporaryDirectory() as td:
+                game = Path(td)
+                core = game/'BepInEx/core'
+                core.mkdir(parents=True)
+                for name in ('BepInEx.dll', '0Harmony.dll'):
+                    (core/name).touch()
+                dll = game/'BepInEx/plugins'/p['assembly']/(p['assembly']+'.dll')
+                dll.parent.mkdir(parents=True)
+                dll.write_bytes(b'old dll')
+                record = dict(role='plugins', path=dll.relative_to(game).as_posix(),
+                              assembly=p['assembly'], plugins=[dict(guid=p['guid'], version=old)],
+                              sha256=manager.hash_file(dll))
+                self.assertEqual(menu.status(game,p,menu.VERSIONS['c2'],[record],[]),
+                                 ('AKTUALIZACJA '+old+' -> '+p['version'], True))
+                self.assertFalse(menu.status(game,p,menu.VERSIONS['c2'],
+                                 [record,dict(record,path='BepInEx/plugins/copy.dll')],[])[1])
+
     def test_smart_stock_upgrade_status(self):
         p=self.mods['smart-stock'];sha=menu.VERSIONS['c2']
         with tempfile.TemporaryDirectory() as td:
@@ -131,7 +153,7 @@ class MenuTests(unittest.TestCase):
             dll.parent.mkdir(parents=True);dll.write_bytes(b'old dll')
             record=dict(role='plugins',path=dll.relative_to(game).as_posix(),assembly=p['assembly'],
                         plugins=[dict(guid=p['guid'],version='0.1.4')],sha256=manager.hash_file(dll))
-            self.assertEqual(menu.status(game,p,sha,[record],[]),('AKTUALIZACJA 0.1.4 -> 0.1.5',True))
+            self.assertEqual(menu.status(game,p,sha,[record],[]),('AKTUALIZACJA 0.1.4 -> 0.1.6',True))
             self.assertFalse(menu.status(game,p,'unknown',[record],[])[1])
             self.assertFalse(menu.status(game,p,sha,[record,dict(record,path='BepInEx/plugins/copy.dll')],[])[1])
             self.assertFalse(menu.status(game,p,sha,[dict(record,path='BepInEx/plugins/GK2.SmartStock.dll')],[])[1])
