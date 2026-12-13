@@ -15,6 +15,7 @@ import manager
 import menu
 import game_launch
 import save_icon
+import manager_logo
 import self_update
 from manager_version import VERSION
 
@@ -134,7 +135,7 @@ class Window:
         body.bind('<Configure>',fit_banner)
         right=tk.Frame(body,bg=PANEL);right.grid(row=0,column=1,sticky='nsew')
         self.label(right,'ŚWIAT GRAVEYARD KEEPER 2',GOLD,11,True,PANEL).pack(anchor='w',padx=14,pady=12)
-        self.gallery=tk.Label(right,text='Wczytywanie SaveIcon.png…',font=('Segoe UI',12),fg=MUTED,bg='#111814',height=5,wraplength=365,justify='center')
+        self.gallery=tk.Label(right,text='Wczytywanie logo…',font=('Segoe UI',12),fg=MUTED,bg='#111814',height=5,wraplength=365,justify='center')
         self.gallery.pack(fill='both',expand=True,padx=14,pady=(0,8))
         gbar=tk.Frame(right,bg=PANEL);gbar.pack(fill='x',padx=14)
         self.button(gbar,'‹',lambda:self.show_image(-1)).pack(side='left')
@@ -142,7 +143,9 @@ class Window:
         self.button(gbar,'›',lambda:self.show_image(1)).pack(side='right')
         self.gallery_caption=self.label(right,'Obraz z lokalnych plików gry',MUTED,9,False,PANEL,wrap=365)
         self.gallery_caption.pack(anchor='w',padx=14,pady=(8,1))
-        self.button(right,'Przywróć SaveIcon.png',self.load_save_icon,primary=True).pack(fill='x',padx=14,pady=(4,4))
+        default_bar=tk.Frame(right,bg=PANEL);default_bar.pack(fill='x',padx=14,pady=(4,4))
+        self.button(default_bar,'Przywróć logo',self.load_default_image,primary=True).pack(side='left',fill='x',expand=True)
+        self.button(default_bar,'SaveIcon.png',self.load_save_icon).pack(side='right',padx=(8,0))
         gallery_links=tk.Frame(right,bg=PANEL);gallery_links.pack(fill='x',padx=14,pady=(4,10))
         self.button(gallery_links,'Galeria wydawcy',lambda:webbrowser.open(SCREEN_SOURCE)).pack(side='left',fill='x',expand=True)
         self.button(gallery_links,'Własny PNG',self.local_image).pack(side='right',padx=(8,0))
@@ -158,7 +161,7 @@ class Window:
         scrollbar.pack(side='right',fill='y');self.log.pack(side='left',fill='both',expand=True,padx=8,pady=8)
         self.root.after(70,self.poll)
         self.write('Gotowy. Wybierz modyfikację lub wykonaj pełną weryfikację.\n')
-        self.load_save_icon()
+        self.load_default_image()
         self.refresh(sync=True)
 
     def label(self,parent,text,color=TEXT,size=11,bold=False,bg=BG,wrap=0):
@@ -314,6 +317,27 @@ class Window:
             finally:self.events.put(('done',refresh))
         threading.Thread(target=work,daemon=True).start()
 
+    def display_logo(self, image):
+        """Show the saved Manager logo and retain the Tk image reference."""
+        self.image = image
+        self.gallery.configure(image=self.image, text='', height=0)
+        self.gallery_caption.configure(text='Logo Managera • lokalny PNG')
+
+    def load_default_image(self):
+        """Prefer the saved Manager logo; fall back to the original game preview."""
+        if self.loading_image:
+            self.write('Najpierw zakończ wczytywanie podglądu.\n')
+            return
+        try:
+            self.display_logo(manager_logo.load_preview(self.tk, ROOT))
+            self.write('Podgląd: wczytano '+manager_logo.LOGO_NAME+'\n')
+            return
+        except FileNotFoundError:
+            pass
+        except Exception as exc:
+            self.write('Logo Managera: '+str(exc)+'\n')
+        self.load_save_icon()
+
     def load_save_icon(self):
         if self.loading_image:
             self.write('Najpierw zakończ wczytywanie podglądu.\n')
@@ -330,11 +354,18 @@ class Window:
             self.write('SaveIcon.png: '+str(exc)+'\n')
 
     def local_image(self):
+        """Show a temporary PNG/GIF or persist a PNG as the default after consent."""
         if self.loading_image:return
         from tkinter import filedialog
-        name=filedialog.askopenfilename(parent=self.root,title='Wybierz własny screen z gry',filetypes=[('Zrzut PNG','*.png'),('Obraz GIF','*.gif')])
+        name=filedialog.askopenfilename(parent=self.root,title='Wybierz logo lub własny obraz',filetypes=[('Zrzut PNG','*.png'),('Obraz GIF','*.gif')])
         if not name:return
         try:
+            if Path(name).suffix.lower()=='.png' and self.dialogs.askyesno(
+                    'Domyślne logo', 'Ustawić ten PNG jako domyślne logo Managera także po restarcie?',
+                    parent=self.root):
+                self.display_logo(manager_logo.store_logo(self.tk, name, ROOT))
+                self.write('Zapisano logo Managera.\n')
+                return
             if Path(name).stat().st_size>16*1024*1024:raise ValueError('Plik jest zbyt duży.')
             image=self.tk.PhotoImage(file=name)
             factor=max(1,(image.width()+459)//460,(image.height()+259)//260)

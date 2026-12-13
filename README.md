@@ -1,4 +1,4 @@
-# GK2 Mod Manager v0.3.5
+# GK2 Mod Manager v0.3.6
 
 Centralny katalog, instalator i narzędzie diagnostyczne do Graveyard Keeper 2 na Windows. Nie jest modem BepInEx. Weryfikacja gry działa wyłącznie w trybie odczytu. Instalacje są uruchamiane tylko po wybraniu konkretnego pakietu i potwierdzeniu przez użytkownika. Nie wymaga dodatków do Pythona ani administratora. Internet jest potrzebny przy pobieraniu Pythona, zatwierdzonego pakietu lub opcjonalnych screenshotów. Nie uruchamiamy kodu z dowolnych repozytoriów ani nie pobieramy bibliotek gry.
 
@@ -57,7 +57,7 @@ Testy: 8/8 lokalnych testów jednostkowych nowego modułu uruchamiania na symulo
 | GK2 Fixes v2 | Połączony QuickSave + Water Fix, jeden DLL | Patch DLL |
 | Backup ZIP | Kopia gry i zapisów z kontrolą SHA-256 | Narzędzie |
 
-Okno przedstawia wykryty wariant `Assembly-CSharp.dll`, liczbę grup duplikatów, listę modów, ich status i opis zaznaczonej pozycji. Stan ZAINSTALOWANY oznacza rozpoznane pliki lub wariant DLL, a nie potwierdzenie działania w grze. Pełny raport jest nadal dostępny niezależnie od instalacji. Od wersji 0.3.1 prawy panel automatycznie pokazuje lokalny plik `GraveyardKeeper2_Data/StreamingAssets/SaveIcon.png` z wykrytego katalogu gry. Obraz nie jest przesyłany ani modyfikowany; w razie potrzeby jest proporcjonalnie pomniejszany. Przycisk **Przywróć SaveIcon.png** przywraca ten widok. Nadal można wyświetlić własny PNG/GIF z gry albo, po zgodzie na połączenie z internetem, oficjalne screeny z [PlayStation Store](https://store.playstation.com/concept/10018528). Grafiki należą do Lazy Bear Games / tinyBuild; nie są redystrybuowane w repozytorium. Jeśli zdalny obraz nie jest dostępny, można otworzyć oficjalną galerię w przeglądarce. Nie są to zdjęcia działania naszych modów.
+Okno przedstawia wykryty wariant `Assembly-CSharp.dll`, liczbę grup duplikatów, listę modów, ich status i opis zaznaczonej pozycji. Stan ZAINSTALOWANY oznacza rozpoznane pliki lub wariant DLL, a nie potwierdzenie działania w grze. Pełny raport jest nadal dostępny niezależnie od instalacji. Od wersji 0.3.1 prawy panel automatycznie pokazuje lokalny plik `GraveyardKeeper2_Data/StreamingAssets/SaveIcon.png` z wykrytego katalogu gry. Obraz nie jest przesyłany ani modyfikowany; w razie potrzeby jest proporcjonalnie pomniejszany. Od 0.3.6 zapisane logo Managera ma pierwszeństwo, a przycisk **SaveIcon.png** nadal przywraca widok z gry. Nadal można wyświetlić własny PNG/GIF z gry albo, po zgodzie na połączenie z internetem, oficjalne screeny z [PlayStation Store](https://store.playstation.com/concept/10018528). Grafiki należą do Lazy Bear Games / tinyBuild; nie są redystrybuowane w repozytorium. Jeśli zdalny obraz nie jest dostępny, można otworzyć oficjalną galerię w przeglądarce. Nie są to zdjęcia działania naszych modów.
 
 ### Zabezpieczenia instalacji
 
@@ -275,3 +275,8 @@ Zrób kopię zapisu, zamknij grę i GOG Galaxy. Wybierz **Live Sync • GitHub �
 - **Smart Stock 0.1.6 alpha:** lokalne szopy i składy uzupełniane od poniżej 50% do pełna; przy braku pracy odstęp skanów 10 s na strefę, źródła opału wyszukiwane po sprawdzeniu zapotrzebowania. Pakiet zawiera RefillPolicy.cs. Zatwierdzono aktualizację z 0.1.4 i 0.1.5. Natywne dostawy z tartaku bez zmian.
 
 Najpierw w Managerze 0.3.4 kliknij **Aktualizacje Managera** i zainstaluj 0.3.5 (stary kod nie akceptuje nowej polityki aktualizacji Honey). Po restarcie kliknij **Live Sync • GitHub** i zaktualizuj oba mody przy zamkniętej grze i GOG Galaxy. Zachowaj kopię zapisu; przed zamknięciem gry pozwól dostawcom zakończyć rozpoczęte kursy. Konfiguracje i zapis nie są przenoszone przez Managera. Zmiany w źródłach i manifestach nie potwierdzają kompilacji DLL ani poprawnego działania w grze; oba mody pozostają alpha.
+
+
+## Manager 0.3.6 — własne logo
+
+Kliknij **Własny PNG**, wybierz przygotowany obraz i potwierdź ustawienie jako domyślnego logo. Manager zachowa oryginalny PNG jako `manager-logo.png` w swoim katalogu. Możesz również samodzielnie umieścić tam plik o tej nazwie. **Przywróć logo** odtwarza zapisany obraz; **SaveIcon.png** nadal wyświetla oryginalny plik gry. Jeśli logo jest nieobecne lub uszkodzone, Manager wraca do dotychczasowego podglądu. GIF i PNG bez potwierdzenia pozostają jednorazowymi podglądami. Plik logo nie jest dołączony do aktualizacji i nie jest nadpisywany przez mechanizm aktualizacji. Nie zmieniono plików gry ani katalogu modów. Testy zapisu i odczytu logo wykonano z prawdziwym Tk; pełne GUI na Windows wymaga sprawdzenia.
