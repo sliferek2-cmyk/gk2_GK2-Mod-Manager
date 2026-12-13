@@ -2,13 +2,13 @@
   "schema": 1,
   "owner": "sliferek2-cmyk",
   "repo": "gk2_GK2-Mod-Manager",
-  "version": "0.3.4",
-  "commit": "add7b595c89ad5e4442fae331d57e7170342abfa",
-  "notes": "Długie opisy modów mają własne przewijanie. Przyciski instalacji, aktualizacji i repozytorium pozostają w pełni widoczne. Przy dużych czcionkach i małej wysokości okna Manager chowa ozdobny nagłówek, aby zachować miejsce na listę modów.",
+  "version": "0.3.5",
+  "commit": "0c6e2bc1ab9b744af10a3776f46646dc2c951edb",
+  "notes": "Live Sync: Honey 0.1.1 alpha i Smart Stock 0.1.6 alpha — progi 50%, rzadsze kontrole, bezpieczna aktualizacja Honey i Smart Stock z kopią starego DLL. Po restarcie kliknij Live Sync. Kompilacja modów i test w grze na Windows wymagane.",
   "files": [
     {
       "path": "manager_version.py",
-      "blob": "3ebaac7639afb7bbc97beb34cf2900c5bd4f2a1e",
+      "blob": "242384d342f4276b0f17669dba5ba62b63668688",
       "size": 95
     },
     {
@@ -58,8 +58,8 @@
     },
     {
       "path": "stock_upgrade.py",
-      "blob": "5f5e8a522b8cbeb305579efe816918179b44f18f",
-      "size": 6916
+      "blob": "ed2ac3e6990bd624541962880dbc5ff39a1e9a0a",
+      "size": 7163
     },
     {
       "path": "save_icon.py",
@@ -68,18 +68,18 @@
     },
     {
       "path": "catalog.json",
-      "blob": "c4b0e1fc5efefa7435b69b4ba1e678958c5ea701",
-      "size": 12256
+      "blob": "29bbf435ba89e7783c179beb6d07a8166d8e9635",
+      "size": 13830
     },
     {
       "path": "packages.json",
-      "blob": "88b84866043eefbe28401d2f5408f5cd0d8b3ab5",
-      "size": 15386
+      "blob": "08803ca2dafdf9268f38515ca83223108839257f",
+      "size": 17218
     },
     {
       "path": "reference.json",
-      "blob": "7160ab5e38a8616083527b1a94a92c00ebaaa82d",
-      "size": 31822
+      "blob": "ee73dd6782e4bb67d3660266d6b07bc293bb0e6b",
+      "size": 38794
     },
     {
       "path": "GK2-Mod-Manager.cmd",
@@ -103,8 +103,8 @@
     },
     {
       "path": "README.md",
-      "blob": "d502123ac106e977912f610686002634114d2805",
-      "size": 40290
+      "blob": "497d4cd2008d9a7091d31bd23c5ee5f41afafcf2",
+      "size": 42795
     }
   ]
 }
