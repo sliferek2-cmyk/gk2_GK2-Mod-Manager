@@ -2,13 +2,13 @@
   "schema": 1,
   "owner": "sliferek2-cmyk",
   "repo": "gk2_GK2-Mod-Manager",
-  "version": "0.3.6",
-  "commit": "1a79db5502239c01404c7a731c277dd720a945fb",
-  "notes": "Własne logo Managera — Własny PNG, potwierdź domyślne logo. Oryginalny plik pozostaje lokalny i jest wczytywany przy starcie; SaveIcon.png nadal dostępny. Obraz PNG nie jest dołączony do aktualizacji. Bez zmian w grze i modach.",
+  "version": "0.3.7",
+  "commit": "4bd844381286ac7dbe4435712899c884b977fd58",
+  "notes": "Wbudowane logo inteligenty cmentarz — dostępne od razu po restarcie i offline. Usunięto podgląd SaveIcon.png z interfejsu bez zmian plików gry. Własny zapisany PNG nadal ma pierwszeństwo.",
   "files": [
     {
       "path": "manager_version.py",
-      "blob": "8f0e9fefca484346410b1c21ba3f7187c56bcc62",
+      "blob": "8a16db0756eee258cddf45da4a7f71fa51d0e6ef",
       "size": 95
     },
     {
@@ -23,8 +23,8 @@
     },
     {
       "path": "gui.py",
-      "blob": "fce5987994b00525dba6a5ced5ec43b5fafb4143",
-      "size": 29897
+      "blob": "61b600aaeea732b75a41cac27f507fdb0d10a549",
+      "size": 29159
     },
     {
       "path": "menu.py",
@@ -68,8 +68,13 @@
     },
     {
       "path": "manager_logo.py",
-      "blob": "5b2fafe45bf527fe3f24a3f646323901c9626345",
-      "size": 2013
+      "blob": "21b5fbd63f59c118ee4b777cab5e9e895abca935",
+      "size": 2518
+    },
+    {
+      "path": "manager_logo_asset.py",
+      "blob": "5a142681d13e75ad6089176ae76880aab801d2e1",
+      "size": 419406
     },
     {
       "path": "catalog.json",
@@ -108,8 +113,8 @@
     },
     {
       "path": "README.md",
-      "blob": "e0abb2af663c5b2f0f36039736bace0a9c5c9755",
-      "size": 43615
+      "blob": "ecf4b29ed6ebd68857cae4a96ec498063703b8e5",
+      "size": 44540
     }
   ]
 }
