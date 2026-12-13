@@ -2,13 +2,13 @@
   "schema": 1,
   "owner": "sliferek2-cmyk",
   "repo": "gk2_GK2-Mod-Manager",
-  "version": "0.3.5",
-  "commit": "0c6e2bc1ab9b744af10a3776f46646dc2c951edb",
-  "notes": "Live Sync: Honey 0.1.1 alpha i Smart Stock 0.1.6 alpha — progi 50%, rzadsze kontrole, bezpieczna aktualizacja Honey i Smart Stock z kopią starego DLL. Po restarcie kliknij Live Sync. Kompilacja modów i test w grze na Windows wymagane.",
+  "version": "0.3.6",
+  "commit": "1a79db5502239c01404c7a731c277dd720a945fb",
+  "notes": "Własne logo Managera — Własny PNG, potwierdź domyślne logo. Oryginalny plik pozostaje lokalny i jest wczytywany przy starcie; SaveIcon.png nadal dostępny. Obraz PNG nie jest dołączony do aktualizacji. Bez zmian w grze i modach.",
   "files": [
     {
       "path": "manager_version.py",
-      "blob": "242384d342f4276b0f17669dba5ba62b63668688",
+      "blob": "8f0e9fefca484346410b1c21ba3f7187c56bcc62",
       "size": 95
     },
     {
@@ -23,8 +23,8 @@
     },
     {
       "path": "gui.py",
-      "blob": "ba51eb371c291cd3a7c15f4d0db49ade0af6f8e0",
-      "size": 28343
+      "blob": "fce5987994b00525dba6a5ced5ec43b5fafb4143",
+      "size": 29897
     },
     {
       "path": "menu.py",
@@ -67,6 +67,11 @@
       "size": 1112
     },
     {
+      "path": "manager_logo.py",
+      "blob": "5b2fafe45bf527fe3f24a3f646323901c9626345",
+      "size": 2013
+    },
+    {
       "path": "catalog.json",
       "blob": "29bbf435ba89e7783c179beb6d07a8166d8e9635",
       "size": 13830
@@ -103,8 +108,8 @@
     },
     {
       "path": "README.md",
-      "blob": "497d4cd2008d9a7091d31bd23c5ee5f41afafcf2",
-      "size": 42795
+      "blob": "e0abb2af663c5b2f0f36039736bace0a9c5c9755",
+      "size": 43615
     }
   ]
 }
