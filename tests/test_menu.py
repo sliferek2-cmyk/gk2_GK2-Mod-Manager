@@ -28,12 +28,12 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(self.mods['zombie-guild']['guid'],'pl.gk2.zombieguild')
         self.assertEqual(self.mods['zombie-guild']['assembly'],'GK2.ZombieGuild')
         engineer = self.mods['zombie-engineer']
-        self.assertEqual(engineer['version'], '0.3.0')
+        self.assertEqual(engineer['version'], '0.4.0')
         self.assertEqual(engineer['guid'], 'pl.gk2.zombieengineer')
         self.assertEqual(engineer['assembly'], 'GK2.ZombieEngineer')
         self.assertEqual(engineer['repo'], 'gk2_zombiinzyn')
         self.assertEqual({f['path'] for f in engineer['files'] if f['path'].endswith('.cs')},
-                         {'src/ZombieEngineer.cs', 'src/Deliveries.cs', 'src/Porters.cs'})
+                         {'src/ZombieEngineer.cs', 'src/Deliveries.cs', 'src/Porters.cs', 'src/Leaves.cs'})
         self.assertIn('Install.ps1', {f['path'] for f in engineer['files']})
 
     def test_itemsarea_status(self):

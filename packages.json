@@ -451,26 +451,26 @@
     {
       "id": "zombie-engineer",
       "repo": "gk2_zombiinzyn",
-      "commit": "992fd5de5a0591b1057901f4d9a18d6387a64dab",
+      "commit": "b4319b70e018429ebe9e3d53a85413af29a31234",
       "name": "Zombie Engineer F9 (alpha)",
-      "version": "0.3.0",
-      "description": "F9 • Wolni tragarze dowożą brakujące składniki między strefami tej samej mapy, np. winogrona z winnicy do piwnicy. Dostawcy obsługują własną strefę. Wyznacz inżyniera w F9. Obie opcje są domyślnie włączone. Tylko gra jednoosobowa. Wersja alpha, zalecana kopia zapisu.",
+      "version": "0.4.0",
+      "description": "F9 • Nadwyżki liści na węgiel, torf i czysty papier. Wybierz własny zapas liści lub limit z F6, proporcje i limity produktów. Przetwarzanie włączasz sam w F9 → Nadwyżki. Dostawcy lokalni i tragarze między strefami pozostają dostępni. Tylko gra jednoosobowa. Wersja alpha, zalecana kopia zapisu.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "d6ac7ce7dc7c2728e2711c7dfd0135b66031d9d2",
-          "size": 9421
+          "blob": "db9cab59088c2b82abc50d59618ab053130e5144",
+          "size": 9456
         },
         {
           "path": "README.md",
-          "blob": "53456792cb2a4457a44b3f6daeb7ac2b903eab17",
-          "size": 14163
+          "blob": "a458113ee99db05119e64b4d10207a85c28759ce",
+          "size": 17590
         },
         {
           "path": "TESTY.md",
-          "blob": "265c1c1308c56b89924bf2bb7c993aea62a178f0",
-          "size": 8363
+          "blob": "ea5629c5e31f4a5502e8c0fe98b31703d4562336",
+          "size": 10083
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -479,18 +479,23 @@
         },
         {
           "path": "src/Deliveries.cs",
-          "blob": "fd5f50c938ffb6c1cb1e5e814897ce2c91fbb975",
-          "size": 29709
+          "blob": "43f0e9c7be1628f89eb3d8e9cf09a6d30cbb63f1",
+          "size": 29907
+        },
+        {
+          "path": "src/Leaves.cs",
+          "blob": "3345c0e6907e5351ab6b3df79e6b47059e56bc39",
+          "size": 25085
         },
         {
           "path": "src/Porters.cs",
-          "blob": "5300bd049ebdd3d6cea416bd32c9882898753cfd",
-          "size": 25398
+          "blob": "0b57ceb2821078bef34af990a175ab376a772222",
+          "size": 25120
         },
         {
           "path": "src/ZombieEngineer.cs",
-          "blob": "8e62396a981797ad8dd99acca026b19f087b2362",
-          "size": 90318
+          "blob": "b958bf680693ce5a3316d5b140430e34483442fb",
+          "size": 90626
         }
       ],
       "guid": "pl.gk2.zombieengineer",
@@ -500,7 +505,8 @@
         "0.1.1",
         "0.1.2",
         "0.1.3",
-        "0.2.0"
+        "0.2.0",
+        "0.3.0"
       ]
     }
   ]
