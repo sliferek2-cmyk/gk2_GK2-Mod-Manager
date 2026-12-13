@@ -14,7 +14,6 @@ import webbrowser
 import manager
 import menu
 import game_launch
-import save_icon
 import manager_logo
 import self_update
 from manager_version import VERSION
@@ -141,11 +140,9 @@ class Window:
         self.button(gbar,'‹',lambda:self.show_image(-1)).pack(side='left')
         self.button(gbar,'Pokaż screeny',lambda:self.show_image(0),primary=True).pack(side='left',fill='x',expand=True,padx=8)
         self.button(gbar,'›',lambda:self.show_image(1)).pack(side='right')
-        self.gallery_caption=self.label(right,'Obraz z lokalnych plików gry',MUTED,9,False,PANEL,wrap=365)
+        self.gallery_caption=self.label(right,'Logo Managera • wbudowane',MUTED,9,False,PANEL,wrap=365)
         self.gallery_caption.pack(anchor='w',padx=14,pady=(8,1))
-        default_bar=tk.Frame(right,bg=PANEL);default_bar.pack(fill='x',padx=14,pady=(4,4))
-        self.button(default_bar,'Przywróć logo',self.load_default_image,primary=True).pack(side='left',fill='x',expand=True)
-        self.button(default_bar,'SaveIcon.png',self.load_save_icon).pack(side='right',padx=(8,0))
+        self.button(right,'Przywróć logo',self.load_default_image,primary=True).pack(fill='x',padx=14,pady=(4,4))
         gallery_links=tk.Frame(right,bg=PANEL);gallery_links.pack(fill='x',padx=14,pady=(4,10))
         self.button(gallery_links,'Galeria wydawcy',lambda:webbrowser.open(SCREEN_SOURCE)).pack(side='left',fill='x',expand=True)
         self.button(gallery_links,'Własny PNG',self.local_image).pack(side='right',padx=(8,0))
@@ -317,41 +314,26 @@ class Window:
             finally:self.events.put(('done',refresh))
         threading.Thread(target=work,daemon=True).start()
 
-    def display_logo(self, image):
-        """Show the saved Manager logo and retain the Tk image reference."""
+    def display_logo(self, image, custom=True):
+        """Display a bundled or user-saved Manager logo and retain its Tk reference."""
         self.image = image
         self.gallery.configure(image=self.image, text='', height=0)
-        self.gallery_caption.configure(text='Logo Managera • lokalny PNG')
+        self.gallery_caption.configure(text='Logo Managera • własny PNG' if custom else 'Logo Managera • wbudowane')
 
     def load_default_image(self):
-        """Prefer the saved Manager logo; fall back to the original game preview."""
+        """Restore the selected local logo or the bundled artwork without reading the game."""
         if self.loading_image:
             self.write('Najpierw zakończ wczytywanie podglądu.\n')
             return
         try:
-            self.display_logo(manager_logo.load_preview(self.tk, ROOT))
-            self.write('Podgląd: wczytano '+manager_logo.LOGO_NAME+'\n')
-            return
-        except FileNotFoundError:
-            pass
+            image, custom = manager_logo.load_default_preview(self.tk, ROOT)
+            self.display_logo(image, custom)
+            self.write('Podgląd: wczytano '+(manager_logo.LOGO_NAME if custom else 'wbudowane logo Managera')+'\n')
         except Exception as exc:
+            self.image = None
+            self.gallery.configure(image='', text='Nie można wczytać logo Managera.', height=5)
+            self.gallery_caption.configure(text='Logo niedostępne')
             self.write('Logo Managera: '+str(exc)+'\n')
-        self.load_save_icon()
-
-    def load_save_icon(self):
-        if self.loading_image:
-            self.write('Najpierw zakończ wczytywanie podglądu.\n')
-            return
-        try:
-            self.image=save_icon.load_preview(self.tk,self.game)
-            self.gallery.configure(image=self.image,text='',height=0)
-            self.gallery_caption.configure(text='SaveIcon.png • lokalny plik gry')
-            self.write('Podgląd: wczytano '+str(save_icon.RELATIVE_PATH)+'\n')
-        except Exception as exc:
-            self.image=None
-            self.gallery.configure(image='',text='Nie można wczytać SaveIcon.png.\nSprawdź folder StreamingAssets gry.',height=5)
-            self.gallery_caption.configure(text='Brak lokalnego podglądu')
-            self.write('SaveIcon.png: '+str(exc)+'\n')
 
     def local_image(self):
         """Show a temporary PNG/GIF or persist a PNG as the default after consent."""

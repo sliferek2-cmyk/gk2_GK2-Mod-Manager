@@ -1,4 +1,6 @@
 """Tests for the persistent local logo and its actual Tk decoding."""
+import base64
+import hashlib
 import struct
 import tempfile
 import tkinter as tk
@@ -7,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import manager_logo
+from manager_logo_asset import DEFAULT_PNG_BASE64
 
 
 class ManagerLogoTests(unittest.TestCase):
@@ -93,6 +96,43 @@ class ManagerLogoTests(unittest.TestCase):
                 manager_logo.store_logo(tk, self.source, self.root_dir)
         self.assertEqual(self.target.read_bytes(), data)
         self.assertEqual(list(self.root_dir.glob('.manager-logo-*.tmp')), [])
+
+
+    def test_bundled_asset_bytes(self):
+        """Verify the generated artwork, dimensions and exact PNG digest."""
+        data = base64.b64decode(DEFAULT_PNG_BASE64, validate=True)
+        self.assertEqual(data[:16], manager_logo.PNG_HEADER)
+        self.assertEqual(struct.unpack('>II', data[16:24]), (720, 240))
+        self.assertEqual(hashlib.sha256(data).hexdigest(),
+                         'c982e2af5b344a7e8af538490567637e306bbab238fb8e698d9953248c327f1c')
+
+    def test_builtin_preview_without_game_or_local_file(self):
+        """Decode the bundled artwork using real Tk without filesystem writes."""
+        self.real_tk()
+        image = manager_logo.load_builtin_preview(tk)
+        self.assertEqual((image.width(), image.height()), (360, 120))
+        preferred, custom = manager_logo.load_default_preview(tk, self.root_dir)
+        self.assertFalse(custom)
+        self.assertEqual(preferred.get(180, 60), image.get(180, 60))
+        self.assertEqual(list(self.root_dir.iterdir()), [])
+
+    def test_default_preview_preserves_custom_override(self):
+        """Keep a consciously saved user logo instead of silently replacing it."""
+        data = self.png()
+        manager_logo.store_logo(tk, self.source, self.root_dir)
+        image, custom = manager_logo.load_default_preview(tk, self.root_dir)
+        self.assertTrue(custom)
+        self.assertEqual(image.get(0, 0), (18, 52, 86))
+        self.assertEqual(self.target.read_bytes(), data)
+
+    def test_corrupt_custom_falls_back_to_builtin(self):
+        """An invalid custom PNG must not prevent startup or be overwritten."""
+        data = self.png()[:24]
+        self.target.write_bytes(data)
+        image, custom = manager_logo.load_default_preview(tk, self.root_dir)
+        self.assertFalse(custom)
+        self.assertEqual((image.width(), image.height()), (360, 120))
+        self.assertEqual(self.target.read_bytes(), data)
 
 
 if __name__ == '__main__':

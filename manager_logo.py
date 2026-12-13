@@ -1,9 +1,11 @@
-"""Local, persistent Manager logo; no network or changes to game files."""
+"""Bundled and optional local Manager logos, without accessing game files."""
 import base64
 import os
 from pathlib import Path
 import struct
 import tempfile
+
+from manager_logo_asset import DEFAULT_PNG_BASE64
 
 LOGO_NAME = 'manager-logo.png'
 MAX_BYTES = 16 * 1024 * 1024
@@ -36,6 +38,20 @@ def preview(tk, data, max_width=365, max_height=350):
 def load_preview(tk, root):
     """Load the local logo next to the Manager, not from the game."""
     return preview(tk, read_png(Path(root) / LOGO_NAME))
+
+
+
+def load_builtin_preview(tk):
+    """Decode the bundled PNG from the verified Manager update package."""
+    return preview(tk, base64.b64decode(DEFAULT_PNG_BASE64, validate=True))
+
+
+def load_default_preview(tk, root):
+    """Prefer a deliberately saved local override, otherwise the bundled logo."""
+    try:
+        return load_preview(tk, root), True
+    except (OSError, ValueError, tk.TclError):
+        return load_builtin_preview(tk), False
 
 
 def store_logo(tk, source, root):

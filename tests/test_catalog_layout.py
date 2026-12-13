@@ -1,5 +1,6 @@
 """Real Tk layout checks without network access or a game installation."""
 from pathlib import Path
+import tempfile
 import tkinter as tk
 from tkinter import ttk
 import unittest
@@ -18,7 +19,10 @@ class CatalogLayoutTests(unittest.TestCase):
         self.addCleanup(root.destroy)
         root.tk.call('tk', 'scaling', dpi / 72)
         packages = menu.load_packages(menu.CATALOG)
-        with patch.object(gui.Window, 'refresh'), patch.object(gui.Window, 'load_save_icon'), \
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.manager_root = Path(temp.name)
+        with patch.object(gui, 'ROOT', self.manager_root), patch.object(gui.Window, 'refresh'), \
                 patch.object(root, 'after'):
             window = gui.Window(tk, ttk, None, root, Path('GK2'), packages)
         window.variant.configure(text='QuickSave v2 + Water Fix (GK2 Fixes)')
@@ -92,3 +96,18 @@ class CatalogLayoutTests(unittest.TestCase):
         self.actions(window)
         self.assertTrue(window.tree.bbox('zombie-engineer'))
         self.assertIsNotNone(window.description.dlineinfo('1.0'))
+
+    def test_bundled_logo_at_start_without_game(self):
+        """The real window starts with its bundled logo and restores it without game files."""
+        window = self.make_window()
+        self.assertEqual((window.image.width(), window.image.height()), (360, 120))
+        self.assertEqual(window.gallery_caption['text'], 'Logo Managera • wbudowane')
+        self.assertFalse(hasattr(window, 'load_save_icon'))
+        self.assertEqual(list(self.manager_root.iterdir()), [])
+        window.gallery.configure(image='', text='Temporary preview', height=5)
+        with patch.object(gui, 'ROOT', self.manager_root):
+            window.load_default_image()
+        self.assertEqual((window.image.width(), window.image.height()), (360, 120))
+        self.assertEqual(window.gallery_caption['text'], 'Logo Managera • wbudowane')
+        self.assertEqual(window.gallery['text'], '')
+        self.assertEqual(list(self.manager_root.iterdir()), [])
