@@ -1,4 +1,4 @@
-# GK2 Mod Manager v0.2.1
+# GK2 Mod Manager v0.3.4
 
 Centralny katalog, instalator i narzędzie diagnostyczne do Graveyard Keeper 2 na Windows. Nie jest modem BepInEx. Weryfikacja gry działa wyłącznie w trybie odczytu. Instalacje są uruchamiane tylko po wybraniu konkretnego pakietu i potwierdzeniu przez użytkownika. Nie wymaga dodatków do Pythona ani administratora. Internet jest potrzebny przy pobieraniu Pythona, zatwierdzonego pakietu lub opcjonalnych screenshotów. Nie uruchamiamy kodu z dowolnych repozytoriów ani nie pobieramy bibliotek gry.
 
@@ -247,10 +247,16 @@ Nowy osobny mod [Zombie Engineer](https://github.com/sliferek2-cmyk/gk2_zombiinz
 
 ## Live Sync • Zombie Engineer F9 0.4.0 alpha
 
-Zrób kopię zapisu, zamknij grę i GOG Galaxy. W Managerze 0.3.3 kliknij **Live Sync • GitHub**, wybierz **Zombie Engineer F9 (alpha)** i kliknij **Aktualizuj wybrany mod**. Obsługiwane są wersje 0.1.0–0.1.3, 0.2.0 i 0.3.0. Manager zachowuje konfigurację i przenosi poprzedni DLL do `mody/_kopie_pluginow/`.
+Zrób kopię zapisu, zamknij grę i GOG Galaxy. W Managerze 0.3.3 lub nowszym kliknij **Live Sync • GitHub**, wybierz **Zombie Engineer F9 (alpha)** i kliknij **Aktualizuj wybrany mod**. Obsługiwane są wersje 0.1.0–0.1.3, 0.2.0 i 0.3.0. Manager zachowuje konfigurację i przenosi poprzedni DLL do `mody/_kopie_pluginow/`.
 
 [Wersja 0.4.0](https://github.com/sliferek2-cmyk/gk2_zombiinzyn/tree/b4319b70e018429ebe9e3d53a85413af29a31234) dodaje przetwarzanie nadwyżek liści. Ta funkcja jest domyślnie wyłączona. W grze jednoosobowej wyznacz inżyniera w **F9 → Wybór inżyniera**, następnie otwórz **F9 → Nadwyżki**, zaznacz **Przetwarzaj liście w tle** i kliknij **Zapisz ustawienia**.
 
 - Wybierz zapas liści (domyślnie 500) lub próg z F6. Brak aktywnego dodatniego limitu liści wstrzymuje przetwarzanie w trybie F6.
 - Ustaw proporcje partii i limity dla węgla, torfu i czystego papieru. Gdy kolejna partia przekroczyłaby limit, inżynier przechodzi do pozostałych produktów. Aktywne limity F6 nadal obowiązują.
 - Dostawcy obsługują własną strefę, a tragarze mogą dostarczać składniki między strefami jednej mapy. Obie funkcje pozostają dostępne niezależnie od przetwarzania liści.
+
+## Manager 0.3.4 — stałe miejsce na przyciski instalacji
+
+Opis wybranego moda zawija się do szerokości panelu i ma własne przewijanie. Oba rzędy przycisków pod opisem zachowują pełną wysokość. Przy małej wysokości okna i dużych czcionkach Manager chowa ozdobny nagłówek, aby zostawić miejsce na listę modów. Ścieżka do gry pozostaje widoczna.
+
+W wersji 0.3.3 zamknij dodatkowe okna Managera i kliknij **Live Sync • GitHub**. Po zakończeniu sprawdzania kliknij **Manager 0.3.4 — aktualizuj** i potwierdź restart. Aktualizacja interfejsu nie wymaga ponownej instalacji modów.
