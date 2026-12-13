@@ -15,8 +15,8 @@ class MenuTests(unittest.TestCase):
         self.mods={p['id']:p for p in self.packages}
 
     def test_catalog(self):
-        self.assertEqual(len(self.packages),11)
-        self.assertEqual(len(self.mods),11)
+        self.assertEqual(len(self.packages),12)
+        self.assertEqual(len(self.mods),12)
         self.assertEqual(self.mods['smart-stock']['version'],'0.1.5')
         self.assertEqual(self.mods['smart-porters']['version'],'0.1.0')
         self.assertEqual(self.mods['city-shop-markers']['version'],'0.1.3')
@@ -35,6 +35,29 @@ class MenuTests(unittest.TestCase):
         self.assertEqual({f['path'] for f in engineer['files'] if f['path'].endswith('.cs')},
                          {'src/ZombieEngineer.cs', 'src/Deliveries.cs', 'src/Porters.cs', 'src/Leaves.cs', 'src/EngineerList.cs'})
         self.assertIn('Install.ps1', {f['path'] for f in engineer['files']})
+
+    def test_honey_live_sync_and_installation(self):
+        p = self.mods['honey']
+        self.assertEqual((p['repo'], p['version'], p['guid'], p['assembly']),
+                         ('gk2_honey', '0.1.0', 'pl.gk2.honey', 'GK2.Honey'))
+        self.assertEqual({f['path'] for f in p['files']},
+                         {'Install.ps1', 'README.md', 'Zbuduj-i-zainstaluj.cmd', 'src/Harvest.cs', 'src/Honey.cs'})
+        data = dict(catalog=manager.LOCAL_CAT, packages=dict(packages=self.packages), repos=['gk2_honey'])
+        self.assertEqual(menu.live_sync.discovered(data), [])
+        sha = menu.VERSIONS['c2']
+        with tempfile.TemporaryDirectory() as td:
+            game = Path(td)
+            self.assertFalse(menu.status(game, p, sha, [], [])[1])
+            core = game/'BepInEx/core'
+            core.mkdir(parents=True)
+            for name in ('BepInEx.dll', '0Harmony.dll'):
+                (core/name).touch()
+            self.assertFalse(menu.status(game, p, menu.VERSIONS['original'], [], [])[1])
+            self.assertEqual(menu.status(game, p, sha, [], []), ('DOSTEPNY', True))
+            rec = dict(role='plugins', path='BepInEx/plugins/GK2.Honey/GK2.Honey.dll',
+                       assembly=p['assembly'], plugins=[dict(guid=p['guid'], version=p['version'])], sha256='x')
+            self.assertEqual(menu.status(game, p, sha, [rec], []), ('ZAINSTALOWANY', False))
+            self.assertFalse(menu.status(game, p, sha, [rec, dict(rec, path='BepInEx/plugins/copy.dll')], [])[1])
 
     def test_itemsarea_status(self):
         p=self.mods['itemsarea'];sha=menu.VERSIONS['c2']

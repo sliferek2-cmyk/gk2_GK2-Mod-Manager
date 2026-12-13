@@ -514,6 +514,44 @@
         "0.3.0",
         "0.4.0"
       ]
+    },
+    {
+      "id": "honey",
+      "repo": "gk2_honey",
+      "commit": "5a9e802f86d57162775898aeb0e29f971ab4c2a1",
+      "name": "GK2 Honey (alpha)",
+      "version": "0.1.0",
+      "description": "Ogrodnik z winnicy zbiera miód i wosk, gdy nie ma zleceń przy uprawach. Plony trafiają do wspólnych skrzyń winnicy. Uwzględnia limity F6. Działa samodzielnie w grze jednoosobowej. Zalecana kopia zapisu.",
+      "kind": "bepinex",
+      "files": [
+        {
+          "path": "Install.ps1",
+          "blob": "be524ec65cbcb2dfb113b121cc1bdef9d36f9233",
+          "size": 9140
+        },
+        {
+          "path": "README.md",
+          "blob": "601bb8d1c28ebc6edd189797e99806a9dcd36c69",
+          "size": 4353
+        },
+        {
+          "path": "Zbuduj-i-zainstaluj.cmd",
+          "blob": "8416ca241a47e180a3f8bae892f74426f7fd37e8",
+          "size": 242
+        },
+        {
+          "path": "src/Harvest.cs",
+          "blob": "25ffcd79cfaf277f6e9d88e21c1763a1bd35e5bb",
+          "size": 6342
+        },
+        {
+          "path": "src/Honey.cs",
+          "blob": "de0c714dd2e5506c03e2ad1ac0f20a91fe30be40",
+          "size": 14987
+        }
+      ],
+      "guid": "pl.gk2.honey",
+      "assembly": "GK2.Honey"
     }
   ]
 }

@@ -71,12 +71,21 @@
     "DeliveryOrder::IsStaleWorkbenchDelivery": [
       "b83636e98b5049a3a1aef6a872a632fd7ffb28fb8a63c7705e192756f9ed8cf3"
     ],
+    "GameSave::PrepareToSave": [
+      "12ccda86c37a4fd02f1ee4777d4ba3f36997cf9771f6992b98c19536cc0333e9"
+    ],
     "GatherOrder::CanBeTakenBy": [
       "aea59f79b34db815062cfb06e2e4802d6ed9472a29835b6f278c75d0cd8dc933"
     ],
     "Inventory::AddItemToInventory": [
       "1bea67c08e6053809cf9d698124d987cab617947eecedca2265b2885f6f42d9b",
       "1d3d569a2c8e8f810651990023ab773d12c0f3d27c25f4f858c88a98d1a27577"
+    ],
+    "Inventory::CanAddItemsToInventory": [
+      "1cb38b3c99cf220fd41cc2e1aa7a78e5c1185009be0edfc645c9b1e59e2b3f13",
+      "374bbcdd9d3215aeab9f4d34f574fe598a56fc404b2db0fcbdedefbe28c596c8",
+      "9a3f098119cf0002e9d2978bf51c9721c78486367cb6a2a953677f61f4feb5a3",
+      "f0a765099a33728bff58d888d7721e42490dfa90cf0fcb70663ea1f7563ff22b"
     ],
     "Inventory::NotifyItemsAdded": [
       "635b8d2fa409c1a0a5ae4cabb5d95b28cc43ccf8fe173c17388f30984ee2ac7d"
@@ -137,6 +146,10 @@
       "5db3f30acecbb8577e3fef6f60a499ff2df04f7d58a93f323af23aba33992679",
       "bc04e6e3d92acfde46d968e8de8df0dc1c10b76476b46011ae94ff78a7cde04b"
     ],
+    "MultiInventory::CanAddItems": [
+      "378f9fb8733dd87aaa47419f8c0714bf6f2b13343d817c946bf4960c5bede52d",
+      "b2cc765df66cc78e1c56cfa5a0a75170d85ce3a26630251d62dcc52e346ba7e8"
+    ],
     "MultiInventory::HasItemsById": [
       "434b84f3854a3ace83a2f69b471c6e9d9a1ecee91514c9fc55d2332f8864adfe",
       "78fec7ab2c842067c338070cf51fdac7af5055c516ff55aba9ef4520ba826d4d",
@@ -176,6 +189,13 @@
     "WgoData::GetCraftableMultiInventory": [
       "dc6c8fbc27d29d7a98b98e0d20c9e095e47793755bfcdf5baaa141ef17497d1a"
     ],
+    "WgoData::MakeDrop": [
+      "c44e6d6f673133fdc1e4deab723065ec0e4670bcc3f9297a4beb15a1dbbc3f6f",
+      "f1a5059cd0f45eb27aa602df30ab7f96e8b94766fed54fe165dc5f4e53d64a4a"
+    ],
+    "WgoData::RunLogicsAfterDeath": [
+      "ff015418d832adc7baa93b7d528776e6bad250998f0bbc64a5bfa607b6b4a61a"
+    ],
     "WgoData::get_Inventory": [
       "af8b359070bf04a5854d7932a808a7a94f54002ac51df4df9e61907bdc76eb76"
     ],
@@ -207,8 +227,23 @@
     "WorldZoneData::CountItemsOnTownPalettes": [
       "b0d1a6067fd0476cd0c8b8025b0e4984fe2d3d5b8b3a597d24f778983dc8c9e1"
     ],
+    "WorldZoneData::FindOrder": [
+      "c222cb49af37fc514ce6f1a7a59e49cfd16d0e8f560a16b0faf66d7b4f9abf54"
+    ],
     "WorldZoneData::GetOrderForCaretaker": [
       "6683bca652e02a682a4836479e7e58bf8815599a7903229bf5aea3749c8cffb4"
+    ],
+    "WorldZoneData::GetOrderForGardener": [
+      "f75102184b2568ddc0efa04582f7a529dcc1e326aae044e72798d0fceea3ff3c"
+    ],
+    "WorldZoneData::IsOrderSuspended": [
+      "92ba50fb025dd1e8a6a945f5aaff4f2727ba131c76b6e158b679a82ea647a956"
+    ],
+    "WorldZoneData::PlaceNewOrder": [
+      "2771d229987dbbe32cce6e98a57a6ca5db1fe52eee5e13c8e4eea4a7b30af604"
+    ],
+    "WorldZoneData::RemoveOrder": [
+      "4bbf145542fdcaffcb4369b03d9d4e4d50269b244063e922b612aca3253d70d9"
     ],
     "WorldZoneData::SetMultiInventorySuspended": [
       "2c3a333ee913cfa4a46c971bb327719f34b5c3e7fbd55b61dedc26e6c818cd7d"
@@ -216,8 +251,17 @@
     "WorldZoneData::get_MultiInventoryWgoDatas": [
       "016e203a8064b932828b80fd9e8f9a12bbcba717623860b3de40fe4feabad503"
     ],
+    "ZombieHPActivity::CanUseTool": [
+      "341a821a77a6b03cd118ff12f5cd34dfd819925c2e98c58bc6c3f499b16723ab"
+    ],
+    "ZombieHPActivity::IsEnoughMastery": [
+      "cff7e8650bc9b2423bb4b72152ed2a8583a6dd3cfde480d525096a11dc351f8b"
+    ],
     "ZombieHPActivity::UseTool": [
       "9ae2170d7922da7d6c3fab2e1c0f10b7bb01e66c2f38aa4debb1fa6fad4c61d7"
+    ],
+    "ZombieSystemData::GetZombie": [
+      "f0772659b624a6d2bb47bfeb4424ad3881982884d8596e720206f5c5cdfad5ff"
     ],
     "ZombieWgoData::CaretakerTryGetNewOrder": [
       "0194e96801470cf302c9015cefe60b05f34d7dbd0e529abaccd028816858f893"
@@ -236,6 +280,18 @@
     ],
     "ZombieWgoData::FisherFinishFishing": [
       "c51e769329b39d961b0d8b47839aa81147e059ea0f74213651609a5213183d7a"
+    ],
+    "ZombieWgoData::GardenerStopWorkActivity": [
+      "15106a8765e1f0048d23b35c6883143c232b0a412823e888315d58a7a6f05cca"
+    ],
+    "ZombieWgoData::GardenerTryGetNewOrder": [
+      "6fd9ac2325a9d75708d595177eff2be1d27c7fa36eb7b3b38e886e66d2edf49a"
+    ],
+    "ZombieWgoData::GardenerTryPutGardenItemsToMultiInventory": [
+      "a7010510842702217c53aa3a9c4a693d47d55dd4a46c928091002ab6bbef38ba"
+    ],
+    "ZombieWgoData::GardenerTryStartGathering": [
+      "9cb86c9859efd2a0ae44552d8a4f903cfba501950c5b1aa3ff8187fc8b5d033a"
     ],
     "ZombieWgoData::GetPorterRemainingRegularItemsWithStock": [
       "7656e6ddb5d7bfc3603409802fd339b978b632bde68b0bf7ad1da199a5cd078f"
@@ -680,6 +736,105 @@
       "WorldData::GetGameSceneDataById",
       "WorldZoneData::SetMultiInventorySuspended",
       "WorldZoneData::get_MultiInventoryWgoDatas"
+    ],
+    "GK2 Honey": [
+      "GameSave::PrepareToSave",
+      "GatherOrder::.ctor",
+      "GatherOrder::CanBeTakenBy",
+      "GatherOrder::CanOrderBeExecuted",
+      "GatherOrder::ExecuteOrder",
+      "GatherOrder::GetInteractionHint",
+      "GatherOrder::GetStatusIcon",
+      "Inventory::CanAddItemsToInventory",
+      "MultiInventory::CanAddItems",
+      "WgoData::MakeDrop",
+      "WgoData::RunLogicsAfterDeath",
+      "WorldData::GetWgoDataList",
+      "WorldZoneData::CanDeliveryOrderBeTakenOnExecution",
+      "WorldZoneData::CanPlantOrderBeTakenOnExecution",
+      "WorldZoneData::ClearOrders",
+      "WorldZoneData::FindAssignedGardenOrder",
+      "WorldZoneData::FindOrder",
+      "WorldZoneData::FindOrdersByTarget",
+      "WorldZoneData::GetOrderForCaretaker",
+      "WorldZoneData::GetOrderForConveyorTransporter",
+      "WorldZoneData::GetOrderForGardener",
+      "WorldZoneData::HasAssignedGardenOrder",
+      "WorldZoneData::IsOrderSuspended",
+      "WorldZoneData::PlaceNewOrder",
+      "WorldZoneData::RemoveGardenOrdersByTarget",
+      "WorldZoneData::RemoveOrder",
+      "WorldZoneData::RemoveOrdersByTarget",
+      "WorldZoneData::add_OnOrderAdded",
+      "WorldZoneData::add_OnOrderRemoved",
+      "WorldZoneData::get_Orders",
+      "WorldZoneData::remove_OnOrderAdded",
+      "WorldZoneData::remove_OnOrderRemoved",
+      "ZombieHPActivity::.ctor",
+      "ZombieHPActivity::Break",
+      "ZombieHPActivity::CanChangeInsanity",
+      "ZombieHPActivity::CanStartActivity",
+      "ZombieHPActivity::CanUseTool",
+      "ZombieHPActivity::ChangeInsanity",
+      "ZombieHPActivity::ConsumeEnergy",
+      "ZombieHPActivity::GetActionDamage",
+      "ZombieHPActivity::GetEnergyCostPerTick",
+      "ZombieHPActivity::GetInsanityCostPerTick",
+      "ZombieHPActivity::IsEnoughDurability",
+      "ZombieHPActivity::IsEnoughEnergy",
+      "ZombieHPActivity::IsEnoughMastery",
+      "ZombieHPActivity::OnStartActivity",
+      "ZombieHPActivity::Tick",
+      "ZombieHPActivity::Update",
+      "ZombieHPActivity::UseTool",
+      "ZombieHPActivity::add_OnActiveStateChanged",
+      "ZombieHPActivity::get_IsActive",
+      "ZombieHPActivity::get_IsBroken",
+      "ZombieHPActivity::get_WgoData",
+      "ZombieHPActivity::get_WgoUniqueId",
+      "ZombieHPActivity::get_Zombie",
+      "ZombieHPActivity::get_ZombieUniqueId",
+      "ZombieHPActivity::remove_OnActiveStateChanged",
+      "ZombieHPActivity::set_IsActive",
+      "ZombieSystemData::GetZombie",
+      "ZombieWgoData::GardenerAbortWorkBecauseNoShovel",
+      "ZombieWgoData::GardenerCanCarry",
+      "ZombieWgoData::GardenerCargoIsEmpty",
+      "ZombieWgoData::GardenerClearBedWorkerIfMe",
+      "ZombieWgoData::GardenerDepositItems",
+      "ZombieWgoData::GardenerDropCargo",
+      "ZombieWgoData::GardenerGetAnimationStateForWork",
+      "ZombieWgoData::GardenerHandleCraftStatusChange",
+      "ZombieWgoData::GardenerHandleWorkStatusChange",
+      "ZombieWgoData::GardenerIsAnyMultiInventoryWithSpaceForPortableItemExists",
+      "ZombieWgoData::GardenerOnCraftActivityStateChanged",
+      "ZombieWgoData::GardenerOnOrderRemoved",
+      "ZombieWgoData::GardenerOnPathSuccess",
+      "ZombieWgoData::GardenerOnToolChanged",
+      "ZombieWgoData::GardenerOnWorkActivityStateChanged",
+      "ZombieWgoData::GardenerStartCraftActivity",
+      "ZombieWgoData::GardenerStartWorkActivity",
+      "ZombieWgoData::GardenerStopCraftActivity",
+      "ZombieWgoData::GardenerStopWorkActivity",
+      "ZombieWgoData::GardenerTryExecuteDeliveryOrder",
+      "ZombieWgoData::GardenerTryExecuteFinishCraftOrder",
+      "ZombieWgoData::GardenerTryExecuteGatherOrder",
+      "ZombieWgoData::GardenerTryExecutePickUpOrder",
+      "ZombieWgoData::GardenerTryExecutePlantOrder",
+      "ZombieWgoData::GardenerTryExecuteStartCraftOrder",
+      "ZombieWgoData::GardenerTryGetNewOrder",
+      "ZombieWgoData::GardenerTryGetNewOrderFromPrevTargetOrMoveToStation",
+      "ZombieWgoData::GardenerTryGetNewOrderOrMoveToStation",
+      "ZombieWgoData::GardenerTryMoveToCurrentTarget",
+      "ZombieWgoData::GardenerTryMoveToStation",
+      "ZombieWgoData::GardenerTryPutGardenItemsToMultiInventory",
+      "ZombieWgoData::GardenerTryStartGathering",
+      "ZombieWgoData::GardenerTryStartOrderExecutionOrGoToStation",
+      "ZombieWgoData::GardenerTryStartPlanting",
+      "ZombieWgoData::GardenerTryStopOrderExecution",
+      "ZombieWgoData::GardenerTryTakeOrderItemsFromMultiInventory",
+      "ZombieWgoData::GardenerTryTakeSeedsFromMultiInventory",
+      "ZombieWgoData::GardenerUpdateBehaviour"
     ]
   },
   "quicksave_marker": true

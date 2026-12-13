@@ -262,3 +262,9 @@ Ustawienia dostaw i przetwarzania liści z 0.4.0 zostają zachowane. Przy pierws
 Opis wybranego moda zawija się do szerokości panelu i ma własne przewijanie. Oba rzędy przycisków pod opisem zachowują pełną wysokość. Przy małej wysokości okna i dużych czcionkach Manager chowa ozdobny nagłówek, aby zostawić miejsce na listę modów. Ścieżka do gry pozostaje widoczna.
 
 W wersji 0.3.3 zamknij dodatkowe okna Managera i kliknij **Live Sync • GitHub**. Po zakończeniu sprawdzania kliknij **Manager 0.3.4 — aktualizuj** i potwierdź restart. Aktualizacja interfejsu nie wymaga ponownej instalacji modów.
+
+## Live Sync • GK2 Honey 0.1.0 alpha
+
+[GK2 Honey](https://github.com/sliferek2-cmyk/gk2_honey) dodaje automatyczny zbiór miodu i wosku w winnicy. Ogrodnik z łopatą sprawdza ule, gdy jest na stanowisku i gra nie przydzieli mu pracy przy uprawach. Plony trafiają do wspólnych skrzyń winnicy. Mod działa samodzielnie w grze jednoosobowej i uwzględnia limity aktywnego Global Stock Managera F6.
+
+Zrób kopię zapisu, zamknij grę i GOG Galaxy. Wybierz **Live Sync • GitHub → GK2 Honey (alpha) → Zainstaluj wybrany mod**. Wymagane są BepInEx 5, HarmonyX oraz QuickSave v2 + Water Fix (GK2 Fixes). Zbiór jest domyślnie włączony. Ustawienia znajdziesz w pliku `BepInEx/config/pl.gk2.honey.cfg`.

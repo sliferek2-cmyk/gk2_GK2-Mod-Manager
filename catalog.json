@@ -55,6 +55,13 @@
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "Zombie Engineer",
       "config_key": "Enabled"
+    },
+    "pl.gk2.honey": {
+      "name": "GK2 Honey",
+      "version": "0.1.0",
+      "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
+      "group": "GK2 Honey",
+      "config_key": "Enabled"
     }
   },
   "groups": {
@@ -211,6 +218,28 @@
       "Inventory::NotifyItemsAdded",
       "Inventory::NotifyItemsRemoved",
       "ZombieWgoData::get_Name"
+    ],
+    "GK2 Honey": [
+      "WorldZoneData::GetOrderForGardener",
+      "WorldZoneData::IsOrderSuspended",
+      "WorldZoneData::PlaceNewOrder",
+      "WorldZoneData::FindOrder",
+      "WorldZoneData::RemoveOrder",
+      "GatherOrder::CanBeTakenBy",
+      "ZombieSystemData::GetZombie",
+      "ZombieWgoData::GardenerTryGetNewOrder",
+      "ZombieWgoData::GardenerTryStartGathering",
+      "ZombieWgoData::GardenerStopWorkActivity",
+      "ZombieWgoData::GardenerTryPutGardenItemsToMultiInventory",
+      "ZombieHPActivity::UseTool",
+      "ZombieHPActivity::IsEnoughMastery",
+      "ZombieHPActivity::CanUseTool",
+      "WgoData::RunLogicsAfterDeath",
+      "WgoData::MakeDrop",
+      "WorldData::GetWgoDataList",
+      "Inventory::CanAddItemsToInventory",
+      "MultiInventory::CanAddItems",
+      "GameSave::PrepareToSave"
     ]
   },
   "candidate_patterns": {
@@ -222,7 +251,8 @@
     "Global Stock Manager": "^(CraftComponent|CraftElementBase)::.*(start|finish|output|craftable|worker|pause)|^(PlantOrder|GatherOrder)::|^ZombieHPActivity::.*(tool|wgo)|^ZombieWgoData::.*(fisher|gardener.*(gather|plant))|^WorldData::GetWgoDataList$|^Inventory::(NotifyItemsAdded|NotifyItemsRemoved|get_Data)$|^WgoData::get_Inventory$|^Item::get_(Inventory|Count)$",
     "gk2_itemsarea": "^(?:BuildManager::OpenBuildingWindow|BuildManager::EnableBuildMode|BuildManager::Disable|BuildManager::TryEnable|WgoData::GetCraftableMultiInventory|WorldZoneData::get_MultiInventoryWgoDatas|WorldZoneData::SetMultiInventorySuspended|WorldData::GetGameSceneDataById|MultiInventory::\\.ctor|MultiInventory::HasItemsById|MultiInventory::RemoveItems|MultiInventory::Add|WgoData::get_Inventory|Inventory::get_Data|CraftElementBase::RemoveCraftRequirements|CraftInteractionHandler::Interact|WgoData::get_Worker|AutoCrafterOrderPlacer::IsOperatedByZombie|CraftComponent::get_IsAutoCraftable|UIBuildingWindow::Redraw|BuildController::EnableBuildMode|WgoDataExtensions::TryGetNearestBuilderWorldZone|WgoDataExtensions::IsBuilderForWorldZone|WgoExtensions::IsBuilderForWorldZone|BuildingDef::GetBuildingsInBuilder)$",
     "Gildia Zombiaków": "^(ZombieSystemData|ZombieWgoData)::.*(zombie|name|level|state|idle|work|order|skull|corpse|body|collar)",
-    "Zombie Engineer": "^(ZombieSystemData|ZombieWgoData|CraftComponent|CraftElementBase|CraftDefBase|NeedItemData)::.*(zombie|state|craft|need|worker|start|finish|pause|group)|^LazyExpression::EvaluateInt$|^WorldZoneData::get_MultiInventoryWgoDatas$|^WgoData::get_Inventory$|^ZombieWgoData::.*caretaker|^(DeliveryOrder|OrderBase|WorldZoneData)::.*(delivery|order|caretaker)|^WorldData::GetWgoData(List)?$|^Inventory::(get_Data|AddItemToInventory)$|^Item::(GetTotalCountInInventory|CanAddItemCountToInventory)$|^ZombieWgoData::.*porter|^Inventory::RemoveItemById$|^MovementComponent::(StartPath|ForceStop)$|^GdPointsData::GetGDPointDataById$|^GameSave::PrepareToSave$|^MainGame::get_IsGamePaused$|^Inventory::NotifyItems(Added|Removed)$|^ZombieWgoData::get_Name$"
+    "Zombie Engineer": "^(ZombieSystemData|ZombieWgoData|CraftComponent|CraftElementBase|CraftDefBase|NeedItemData)::.*(zombie|state|craft|need|worker|start|finish|pause|group)|^LazyExpression::EvaluateInt$|^WorldZoneData::get_MultiInventoryWgoDatas$|^WgoData::get_Inventory$|^ZombieWgoData::.*caretaker|^(DeliveryOrder|OrderBase|WorldZoneData)::.*(delivery|order|caretaker)|^WorldData::GetWgoData(List)?$|^Inventory::(get_Data|AddItemToInventory)$|^Item::(GetTotalCountInInventory|CanAddItemCountToInventory)$|^ZombieWgoData::.*porter|^Inventory::RemoveItemById$|^MovementComponent::(StartPath|ForceStop)$|^GdPointsData::GetGDPointDataById$|^GameSave::PrepareToSave$|^MainGame::get_IsGamePaused$|^Inventory::NotifyItems(Added|Removed)$|^ZombieWgoData::get_Name$",
+    "GK2 Honey": "^(?:WorldZoneData::.*Order.*|GatherOrder::.*|ZombieSystemData::GetZombie|ZombieWgoData::Gardener.*|ZombieHPActivity::.*|WgoData::(?:MakeDrop|RunLogicsAfterDeath)|WorldData::GetWgoDataList|Inventory::CanAddItemsToInventory|MultiInventory::CanAddItems|GameSave::PrepareToSave)$"
   },
   "notes_patterns": {
     "Smart Stock": "restock|replenish|caretaker|firewood|fuel|log storage|wood storage|uzupeln|uzupełn|opalu|opału|kłod|klod|coal|wegiel|węgiel",
@@ -233,6 +263,7 @@
     "Global Stock Manager": "global stock|stock limit|production cap|production limit|limit produkcji|zapas|zbior|zbiór|dyni|\\bF6\\b",
     "gk2_itemsarea": "itemsarea|multi.?inventory|shared storage|storage area|magazyn|inkwizycj|inquisition|\\bF8\\b",
     "Gildia Zombiaków": "gildia|zombie guild|zombiak|\\bF7\\b",
-    "Zombie Engineer": "zombie engineer|zombie inżynier|inżynier produkcji|\\bF9\\b|zombie supplier|caretaker|stacj. dostawc|dostaw. składnik|tragarz|porter station|porters?|winnic|nadwyżk. liści|leaf recycling|zombie.name|imi[oę].*zombi"
+    "Zombie Engineer": "zombie engineer|zombie inżynier|inżynier produkcji|\\bF9\\b|zombie supplier|caretaker|stacj. dostawc|dostaw. składnik|tragarz|porter station|porters?|winnic|nadwyżk. liści|leaf recycling|zombie.name|imi[oę].*zombi",
+    "GK2 Honey": "gk2[_ ]honey|beehive|apiary|beeswax|honey|miód|miodu|wosk|pasiek|pszczo|ogrodnik|\\bul(?:a|e|i|ach|em|om)?\\b"
   }
 }

@@ -13,7 +13,11 @@ class ManagerTests(unittest.TestCase):
         ref=manager.read_reference(manager.ROOT/'reference.json')
         self.assertIn(ref['sha256'],manager.CAT['variants'])
         self.assertTrue(all(ref['methods'].values()))
-        self.assertEqual(len(ref['methods']),78)
+        self.assertEqual(len(ref['methods']),95)
+        honey = manager.CAT['groups']['GK2 Honey']
+        self.assertTrue(all(ref['methods'].get(key) for key in honey))
+        self.assertTrue(set(honey) <= set(ref['candidates']['GK2 Honey']))
+        self.assertIn('WorldZoneData::GetOrderForGardener', honey)
         group='Global Stock Manager'
         self.assertEqual(len(manager.CAT['groups'][group]),19)
         self.assertTrue(all(ref['methods'].get(key) for key in manager.CAT['groups'][group]))
