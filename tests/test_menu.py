@@ -15,8 +15,8 @@ class MenuTests(unittest.TestCase):
         self.mods={p['id']:p for p in self.packages}
 
     def test_catalog(self):
-        self.assertEqual(len(self.packages),10)
-        self.assertEqual(len(self.mods),10)
+        self.assertEqual(len(self.packages),11)
+        self.assertEqual(len(self.mods),11)
         self.assertEqual(self.mods['smart-stock']['version'],'0.1.5')
         self.assertEqual(self.mods['smart-porters']['version'],'0.1.0')
         self.assertEqual(self.mods['city-shop-markers']['version'],'0.1.3')
@@ -27,6 +27,14 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(self.mods['zombie-guild']['version'],'0.1.5')
         self.assertEqual(self.mods['zombie-guild']['guid'],'pl.gk2.zombieguild')
         self.assertEqual(self.mods['zombie-guild']['assembly'],'GK2.ZombieGuild')
+        engineer = self.mods['zombie-engineer']
+        self.assertEqual(engineer['version'], '0.2.0')
+        self.assertEqual(engineer['guid'], 'pl.gk2.zombieengineer')
+        self.assertEqual(engineer['assembly'], 'GK2.ZombieEngineer')
+        self.assertEqual(engineer['repo'], 'gk2_zombiinzyn')
+        self.assertEqual({f['path'] for f in engineer['files'] if f['path'].endswith('.cs')},
+                         {'src/ZombieEngineer.cs', 'src/Deliveries.cs'})
+        self.assertIn('Install.ps1', {f['path'] for f in engineer['files']})
 
     def test_itemsarea_status(self):
         p=self.mods['itemsarea'];sha=menu.VERSIONS['c2']

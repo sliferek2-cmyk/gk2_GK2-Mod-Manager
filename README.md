@@ -244,3 +244,9 @@ Rzemieślnik może pracować w miejscu. Mod odczytuje teraz przypisaną konkretn
 ## Manager 0.3.3 — Zombie Engineer F9 (0.1.3 alpha)
 
 Nowy osobny mod [Zombie Engineer](https://github.com/sliferek2-cmyk/gk2_zombiinzyn): uproszczone rekomendacje, składniki bieżącej receptury, lokalny zapas i limity F6. Kod przypięty do commitu i sprawdzany przez hash blob oraz rozmiar. Nie zastępuje Gildii F7. Po aktualizacji samego Managera do 0.3.3 wykonaj Live Sync; starsze wersje Managera mogą odrzucić nowy katalog, ponieważ nie znają polityki aktualizacji F9. Aktualizacja F9 z 0.1.0–0.1.2 archiwizuje wyłącznie kanoniczny DLL i zachowuje konfigurację. Kompilacja i test w grze na Windows wymagane.
+
+## Live Sync • Zombie Engineer F9 0.2.0 alpha
+
+Zamknij grę i GOG Galaxy. W Managerze 0.3.3 kliknij **Live Sync • GitHub**, wybierz **Zombie Engineer F9 (alpha)** i kliknij **Aktualizuj wybrany mod**. Obsługiwane są wersje 0.1.0–0.1.3. Manager zachowuje konfigurację i przenosi poprzedni DLL do `mody/_kopie_pluginow/`. Jeśli używasz starszego Managera, najpierw zaktualizuj go do 0.3.3.
+
+[Wersja 0.2.0](https://github.com/sliferek2-cmyk/gk2_zombiinzyn/tree/f51cf11f676642241cd21f500e99ae86f036c0fa) zawiera automatyczne dostawy brakujących składników jednej partii. Wyznacz inżyniera w F9 i obsadź zwykłą lub małą stację dostawcy w strefie produkcji. Gra ma pierwszeństwo przy przydzielaniu zadań. Opcja **F9 → Wybór inżyniera → Dostawy składników** jest domyślnie włączona także po aktualizacji. Zlecenia mogą trafiać do zapisu, więc przetestuj dostawy na kopii w grze jednoosobowej.
