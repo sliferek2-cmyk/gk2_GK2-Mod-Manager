@@ -341,26 +341,26 @@
     {
       "id": "global-stock-manager",
       "repo": "gk2_Global-Stock-Manager",
-      "commit": "45672c7897566935e2d72a09671faac336de600e",
+      "commit": "3281cfa6757a72b4aaaad20c15efdd3d8f79986a",
       "name": "Global Stock Manager F6 (test)",
-      "version": "0.1.5",
-      "description": "F6: zapas skrzyń również bez limitu, sortowanie po ilości rosnąco/malejąco i A–Z/Z–A, zapamiętany rozmiar i kolejność. Alpha — test w grze wymagany.",
+      "version": "0.1.6",
+      "description": "F6 • opcjonalna diagnostyka rzeczywistej blokady zbioru (produkt/grupa, stan, partia, limit). Limity i sortowanie bez zmian; alpha.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "8455761f4432bb8be671347fcacc78a647b6c8d3",
-          "size": 8098
+          "blob": "11bc3b5fd0e8b82b80c2509a487da50b5f71ceb3",
+          "size": 8269
         },
         {
           "path": "README.md",
-          "blob": "f487da15a1754b7ade73f4c75a2dc1c587d1d810",
-          "size": 6291
+          "blob": "5798cc987954ae2c033e4df6d4ec3329d8f4488a",
+          "size": 7145
         },
         {
           "path": "TESTY.md",
-          "blob": "9cfc6842d9201f49b27b26c279bafa920fe593fd",
-          "size": 4706
+          "blob": "3da3415001dcf426eb68e4d3c1b531bbbf9b16bd",
+          "size": 5382
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -369,8 +369,13 @@
         },
         {
           "path": "src/GlobalStockManager.cs",
-          "blob": "59d8fb47de4ebac5819b2a1a33ae61e84f918f48",
-          "size": 65006
+          "blob": "5f932195c8c73a96079a84a57b4d191955a32a9d",
+          "size": 66862
+        },
+        {
+          "path": "src/HarvestLimitPolicy.cs",
+          "blob": "2091e8e1e213f7d28267b5473ad69123bb057e09",
+          "size": 2197
         }
       ],
       "guid": "pl.gk2.globalstockmanager",
@@ -380,7 +385,8 @@
         "0.1.1",
         "0.1.2",
         "0.1.3",
-        "0.1.4"
+        "0.1.4",
+        "0.1.5"
       ]
     },
     {
@@ -468,26 +474,26 @@
     {
       "id": "zombie-engineer",
       "repo": "gk2_zombiinzyn",
-      "commit": "734c58574a7e9e90042d38f8e0a7fbf2fcd93c6f",
+      "commit": "e450e17f01ac29cf6dfe3c19b74839eaf39a9922",
       "name": "Zombie Engineer F9 (alpha)",
-      "version": "0.4.2",
-      "description": "F9 • Limit kamienia 50% na natywnych trasach tragarzy, z rezerwacją plecaków; marmur nadal obsługuje Smart Stock. Imiona, zawody, dostawy składników i liście. Gra jednoosobowa, alpha — test na kopii zapisu.",
+      "version": "0.4.3",
+      "description": "F9 • optymalizacja kontroli kamienia 50%, cache odmów i metadanych, pomijanie planowania bez wolnych tragarzy. Diagnostyka wydajności opcjonalna. Gra jednoosobowa, alpha.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "fde93e0a4d9ad2daf898de4b7e11bcc17585d8a1",
+          "blob": "a02376451f0b675d7f2d03d2836d0110d83f751b",
           "size": 9536
         },
         {
           "path": "README.md",
-          "blob": "90050ee8a8f2037ede722d29c82733fda1272c28",
-          "size": 20684
+          "blob": "93745276fcea2d06435517efde8d17a798bbb501",
+          "size": 22079
         },
         {
           "path": "TESTY.md",
-          "blob": "e1fe41a21d27b4275d684b6d9a5acfd98767e0ed",
-          "size": 12743
+          "blob": "4e4e35cfc403513bdda1ca3976b6b61ddc0be30d",
+          "size": 13460
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -511,18 +517,18 @@
         },
         {
           "path": "src/Porters.cs",
-          "blob": "0b57ceb2821078bef34af990a175ab376a772222",
-          "size": 25120
+          "blob": "cad60fbae5965993c115779e8fe855c6ed45be9e",
+          "size": 25405
         },
         {
           "path": "src/StoneStock.cs",
-          "blob": "fc820583ab26dbfb1ed7333a5a77c22ffbb0490b",
-          "size": 18405
+          "blob": "c2b4dc3294b9f8cca8dacf4aed1081106b1f5f6f",
+          "size": 25825
         },
         {
           "path": "src/ZombieEngineer.cs",
-          "blob": "159968bd0fea9906ac862c089ad44ec4c8c24064",
-          "size": 89051
+          "blob": "95d28865f221ad0878e2f27c3285dbf4763e6892",
+          "size": 91299
         }
       ],
       "guid": "pl.gk2.zombieengineer",
@@ -535,7 +541,8 @@
         "0.2.0",
         "0.3.0",
         "0.4.0",
-        "0.4.1"
+        "0.4.1",
+        "0.4.2"
       ]
     },
     {

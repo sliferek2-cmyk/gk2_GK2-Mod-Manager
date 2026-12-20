@@ -30,7 +30,7 @@
     },
     "pl.gk2.globalstockmanager": {
       "name": "Global Stock Manager",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "Global Stock Manager",
       "config_key": "Enabled"
@@ -51,7 +51,7 @@
     },
     "pl.gk2.zombieengineer": {
       "name": "Zombie Engineer",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "Zombie Engineer",
       "config_key": "Enabled"
