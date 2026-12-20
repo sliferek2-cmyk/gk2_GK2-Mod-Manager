@@ -12,7 +12,7 @@
   "plugins": {
     "pl.smartstock.gk2": {
       "name": "Smart Stock",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "game_sha256": "7f8170ceee77ca3750aae1532a989f696742ecccb16491090dffb3f52099dfa4",
       "group": "Smart Stock"
     },
@@ -93,7 +93,15 @@
       "CraftDefBase::SetIsFuelRelated",
       "LazyExpression::EvaluateFloat",
       "LazyExpression::EvaluateInt",
-      "NeedItemData::get_IsGroup"
+      "NeedItemData::get_IsGroup",
+      "ZombieWgoData::TryAddItemPreferringSameItem",
+      "ZombieWgoData::PorterOnPathComplete",
+      "MovementComponent::StartPath",
+      "WorldZoneData::TryAddWgoData",
+      "ItemFilter::Contains",
+      "GdPointsData::GetGDPointDataById",
+      "MovementComponent::get_Completion",
+      "ZombiePorterSystem::CustomUpdate"
     ],
     "Smart Porters": [
       "ZombieWgoData::PorterTryTakeItemFromInventory",
