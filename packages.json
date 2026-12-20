@@ -475,31 +475,41 @@
     {
       "id": "zombie-engineer",
       "repo": "gk2_zombiinzyn",
-      "commit": "e450e17f01ac29cf6dfe3c19b74839eaf39a9922",
+      "commit": "42780574f20bc2f9188fd362caeac554de008757",
       "name": "Zombie Engineer F9 (alpha)",
-      "version": "0.4.3",
-      "description": "F9 • optymalizacja kontroli kamienia 50%, cache odmów i metadanych, pomijanie planowania bez wolnych tragarzy. Diagnostyka wydajności opcjonalna. Gra jednoosobowa, alpha.",
+      "version": "0.4.4",
+      "description": "F9 alpha: cotygodniowy zbiór istniejących niebieskich kryształów na bagnach w dzień Zazdrości, wspólne skrzynie, limit F6. Wyłączony domyślnie.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "a02376451f0b675d7f2d03d2836d0110d83f751b",
-          "size": 9536
+          "blob": "c03997f787de29672261e01330e72d872c59d2fb",
+          "size": 9615
         },
         {
           "path": "README.md",
-          "blob": "93745276fcea2d06435517efde8d17a798bbb501",
-          "size": 22079
+          "blob": "5d8e724064abef580837e423374d81c428a24035",
+          "size": 23342
         },
         {
           "path": "TESTY.md",
-          "blob": "4e4e35cfc403513bdda1ca3976b6b61ddc0be30d",
-          "size": 13460
+          "blob": "4f63d77f942e57942495e8b492559a19f8b6b625",
+          "size": 14754
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
           "blob": "8416ca241a47e180a3f8bae892f74426f7fd37e8",
           "size": 242
+        },
+        {
+          "path": "src/CrystalPolicy.cs",
+          "blob": "da56025a481b3e34c9f2f6dd9a97071efce11392",
+          "size": 3162
+        },
+        {
+          "path": "src/Crystals.cs",
+          "blob": "b8605068d120b4cffc0bd743971b19b68ef59311",
+          "size": 23023
         },
         {
           "path": "src/Deliveries.cs",
@@ -513,8 +523,8 @@
         },
         {
           "path": "src/Leaves.cs",
-          "blob": "3345c0e6907e5351ab6b3df79e6b47059e56bc39",
-          "size": 25085
+          "blob": "a55a08fed17079dc6ba85492b5e249da1eb7b889",
+          "size": 25113
         },
         {
           "path": "src/Porters.cs",
@@ -528,8 +538,8 @@
         },
         {
           "path": "src/ZombieEngineer.cs",
-          "blob": "95d28865f221ad0878e2f27c3285dbf4763e6892",
-          "size": 91299
+          "blob": "4ea2e85b40c372a12c894af0a312b24dcc55b76c",
+          "size": 91379
         }
       ],
       "guid": "pl.gk2.zombieengineer",
@@ -543,7 +553,8 @@
         "0.3.0",
         "0.4.0",
         "0.4.1",
-        "0.4.2"
+        "0.4.2",
+        "0.4.3"
       ]
     },
     {
