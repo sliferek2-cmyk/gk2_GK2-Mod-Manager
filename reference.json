@@ -77,6 +77,9 @@
     "GatherOrder::CanBeTakenBy": [
       "aea59f79b34db815062cfb06e2e4802d6ed9472a29835b6f278c75d0cd8dc933"
     ],
+    "GdPointsData::GetGDPointDataById": [
+      "c84bceb990766dba660030534d5273e2f5b6a74bf79b2e97725f7a462b190f6b"
+    ],
     "Inventory::AddItemToInventory": [
       "1bea67c08e6053809cf9d698124d987cab617947eecedca2265b2885f6f42d9b",
       "1d3d569a2c8e8f810651990023ab773d12c0f3d27c25f4f858c88a98d1a27577"
@@ -114,6 +117,9 @@
     "Item::get_Inventory": [
       "8cfb894dbec4deaa5ac44cff1595570190061cd33a0dac6e19996e6a9c7489e4"
     ],
+    "ItemFilter::Contains": [
+      "5ab953c1d1e3d584e762c8146ccc145b3e0a778f26377152d8d3c54c9a586cab"
+    ],
     "LazyExpression::EvaluateFloat": [
       "01f9e0f5e5f925540b7a0cd68cb6a270bb479337253099c7397e38beee0a8773",
       "6f756e6ee8e55a6837b365de1322c2e541a4600c3137df2e90c10fb577101257",
@@ -133,6 +139,18 @@
     ],
     "MainGame::Update": [
       "105743512a5632bb72043d44c3fb082a169364bcb0b827527d34428fe91f8670"
+    ],
+    "MovementComponent::StartPath": [
+      "049a87d4c5c5f20825c9612162bbd580818d4972985ec133f7c0ea4ccfce3369",
+      "1e0e0b6ef39479ac05947601cc0fd3ba32c87d6283ce05058b9557e35e4ce8d7",
+      "2dedceada4f85496c36adc826d4ec9264321b0398042fcd8b490ecde3a43fc3b",
+      "6f1924eaf3da238c7b025eb5d47b24bc9953d2e708071233dd9bad2e871e00dd",
+      "84618c1fefeeeeb7cdb10fc0b7b9ac53fb5b01f138052002f6d762cb7f693c15",
+      "bde1a688c00e97f51a4cd18627730a5cc67fbdf3b6b17ba1a9f230497bf37df7",
+      "dd262a45a642856771a9f1cf59fb6b21afef3e951f7699447a1c84f30bfbc543"
+    ],
+    "MovementComponent::get_Completion": [
+      "704224cff3448565d630ce9a0856d3b5f9a8b0c245c872f1238158db365382b1"
     ],
     "MultiInventory::.ctor": [
       "00d38b67fe0d35f85dda5040e521acd6969a435bd39be60d9240afd21f523611",
@@ -248,6 +266,9 @@
     "WorldZoneData::SetMultiInventorySuspended": [
       "2c3a333ee913cfa4a46c971bb327719f34b5c3e7fbd55b61dedc26e6c818cd7d"
     ],
+    "WorldZoneData::TryAddWgoData": [
+      "e4be521ebdc28f15f105936fb9bf2db760722ce03182234bd53f183d9d71b38b"
+    ],
     "WorldZoneData::get_MultiInventoryWgoDatas": [
       "016e203a8064b932828b80fd9e8f9a12bbcba717623860b3de40fe4feabad503"
     ],
@@ -259,6 +280,9 @@
     ],
     "ZombieHPActivity::UseTool": [
       "9ae2170d7922da7d6c3fab2e1c0f10b7bb01e66c2f38aa4debb1fa6fad4c61d7"
+    ],
+    "ZombiePorterSystem::CustomUpdate": [
+      "2cf50ef2c68fb342ef0926148fc725b9c7d9aeebf15938dd2575690b8b42ab48"
     ],
     "ZombieSystemData::GetZombie": [
       "f0772659b624a6d2bb47bfeb4424ad3881982884d8596e720206f5c5cdfad5ff"
@@ -311,11 +335,17 @@
     "ZombieWgoData::PorterOnCameToTargetWorldZone": [
       "2180119bfb197cfc692c5a41c5a687e51fc419fbde54137755f433db374d6e1a"
     ],
+    "ZombieWgoData::PorterOnPathComplete": [
+      "b45dc9b047ba61481d319abf9f39e83a06485c9bb198dc520a4cc1d4f8dadcb3"
+    ],
     "ZombieWgoData::PorterTryFillEmptySlotsFromInventory": [
       "55648650d96a68af14ab25a56317ad32a4a7620310978e8719e5d4c0640dc792"
     ],
     "ZombieWgoData::PorterTryTakeItemFromInventory": [
       "9e3a75f4d344ac413ba88d4ca08d59525ee582c76b50cb2235e679c527a6d243"
+    ],
+    "ZombieWgoData::TryAddItemPreferringSameItem": [
+      "f26a1dd8c68e6590f0e53f6191257c6e87b84eeb28f1ade21f6e78b4d23432de"
     ]
   },
   "candidates": {

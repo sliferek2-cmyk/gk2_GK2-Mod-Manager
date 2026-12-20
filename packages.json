@@ -5,12 +5,17 @@
     {
       "id": "smart-stock",
       "repo": "gk2_smartstock",
-      "commit": "2322d1dd03dedcaf9d6ff5a30e92e0f659daf243",
+      "commit": "3d1e3cf3732e53f4e58f4418f5e24584b17ec0c4",
       "name": "Smart Stock",
-      "version": "0.1.6",
-      "description": "Lokalni dostawcy uzupełniają opał, węgiel i kłody od poniżej 50% pojemności do pełna. Najpierw ocena magazynu, potem wyszukiwanie źródeł; mniej skanów bez potrzeby dostawy. Zachowane trasy tartaku i fabryki. Alpha — test w grze wymagany.",
+      "version": "0.1.7",
+      "description": "Opał, węgiel, kłody i marmur do fabryki od poniżej 50% do pełna. Natywny rozładunek marmuru z rezerwacją ładunku i ponawianiem nieudanej trasy. Alpha — test w grze wymagany.",
       "kind": "bepinex",
       "files": [
+        {
+          "path": "FactoryMarble.cs",
+          "blob": "cd845b54af799f83db67d3693c0e45c1b0878add",
+          "size": 24733
+        },
         {
           "path": "LocalCoal.cs",
           "blob": "ad1e027197b2980bef97db62bf823c0e2e57b326",
@@ -27,14 +32,19 @@
           "size": 41797
         },
         {
+          "path": "MarblePolicy.cs",
+          "blob": "8c54ccdc34b4e6910f4bbae052a969b0f3805ffa",
+          "size": 1619
+        },
+        {
           "path": "Plugin.cs",
-          "blob": "29b3105292de3166c7779a9ab98e6442d51e0114",
-          "size": 10424
+          "blob": "080ccbb7291faff260b7ae10d5137a751a17d43b",
+          "size": 10769
         },
         {
           "path": "README.md",
-          "blob": "55e590938047d90c733a4d8445a0b83a4a2f9bff",
-          "size": 21308
+          "blob": "c79dd15557cff08190d76c4742454fa835eb85f0",
+          "size": 23971
         },
         {
           "path": "RefillPolicy.cs",
@@ -48,15 +58,16 @@
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
-          "blob": "914d6c874c7140d9495a962112135de65c0f3db4",
-          "size": 3649
+          "blob": "c36ae2499e09793d8b39c0a1739e2ca9183dee4b",
+          "size": 3696
         }
       ],
       "guid": "pl.smartstock.gk2",
       "assembly": "GK2.SmartStock",
       "upgrade_from": [
         "0.1.4",
-        "0.1.5"
+        "0.1.5",
+        "0.1.6"
       ]
     },
     {
