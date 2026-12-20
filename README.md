@@ -48,7 +48,7 @@ Testy: 8/8 lokalnych testów jednostkowych nowego modułu uruchamiania na symulo
 
 | Projekt | Funkcja | Typ |
 |---|---|---|
-| Smart Stock 0.1.6 (alpha) | Opał, węgiel i kłody: lokalne cykle uzupełniania od 50% do pełna | BepInEx |
+| Smart Stock 0.1.7 (alpha) | Opał, węgiel, kłody oraz marmur do fabryki od poniżej 50% do pełna | BepInEx |
 | Smart Porters 0.1.0 | Dostawy paczek zgodne z zamówieniami miasta | BepInEx |
 | Global Stock Manager F6 0.1.5 (alpha) | Sortowanie ilości i nazw, rzeczywisty zapas, skalowalne F6 | BepInEx |
 | City Shop Markers 0.1.3 (test) | Małe kolorowe ikony sklepów bez tła, osobne symbole budowniczego i browaru | BepInEx |
@@ -290,3 +290,7 @@ Logo jest częścią aktualizacji Managera i działa od razu po restarcie, takż
 ## Manager 0.3.8 — uproszczony panel logo
 
 Usunięto przyciski **Pokaż screeny**, obie strzałki, **Przywróć logo**, **Galeria wydawcy** oraz **Własny PNG**. Prawy panel zawiera nagłówek, logo i podpis, a miejsce po kontrolkach zajmuje podgląd. Usunięto również nieużywaną obsługę pobierania screenów. Wcześniej zapisany własny plik `manager-logo.png` pozostaje bez zmian. Katalog modów, instalacja, raporty i aktualizacje działają według dotychczasowych zasad. Cztery testy wydzielonego panelu z prawdziwymi widgetami Tk i osiem testów modułu logo zaliczono lokalnie na Linux; pełny test okna Managera na Windows pozostaje do wykonania.
+
+## Smart Stock 0.1.7 alpha
+
+Katalog przypina wersję testową z obsługą natywnego transportu marmuru do składu fabryki i progiem 50% → 100%. Aktualizacja z 0.1.6 zachowuje konfigurację i archiwizuje dotychczasowe DLL zgodnie z mechanizmem aktualizacji Smart Stock. Opcje `[SmartStock] MarmurFabryka = true`, `[Optymalizacja] ProgMarmuru = 50`. Testy kontrolera na atrapach natywnego API oraz walidacja katalogu i skrótów IL zakończone poprawnie; rzeczywisty identyfikator składu i kompilacja z bibliotekami użytkownika wymagają testu na kopii zapisu. Brak zweryfikowanego celu pozostawia natywną trasę. Szczegóły: [Smart Stock](https://github.com/sliferek2-cmyk/gk2_smartstock/pull/5).
