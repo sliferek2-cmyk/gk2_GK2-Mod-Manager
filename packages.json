@@ -341,26 +341,26 @@
     {
       "id": "global-stock-manager",
       "repo": "gk2_Global-Stock-Manager",
-      "commit": "3281cfa6757a72b4aaaad20c15efdd3d8f79986a",
+      "commit": "5ae0cf33f893fc93f2581707608366987f073e6c",
       "name": "Global Stock Manager F6 (test)",
-      "version": "0.1.6",
-      "description": "F6 • opcjonalna diagnostyka rzeczywistej blokady zbioru (produkt/grupa, stan, partia, limit). Limity i sortowanie bez zmian; alpha.",
+      "version": "0.1.7",
+      "description": "F6 alpha: len — limit głównego plonu przed zleceniem, natywny zbiór, przełącznik rolnictwa i diagnostyka. Pozostałe limity zachowane.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "11bc3b5fd0e8b82b80c2509a487da50b5f71ceb3",
+          "blob": "d3ac7339087930ea31946cbee5f3131af352ed83",
           "size": 8269
         },
         {
           "path": "README.md",
-          "blob": "5798cc987954ae2c033e4df6d4ec3329d8f4488a",
-          "size": 7145
+          "blob": "868607057c910f517c8939241ed0145f2e97962d",
+          "size": 8285
         },
         {
           "path": "TESTY.md",
-          "blob": "3da3415001dcf426eb68e4d3c1b531bbbf9b16bd",
-          "size": 5382
+          "blob": "bcdb646fe9a9681aa7acce87c02ecb3868d87342",
+          "size": 6758
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -369,13 +369,13 @@
         },
         {
           "path": "src/GlobalStockManager.cs",
-          "blob": "5f932195c8c73a96079a84a57b4d191955a32a9d",
-          "size": 66862
+          "blob": "20fdc2279d3f01780933797b9c96ce43dfba7e6f",
+          "size": 69795
         },
         {
           "path": "src/HarvestLimitPolicy.cs",
-          "blob": "2091e8e1e213f7d28267b5473ad69123bb057e09",
-          "size": 2197
+          "blob": "b4a9ed6080fb24b090ff2f94c61a36604578906b",
+          "size": 4153
         }
       ],
       "guid": "pl.gk2.globalstockmanager",
@@ -386,7 +386,8 @@
         "0.1.2",
         "0.1.3",
         "0.1.4",
-        "0.1.5"
+        "0.1.5",
+        "0.1.6"
       ]
     },
     {
