@@ -140,6 +140,12 @@
     "MainGame::Update": [
       "105743512a5632bb72043d44c3fb082a169364bcb0b827527d34428fe91f8670"
     ],
+    "MainGame::get_IsGamePaused": [
+      "5c4cf568c6687871ed8fe9a0853445e06ed63db8ff7a7763ea0d07eed33aefe3"
+    ],
+    "MovementComponent::ForceStop": [
+      "2be36409be16f7765d655ac6e490403791718da79ef15ed72ba95f575e961813"
+    ],
     "MovementComponent::StartPath": [
       "049a87d4c5c5f20825c9612162bbd580818d4972985ec133f7c0ea4ccfce3369",
       "1e0e0b6ef39479ac05947601cc0fd3ba32c87d6283ce05058b9557e35e4ce8d7",
@@ -179,6 +185,9 @@
     ],
     "NeedItemData::get_IsGroup": [
       "f0c7a9e53323eea91e7b50e3d9ae4f703b9dacf4c27c6a1d2dad245eacc50f6f"
+    ],
+    "NeedItemData::get_ItemDef": [
+      "3f4eb0b057dc24ac14f9e14ff403247df0c09b16c311c222b74cb886b4b5b067"
     ],
     "OrderBase::TryExecuteOrder": [
       "a6163e14875ce0e838e2d6ecb431cb4470c169cb5009b3b446fe621b62805010"
@@ -238,6 +247,9 @@
     ],
     "WorldData::GetWgoDataList": [
       "80f5f8b31d5b14a35f6bfb1fffa8f075b30dbddc06a72352d8b7a85012a4ca62"
+    ],
+    "WorldData::GetWorldZoneDataById": [
+      "4c05466c9497ed6baace3274167d8d6354e5018e0d26e45160a78ef6db02c4aa"
     ],
     "WorldZoneData::CanDeliveryOrderBeTakenOnExecution": [
       "d77af594ffe18ab94ee89a7c46f747d1d968e8d958328e298592fd44f868a3a5"
@@ -344,8 +356,17 @@
     "ZombieWgoData::PorterTryTakeItemFromInventory": [
       "9e3a75f4d344ac413ba88d4ca08d59525ee582c76b50cb2235e679c527a6d243"
     ],
+    "ZombieWgoData::SyncPorterBackpackLayer": [
+      "c936c8a0452bc1e151a5140582f3a9a18c1c34473b9c9c5fd0e3fb580ea65b31"
+    ],
     "ZombieWgoData::TryAddItemPreferringSameItem": [
       "f26a1dd8c68e6590f0e53f6191257c6e87b84eeb28f1ade21f6e78b4d23432de"
+    ],
+    "ZombieWgoData::get_Name": [
+      "b9823b4c9545bec307861fc75b8c3953df9cb46d852686b3586812787e9febb9"
+    ],
+    "ZombieWgoData::get_ZombieType": [
+      "8ed8cbee690d6b64e027bebe2583ad2856c4cbd4cd652b361a9fd4be04b72aad"
     ]
   },
   "candidates": {
