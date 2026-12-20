@@ -468,26 +468,26 @@
     {
       "id": "zombie-engineer",
       "repo": "gk2_zombiinzyn",
-      "commit": "c01d8f869df1b44cd842df50ae93ff0954938eae",
+      "commit": "734c58574a7e9e90042d38f8e0a7fbf2fcd93c6f",
       "name": "Zombie Engineer F9 (alpha)",
-      "version": "0.4.1",
-      "description": "F9 • Imiona z gry, zawody i miejsca pracy. Wybierz inżyniera po imieniu, strefie lub stanowisku. Wyszukiwarka przyjmuje też fragment ID. Zachowuje dotychczasowy wybór, ustawienia dostaw i przetwarzania liści. Gra jednoosobowa, wersja alpha. Zalecana kopia zapisu.",
+      "version": "0.4.2",
+      "description": "F9 • Limit kamienia 50% na natywnych trasach tragarzy, z rezerwacją plecaków; marmur nadal obsługuje Smart Stock. Imiona, zawody, dostawy składników i liście. Gra jednoosobowa, alpha — test na kopii zapisu.",
       "kind": "bepinex",
       "files": [
         {
           "path": "Install.ps1",
-          "blob": "cff47197d494feeb87bc7dc7f314d8db82b85fca",
-          "size": 9497
+          "blob": "fde93e0a4d9ad2daf898de4b7e11bcc17585d8a1",
+          "size": 9536
         },
         {
           "path": "README.md",
-          "blob": "a854c23dc82f6132b1a766ef489a1dce3d6c9b98",
-          "size": 18928
+          "blob": "90050ee8a8f2037ede722d29c82733fda1272c28",
+          "size": 20684
         },
         {
           "path": "TESTY.md",
-          "blob": "fa1dad4d6e4e8f8e6fa506ff7ee93091e50da529",
-          "size": 11378
+          "blob": "e1fe41a21d27b4275d684b6d9a5acfd98767e0ed",
+          "size": 12743
         },
         {
           "path": "Zbuduj-i-zainstaluj.cmd",
@@ -501,8 +501,8 @@
         },
         {
           "path": "src/EngineerList.cs",
-          "blob": "826bc9b343fe43c19c590541e63e3a5ccf187a56",
-          "size": 11307
+          "blob": "a1c178f7451e6a91e078018e4fa24b116d44bf7c",
+          "size": 11777
         },
         {
           "path": "src/Leaves.cs",
@@ -515,9 +515,14 @@
           "size": 25120
         },
         {
+          "path": "src/StoneStock.cs",
+          "blob": "fc820583ab26dbfb1ed7333a5a77c22ffbb0490b",
+          "size": 18405
+        },
+        {
           "path": "src/ZombieEngineer.cs",
-          "blob": "fbb9a5493658aaf9688b36a29e60d42c120e14ee",
-          "size": 87740
+          "blob": "159968bd0fea9906ac862c089ad44ec4c8c24064",
+          "size": 89051
         }
       ],
       "guid": "pl.gk2.zombieengineer",
@@ -529,7 +534,8 @@
         "0.1.3",
         "0.2.0",
         "0.3.0",
-        "0.4.0"
+        "0.4.0",
+        "0.4.1"
       ]
     },
     {
